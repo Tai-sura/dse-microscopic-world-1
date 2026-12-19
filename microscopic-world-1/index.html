@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKDSE Microscopic World I · Interactive 3D Guided Web App | Uni+ Education</title>
+  <link rel="stylesheet" href="../shared/guide-core.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand-pill" href="../index.html" title="Back to Hub">
+      <span class="brand-badge">Uni+</span>
+      <span id="appBrandTitle">Microscopic World I · Topic II</span>
+    </a>
+
+    <nav class="mode-tabs" id="modeTabs">
+      <button class="mode-tab active" data-mode="atoms">⚛️ <span data-i18n="tab_atoms">Atoms & Periodic Table</span></button>
+      <button class="mode-tab" data-mode="ionic" data-accent="bio">⚡ <span data-i18n="tab_ionic">Ionic Bonding</span></button>
+      <button class="mode-tab" data-mode="covalent" data-accent="purp">🔗 <span data-i18n="tab_cov">Covalent & Metallic</span></button>
+      <button class="mode-tab" data-mode="structures">💎 <span data-i18n="tab_struct">Structures & Properties</span></button>
+      <button class="mode-tab" data-mode="quiz" data-accent="amber">🎯 <span data-i18n="tab_quiz">HKDSE Quiz</span></button>
+    </nav>
+
+    <div class="topbar-right">
+      <button class="tour-cta" id="btnTour">▶ <span data-i18n="btn_tour">Guided Tour</span></button>
+      <button class="pill-btn" id="btnTools">🧰 <span data-i18n="btn_tools">S3-Chem Toolbox</span></button>
+      <div class="lang-seg" id="langSeg">
+        <button class="active" data-lang="en">EN</button>
+        <button data-lang="zh">中文</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- Left / Primary Visual Stage + Periodic Table Backbone -->
+    <section class="main-col">
+      <!-- S3-Chem Periodic Table Backbone Card -->
+      <div class="card pt-wrapper" id="ptCard">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🧬 <span data-i18n="pt_title">Periodic Table Backbone (S3-Chem)</span></h2>
+            <div class="card-sub" id="ptHint">Click any element to sync shell arrangement, 3D Bohr atom & bonding rules</div>
+          </div>
+          <div class="pt-controls">
+            <button class="chip active" id="ptScope118" data-i18n="pt_118">Full 118</button>
+            <button class="chip" id="ptScope20" data-i18n="pt_20">First 20 (Core)</button>
+            <button class="chip" id="ptScope36" data-i18n="pt_36">Periods 1–4</button>
+            <button class="chip active" id="ptModeCat" data-i18n="pt_cat">Categories</button>
+            <button class="chip" id="ptModeShell" data-i18n="pt_shell">Shells</button>
+            <button class="chip" id="ptModeEneg" data-i18n="pt_eneg">EN (χ)</button>
+          </div>
+        </div>
+        <div id="ptContainer"></div>
+        <div class="pt-legend" id="ptLegend">
+          <span><i class="pt-swatch cat-alkali"></i> Group I Alkali Metals</span>
+          <span><i class="pt-swatch cat-alkaline"></i> Group II Alkaline Earth</span>
+          <span><i class="pt-swatch cat-transition"></i> Transition Metals</span>
+          <span><i class="pt-swatch cat-post"></i> Other Metals</span>
+          <span><i class="pt-swatch cat-metalloid"></i> Metalloids</span>
+          <span><i class="pt-swatch cat-nonmetal"></i> Non-metals (Note: H sits in centre, NO group)</span>
+          <span><i class="pt-swatch cat-halogen"></i> Group VII Halogens</span>
+          <span><i class="pt-swatch cat-noble"></i> Group 0 Noble Gases</span>
+          <span><i class="pt-swatch cat-lanthanide"></i> Lanthanides (57–71)</span>
+          <span><i class="pt-swatch cat-actinide"></i> Actinides (89–103)</span>
+        </div>
+      </div>
+
+      <!-- Interactive Visual Stage Card -->
+      <div class="card" id="stageCard">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" id="stageTitle">⚛️ 3D Bohr Atom & Electron Shells</h2>
+            <div class="card-sub" id="stageSub">Drag to rotate 360° · Scroll to zoom</div>
+          </div>
+          <div class="chip-row" id="stageToolbar"></div>
+        </div>
+
+        <div class="stage-box" id="stageBox">
+          <canvas class="stage-canvas" id="mainCanvas"></canvas>
+          <div class="stage-overlay-tl" id="stageOverlayTL"></div>
+          <div class="stage-overlay-br" id="stageOverlayBR">
+            <button class="pill-btn" id="btnAutoRot">🔄 Auto</button>
+            <button class="pill-btn" id="btnResetCam">↺ Reset</button>
+          </div>
+        </div>
+
+        <!-- Secondary Interactive Panel (Isotope Calculator / Structure Table / Quiz Stage) -->
+        <div id="subWorkbench" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- Right Dockable Control & HKDSE Concept Panel -->
+    <aside class="side-col" id="sidePanel"></aside>
+  </main>
+
+  <!-- Guided Tour Floating Dock -->
+  <div class="tour-dock" id="tourDock"></div>
+
+  <!-- S3-Chem Toolbox Modal -->
+  <div class="modal-backdrop" id="toolboxModal"></div>
+
+  <script src="../shared/chem-data.js"></script>
+  <script src="../shared/guide-engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
