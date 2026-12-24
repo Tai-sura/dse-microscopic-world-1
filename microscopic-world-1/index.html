@@ -23,7 +23,7 @@
 
     <div class="topbar-right">
       <button class="tour-cta" id="btnTour">▶ <span data-i18n="btn_tour">Guided Tour</span></button>
-      <button class="pill-btn" id="btnTools">🧪 <span data-i18n="btn_tools">Topic Labs & Notes</span></button>
+      <button class="pill-btn" id="btnTools">🧰 <span data-i18n="btn_tools">S3-Chem Toolbox</span></button>
       <div class="lang-seg" id="langSeg">
         <button class="active" data-lang="en">EN</button>
         <button data-lang="zh">中文</button>
@@ -32,44 +32,36 @@
   </header>
 
   <main class="app-shell">
-    <!-- Left / Primary Visual Stage + Story Journey + Periodic Table Backbone -->
+    <!-- Left / Primary Visual Stage + Periodic Table Backbone -->
     <section class="main-col">
-      <!-- Interactive 8-Step Story Journey Roadmap (1 Atom -> 3 Bonds -> 4 Structures) -->
-      <div class="card story-map-card" id="storyMapCard"></div>
-
-      <!-- Collapsible Periodic Table Card -->
+      <!-- S3-Chem Periodic Table Backbone Card -->
       <div class="card pt-wrapper" id="ptCard">
         <div class="card-head">
           <div>
-            <h2 class="card-title">
-              🧬 <span data-i18n="pt_title">Periodic Table</span>
-              <span class="pt-mini-badge" id="ptMiniStatus">Na · Z=11 (2, 8, 1)</span>
-            </h2>
-            <div class="card-sub" id="ptHint">Click any element to sync electronic arrangement & 3D atom</div>
+            <h2 class="card-title">🧬 <span data-i18n="pt_title">Periodic Table Backbone (S3-Chem)</span></h2>
+            <div class="card-sub" id="ptHint">Click any element to sync shell arrangement, 3D Bohr atom & bonding rules</div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div class="pt-controls pt-collapsible-body" style="margin-bottom:0;">
-              <button class="chip" id="ptScope20" data-i18n="pt_20">First 20 (Core)</button>
-              <button class="chip active" id="ptScope36" data-i18n="pt_36">Periods 1–4</button>
-              <button class="chip" id="ptScope118" data-i18n="pt_118">Full Table</button>
-              <button class="chip active" id="ptModeCat" data-i18n="pt_cat">Categories</button>
-              <button class="chip" id="ptModeShell" data-i18n="pt_shell">Shells</button>
-            </div>
-            <button type="button" class="pt-toggle-btn" id="btnTogglePT">▴ Hide Table</button>
+          <div class="pt-controls">
+            <button class="chip active" id="ptScope118" data-i18n="pt_118">Full 118</button>
+            <button class="chip" id="ptScope20" data-i18n="pt_20">First 20 (Core)</button>
+            <button class="chip" id="ptScope36" data-i18n="pt_36">Periods 1–4</button>
+            <button class="chip active" id="ptModeCat" data-i18n="pt_cat">Categories</button>
+            <button class="chip" id="ptModeShell" data-i18n="pt_shell">Shells</button>
+            <button class="chip" id="ptModeEneg" data-i18n="pt_eneg">EN (χ)</button>
           </div>
         </div>
-        <div class="pt-collapsible-body" id="ptBody">
-          <div id="ptContainer"></div>
-          <div class="pt-legend" id="ptLegend">
-            <span><i class="pt-swatch cat-alkali"></i> Group I Alkali Metals</span>
-            <span><i class="pt-swatch cat-alkaline"></i> Group II Alkaline Earth</span>
-            <span><i class="pt-swatch cat-transition"></i> Transition Metals</span>
-            <span><i class="pt-swatch cat-post"></i> Other Metals</span>
-            <span><i class="pt-swatch cat-metalloid"></i> Metalloids</span>
-            <span><i class="pt-swatch cat-nonmetal"></i> Non-metals (H: No Group)</span>
-            <span><i class="pt-swatch cat-halogen"></i> Group VII Halogens</span>
-            <span><i class="pt-swatch cat-noble"></i> Group 0 Noble Gases</span>
-          </div>
+        <div id="ptContainer"></div>
+        <div class="pt-legend" id="ptLegend">
+          <span><i class="pt-swatch cat-alkali"></i> Group I Alkali Metals</span>
+          <span><i class="pt-swatch cat-alkaline"></i> Group II Alkaline Earth</span>
+          <span><i class="pt-swatch cat-transition"></i> Transition Metals</span>
+          <span><i class="pt-swatch cat-post"></i> Other Metals</span>
+          <span><i class="pt-swatch cat-metalloid"></i> Metalloids</span>
+          <span><i class="pt-swatch cat-nonmetal"></i> Non-metals (Note: H sits in centre, NO group)</span>
+          <span><i class="pt-swatch cat-halogen"></i> Group VII Halogens</span>
+          <span><i class="pt-swatch cat-noble"></i> Group 0 Noble Gases</span>
+          <span><i class="pt-swatch cat-lanthanide"></i> Lanthanides (57–71)</span>
+          <span><i class="pt-swatch cat-actinide"></i> Actinides (89–103)</span>
         </div>
       </div>
 
@@ -83,8 +75,6 @@
           <div class="chip-row" id="stageToolbar"></div>
         </div>
 
-        <div id="storyBridgeBanner" class="story-bridge-banner"></div>
-
         <div class="stage-box" id="stageBox">
           <canvas class="stage-canvas" id="mainCanvas"></canvas>
           <div class="stage-overlay-tl" id="stageOverlayTL"></div>
@@ -93,7 +83,6 @@
             <button class="pill-btn" id="btnResetCam">↺ Reset</button>
           </div>
         </div>
-        <div class="stage-legend-bar" id="stageLegendBar"></div>
 
         <!-- Secondary Interactive Panel (Isotope Calculator / Structure Table / Quiz Stage) -->
         <div id="subWorkbench" style="margin-top:12px;"></div>
@@ -107,7 +96,7 @@
   <!-- Guided Tour Floating Dock -->
   <div class="tour-dock" id="tourDock"></div>
 
-  <!-- Topic Labs & Notes Modal -->
+  <!-- S3-Chem Toolbox Modal -->
   <div class="modal-backdrop" id="toolboxModal"></div>
 
   <script src="../shared/chem-data.js"></script>
