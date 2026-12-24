@@ -14,14 +14,13 @@
       tab_struct: '結構與性質',
       tab_quiz: 'DSE 自測',
       btn_tour: '導覽講解',
-      btn_tools: 'S3-Chem 工具箱',
-      pt_title: '週期表主軸 (S3-Chem Backbone)',
-      pt_118: '完整 118 元素',
-      pt_20: '首 20 元素 (DSE 核心)',
+      btn_tools: '課題實驗與筆記',
+      pt_title: '週期表',
+      pt_118: '完整週期表',
+      pt_20: '首 20 元素 (核心)',
       pt_36: '第 1–4 週期',
       pt_cat: '族類分類',
-      pt_shell: '電子排布',
-      pt_eneg: '電負性 χ'
+      pt_shell: '電子排布'
     },
     en: {
       brand: 'Microscopic World I · Topic II',
@@ -31,24 +30,77 @@
       tab_struct: 'Structures & Properties',
       tab_quiz: 'HKDSE Quiz',
       btn_tour: 'Guided Tour',
-      btn_tools: 'S3-Chem Toolbox',
-      pt_title: 'Periodic Table Backbone (S3-Chem)',
-      pt_118: 'Full 118',
-      pt_20: 'First 20 (DSE Core)',
+      btn_tools: 'Topic Labs & Notes',
+      pt_title: 'Periodic Table',
+      pt_118: 'Full Table',
+      pt_20: 'First 20 (Core)',
       pt_36: 'Periods 1–4',
       pt_cat: 'Categories',
-      pt_shell: 'Shells',
-      pt_eneg: 'Electronegativity χ'
+      pt_shell: 'Shells'
     }
   };
 
   // Isotope Presets (aligned with Aristo HKDSE Ch. 5 Table 5.5, Ex 5.1, Self-test 5.1, Ex 5.2, CP 5.5)
   const ISOTOPES = {
-    Cl: { sym: 'Cl', nameZh: '氯 Chlorine', iso: [{ m: 35, pct: 75.4 }, { m: 37, pct: 24.6 }], real: 35.5, noteZh: '課本例題 5.1：75.4% ³⁵Cl + 24.6% ³⁷Cl', noteEn: 'Ch. 5 Ex 5.1: 75.4% ³⁵Cl + 24.6% ³⁷Cl' },
-    B: { sym: 'B', nameZh: '硼 Boron', iso: [{ m: 10, pct: 19.7 }, { m: 11, pct: 80.3 }], real: 10.8, noteZh: '課本自測 5.1：19.7% ¹⁰B + 80.3% ¹¹B', noteEn: 'Ch. 5 Self-test 5.1: 19.7% ¹⁰B + 80.3% ¹¹B' },
-    Br: { sym: 'Br', nameZh: '溴 Bromine', iso: [{ m: 79, pct: 55.0 }, { m: 81, pct: 45.0 }], real: 79.9, noteZh: '課本例題 5.2：55% ⁷⁹Br + 45% ⁸¹Br', noteEn: 'Ch. 5 Ex 5.2: 55% ⁷⁹Br + 45% ⁸¹Br' },
-    Cu: { sym: 'Cu', nameZh: '銅 Copper', iso: [{ m: 63, pct: 69.2 }, { m: 65, pct: 30.8 }], real: 63.5, noteZh: '天然同位素：⁶³Cu (34 n⁰) 與 ⁶⁵Cu (36 n⁰)', noteEn: 'Natural isotopes: ⁶³Cu (34 n⁰) & ⁶⁵Cu (36 n⁰)' },
-    Mg: { sym: 'Mg', nameZh: '鎂 Magnesium', iso: [{ m: 24, pct: 80 }, { m: 25, pct: 10 }, { m: 26, pct: 10 }], real: 24.3, noteZh: '課本堂課 5.5 Q3：80% ²⁴Mg, 10% ²⁵Mg, 10% ²⁶Mg (自然界約 79:10:11)', noteEn: 'Ch. 5 CP 5.5 Q3: 80% ²⁴Mg, 10% ²⁵Mg, 10% ²⁶Mg' }
+    H: {
+      sym: 'H', nameZh: '氫 Hydrogen',
+      iso: [
+        { m: 1, pct: 99.985, labelZh: '氕 (Protium · 0 n⁰ ★)', labelEn: 'Protium (0 n⁰ ★)', abZh: '99.985%', abEn: '99.985%' },
+        { m: 2, pct: 0.015, labelZh: '氘 (Deuterium · 重氫)', labelEn: 'Deuterium (Heavy H)', abZh: '0.015%', abEn: '0.015%' },
+        { m: 3, pct: 0.0, labelZh: '氚 (Tritium · 放射性)', labelEn: 'Tritium (Radioactive)', abZh: '極微量 (Trace)', abEn: 'Trace' }
+      ],
+      real: 1.0, noteZh: '課本 Table 5.5 經典例子：¹₁H (0 n⁰)、²₁H (1 n⁰)、³₁H (2 n⁰)', noteEn: 'Ch. 5 Table 5.5 classic: ¹₁H (0 n⁰), ²₁H (1 n⁰), ³₁H (2 n⁰)'
+    },
+    C: {
+      sym: 'C', nameZh: '碳 Carbon',
+      iso: [
+        { m: 12, pct: 98.9, labelZh: '碳-12 (RAM 基準 12.00)', labelEn: 'Carbon-12 (RAM standard)', abZh: '98.9%', abEn: '98.9%' },
+        { m: 13, pct: 1.1, labelZh: '碳-13 (7 n⁰)', labelEn: 'Carbon-13 (7 n⁰)', abZh: '1.1%', abEn: '1.1%' },
+        { m: 14, pct: 0.0, labelZh: '碳-14 (8 n⁰)', labelEn: 'Carbon-14 (8 n⁰)', abZh: '極微量 (Trace)', abEn: 'Trace' }
+      ],
+      real: 12.0, noteZh: '天然同位素：¹²₆C (6 n⁰)、¹³₆C (7 n⁰)、¹⁴₆C (8 n⁰)', noteEn: 'Natural isotopes: ¹²₆C (6 n⁰), ¹³₆C (7 n⁰), ¹⁴₆C (8 n⁰)'
+    },
+    Cl: {
+      sym: 'Cl', nameZh: '氯 Chlorine',
+      iso: [
+        { m: 35, pct: 75.4, labelZh: '氯-35 (最常見)', labelEn: 'Chlorine-35 (Major)', abZh: '75.4%', abEn: '75.4%' },
+        { m: 37, pct: 24.6, labelZh: '氯-37 (+2 n⁰)', labelEn: 'Chlorine-37 (+2 n⁰)', abZh: '24.6%', abEn: '24.6%' }
+      ],
+      real: 35.5, noteZh: '課本例題 5.1：75.4% ³⁵Cl + 24.6% ³⁷Cl', noteEn: 'Ch. 5 Ex 5.1: 75.4% ³⁵Cl + 24.6% ³⁷Cl'
+    },
+    B: {
+      sym: 'B', nameZh: '硼 Boron',
+      iso: [
+        { m: 10, pct: 19.7, labelZh: '硼-10 (5 n⁰)', labelEn: 'Boron-10 (5 n⁰)', abZh: '19.7%', abEn: '19.7%' },
+        { m: 11, pct: 80.3, labelZh: '硼-11 (6 n⁰)', labelEn: 'Boron-11 (6 n⁰)', abZh: '80.3%', abEn: '80.3%' }
+      ],
+      real: 10.8, noteZh: '課本自測 5.1：19.7% ¹⁰B + 80.3% ¹¹B', noteEn: 'Ch. 5 Self-test 5.1: 19.7% ¹⁰B + 80.3% ¹¹B'
+    },
+    Mg: {
+      sym: 'Mg', nameZh: '鎂 Magnesium',
+      iso: [
+        { m: 24, pct: 80, labelZh: '鎂-24 (12 n⁰)', labelEn: 'Magnesium-24 (12 n⁰)', abZh: '80% (自然 ~79%)', abEn: '80% (nat. ~79%)' },
+        { m: 25, pct: 10, labelZh: '鎂-25 (+1 n⁰)', labelEn: 'Magnesium-25 (+1 n⁰)', abZh: '10%', abEn: '10%' },
+        { m: 26, pct: 10, labelZh: '鎂-26 (+2 n⁰)', labelEn: 'Magnesium-26 (+2 n⁰)', abZh: '10% (自然 ~11%)', abEn: '10% (nat. ~11%)' }
+      ],
+      real: 24.3, noteZh: '課本堂課 5.5 Q3：80% ²⁴Mg, 10% ²⁵Mg, 10% ²⁶Mg (自然界約 79:10:11)', noteEn: 'Ch. 5 CP 5.5 Q3: 80% ²⁴Mg, 10% ²⁵Mg, 10% ²⁶Mg'
+    },
+    Cu: {
+      sym: 'Cu', nameZh: '銅 Copper',
+      iso: [
+        { m: 63, pct: 69.2, labelZh: '銅-63 (34 n⁰)', labelEn: 'Copper-63 (34 n⁰)', abZh: '69.2%', abEn: '69.2%' },
+        { m: 65, pct: 30.8, labelZh: '銅-65 (+2 n⁰)', labelEn: 'Copper-65 (+2 n⁰)', abZh: '30.8%', abEn: '30.8%' }
+      ],
+      real: 63.5, noteZh: '天然同位素：⁶³Cu (34 n⁰) 與 ⁶⁵Cu (36 n⁰)', noteEn: 'Natural isotopes: ⁶³Cu (34 n⁰) & ⁶⁵Cu (36 n⁰)'
+    },
+    Br: {
+      sym: 'Br', nameZh: '溴 Bromine',
+      iso: [
+        { m: 79, pct: 55.0, labelZh: '溴-79 (44 n⁰)', labelEn: 'Bromine-79 (44 n⁰)', abZh: '55.0% (自然 ~50.7%)', abEn: '55.0% (nat. ~50.7%)' },
+        { m: 81, pct: 45.0, labelZh: '溴-81 (+2 n⁰)', labelEn: 'Bromine-81 (+2 n⁰)', abZh: '45.0% (自然 ~49.3%)', abEn: '45.0% (nat. ~49.3%)' }
+      ],
+      real: 79.9, noteZh: '課本例題 5.2：55% ⁷⁹Br + 45% ⁸¹Br', noteEn: 'Ch. 5 Ex 5.2: 55% ⁷⁹Br + 45% ⁸¹Br'
+    }
   };
 
   // Ch. 6 Periodic Table Group Trends Data (Aristo Ch. 6 Sections 6.4–6.8)
@@ -125,10 +177,11 @@
     H2O: { formula: 'H₂O', structFormula: 'H–O–H', rmm: '18.0', nameZh: '水分子 (2 單鍵 + 2 孤對)', nameEn: 'Water (2 single + 2 lone pairs)', atoms: ['O', 'H', 'H'], bonds: 1, dative: false, lp: 2, bp: 2, descZh: '中心 O (2,6) 與兩個 H 形成 2 條單共價鍵，中心 O 保留 2 對孤電子對（結構式不畫孤電子對）。', descEn: 'Central O (2,6) forms 2 single bonds with H and retains 2 lone pairs (lone pairs are omitted in structural formulae).' },
     NH3: { formula: 'NH₃', structFormula: 'H–N(H)–H', rmm: '17.0', nameZh: '氨分子 (3 單鍵 + 1 孤對)', nameEn: 'Ammonia (3 single + 1 lone pair)', atoms: ['N', 'H', 'H', 'H'], bonds: 1, dative: false, lp: 1, bp: 3, descZh: '中心 N (2,5) 與三個 H 共用電子，頂部留有 1 對孤電子對，可進一步提供給 H⁺ 形成配位共價鍵！', descEn: 'Central N (2,5) forms 3 single bonds with H and keeps 1 lone pair ready for dative bonding!' },
     CH4: { formula: 'CH₄', structFormula: 'C(H)₄', rmm: '16.0', nameZh: '甲烷分子 (4 單鍵)', nameEn: 'Methane (4 single bonds)', atoms: ['C', 'H', 'H', 'H', 'H'], bonds: 1, dative: false, lp: 0, bp: 4, descZh: '中心 C (2,4) 與四個 H 共用 4 對電子，無孤電子對。', descEn: 'Central C (2,4) shares 4 pairs with four H atoms, with no lone pairs.' },
+    CCl4: { formula: 'CCl₄', structFormula: 'C(Cl)₄', rmm: '154.0', nameZh: '四氯甲烷 (4 單鍵 + 12 孤對 · Table 8.3)', nameEn: 'Tetrachloromethane (4 single + 12 LP · Table 8.3)', atoms: ['C', 'Cl', 'Cl', 'Cl', 'Cl'], bonds: 1, dative: false, lp: 12, bp: 4, descZh: '中心 C (2,4) 與四個 Cl (2,8,7) 共用 4 對電子；切記為每個外圍 Cl 畫齊 3 對孤電子對（共 12 對孤對）！', descEn: 'Central C (2,4) shares 4 pairs with four Cl (2,8,7) atoms; remember to draw all 3 lone pairs on EACH Cl (12 lone pairs total)!' },
     CO2: { formula: 'CO₂', structFormula: 'O=C=O', rmm: '44.0', nameZh: '二氧化碳 (2 雙鍵)', nameEn: 'Carbon dioxide (2 double bonds)', atoms: ['O', 'C', 'O'], bonds: 2, dative: false, lp: 4, bp: 4, descZh: '中心 C 與兩個 O 各形成 1 條雙鍵 (O=C=O)，共 4 對共用電子對，每個 O 各保留 2 對孤電子對。', descEn: 'Central C forms two double bonds (O=C=O), totalling 4 bond pairs; each O keeps 2 lone pairs.' },
-    NH4: { formula: 'NH₄⁺', structFormula: '[H₃N→H]⁺', rmm: '18.0 (式量)', nameZh: '銨離子 (配位共價鍵 ★ · Fig 8.8)', nameEn: 'Ammonium ion (Dative bond ★ · Fig 8.8)', atoms: ['N', 'H', 'H', 'H', 'H⁺'], bonds: 1, dative: true, charge: '+', lp: 0, bp: 4, descZh: 'NH₃ 上 N 原子的孤電子對「單方面提供」給空軌域的 H⁺，形成配位共價鍵 (N→H)。一旦形成後，四條 N–H 鍵完全等同！註：NH₄Cl / NH₄NO₃ 屬離子化合物！', descEn: 'The lone pair on N in NH₃ is donated to empty H⁺ to form a dative bond (N→H). Once formed, all four N–H bonds are identical! Note: NH₄Cl / NH₄NO₃ are IONIC compounds!' },
-    H3O: { formula: 'H₃O⁺', structFormula: '[H₂O→H]⁺', rmm: '19.0 (式量)', nameZh: '水合氫離子 (配位共價鍵 ★ · Fig 8.9)', nameEn: 'Hydronium ion (Dative bond ★ · Fig 8.9)', atoms: ['O', 'H', 'H', 'H⁺'], bonds: 1, dative: true, charge: '+', lp: 1, bp: 3, descZh: 'H₂O 上 O 原子的其中一對孤電子對提供給 H⁺，形成配位共價鍵 (O→H)，O 仍保留 1 對孤電子對。', descEn: 'One lone pair on O in H₂O is donated to H⁺, forming a dative covalent bond (O→H); O keeps 1 lone pair.' },
-    BF4: { formula: 'BF₄⁻', structFormula: '[F₃B←F]⁻', rmm: '86.8 (式量)', nameZh: '四氟硼酸根 (配位鍵 ★ · Ex 8.2)', nameEn: 'Tetrafluoroborate ion (Dative ★ · Ex 8.2)', atoms: ['B', 'F', 'F', 'F', 'F⁻'], bonds: 1, dative: true, charge: '−', lp: 12, bp: 4, descZh: 'BF₃ 中中心 B 只有 6 粒最外層電子 (缺電子空位)，接受 F⁻ 提供的一對孤電子對形成配位共價鍵 (F→B)，令 B 達致穩定八隅體！', descEn: 'Central B in BF₃ has only 6 outer e⁻ (electron-deficient); F⁻ donates a lone pair (F→B) so B attains a stable octet!' }
+    NH4: { formula: 'NH₄⁺', structFormula: '[H₃N→H]⁺', rmm: '18.0 (Formula mass)', nameZh: '銨離子 (配位共價鍵 ★)', nameEn: 'Ammonium ion (Dative bond ★)', atoms: ['N', 'H', 'H', 'H', 'H⁺'], bonds: 1, dative: true, charge: '+', lp: 0, bp: 4, descZh: 'NH₃ 上 N 原子的孤電子對單方面提供給不含電子的 H⁺，形成配位共價鍵 (N→H)。形成後四條 N–H 鍵完全等同！註：NH₄Cl / NH₄NO₃ 屬離子化合物。', descEn: 'The lone pair on N in NH₃ is donated to H⁺ (which has no electrons) to form a dative covalent bond (N→H). Once formed, all four N–H bonds are identical! Note: NH₄Cl / NH₄NO₃ are IONIC compounds.' },
+    H3O: { formula: 'H₃O⁺', structFormula: '[H₂O→H]⁺', rmm: '19.0 (Formula mass)', nameZh: '水合氫離子 (配位共價鍵 ★)', nameEn: 'Hydronium ion (Dative bond ★)', atoms: ['O', 'H', 'H', 'H⁺'], bonds: 1, dative: true, charge: '+', lp: 1, bp: 3, descZh: 'H₂O 上 O 原子的其中一對孤電子對提供給 H⁺，形成配位共價鍵 (O→H)，O 仍保留 1 對孤電子對。', descEn: 'One lone pair on O in H₂O is donated to H⁺, forming a dative covalent bond (O→H); O keeps 1 lone pair.' },
+    BF4: { formula: 'BF₄⁻', structFormula: '[F₃B←F]⁻', rmm: '86.8 (Formula mass)', nameZh: '四氟硼酸根 (配位共價鍵 ★)', nameEn: 'Tetrafluoroborate ion (Dative ★)', atoms: ['B', 'F', 'F', 'F', 'F⁻'], bonds: 1, dative: true, charge: '−', lp: 12, bp: 4, descZh: 'BF₃ 中中心 B 只有 6 粒最外層電子 (未達八隅體)，接受 F⁻ 提供的一對孤電子對形成配位共價鍵 (F→B)，使 B 達致穩定八隅體。', descEn: 'Central B in BF₃ has only 6 outermost shell electrons (short of an octet); F⁻ donates a lone pair (F→B) so B attains a stable octet.' }
   };
 
   // Ch. 7.6–7.7 Ion Colours (Table 7.7) & Ion Migration Lab Presets (Fig 7.14, Ex 7.4, CP 7.7, DSE 2016/2019/2021)
@@ -230,8 +283,8 @@
       condS: false, condL: true, solWater: true,
       solWaterZh: '易溶於水（離子—水分子引力夠強，可克服晶格內離子鍵）。⚠️ Note 5 p.140：並非所有離子化合物皆溶於水！BaSO₄、AgCl、CaCO₃ 不溶；MgO 微溶（離子間引力大於離子—水引力）。',
       solWaterEn: 'Soluble in water (strong ion–water attraction overcomes ionic bonds). ⚠️ Note 5 p.140: NOT all ionic compounds are soluble! BaSO₄, AgCl, CaCO₃ are insoluble; MgO is slightly soluble.',
-      solOrgZh: '不溶（所有離子化合物皆不溶於庚烷 / CCl₄ 等有機溶劑）。',
-      solOrgEn: 'Insoluble (ALL ionic compounds are insoluble in organic solvents like heptane / CCl₄).',
+      solOrgZh: '通常不溶（特別是不溶於庚烷 / CCl₄ 等非極性有機溶劑；少數離子化合物可微溶於甲醇等極性有機溶劑）。',
+      solOrgEn: 'Usually insoluble in organic solvents (especially non-polar ones like heptane / CCl₄; some dissolve slightly in polar organic solvents such as methanol).',
       forceZh: '強離子鍵 (正負離子間無方向性靜電引力)。註：p.140 課文 m.p. 800.7°C / b.p. 1465°C（CP 9.7 簡化寫 801 / 1413°C）。',
       forceEn: 'Strong ionic bonds (non-directional electrostatic attraction). Note: p.140 text gives m.p. 800.7°C / b.p. 1465°C (CP 9.7 rounds to 801 / 1413°C).',
       hammerZh: '外力敲擊使離子層滑移 → 同性電荷 (Na⁺ 對 Na⁺, Cl⁻ 對 Cl⁻) 相遇產生強烈排斥 → 晶體即時沿平面裂開 (脆性)！',
@@ -252,16 +305,16 @@
       condS: false, condL: true, solWater: true,
       solWaterZh: '易溶於水（形成自由移動的 Cs⁺(aq) 與 Cl⁻(aq)）。',
       solWaterEn: 'Soluble in water (forms mobile Cs⁺(aq) and Cl⁻(aq)).',
-      solOrgZh: '不溶（不溶於庚烷 / CCl₄ 等有機溶劑）。',
-      solOrgEn: 'Insoluble in organic solvents (heptane / CCl₄).',
+      solOrgZh: '通常不溶（特別是不溶於庚烷 / CCl₄ 等非極性有機溶劑）。',
+      solOrgEn: 'Usually insoluble in organic solvents (especially non-polar ones like heptane / CCl₄).',
       forceZh: '強離子鍵（每個晶胞含 1 個中心 Cs⁺ + 8 × ⅛ = 1 個 Cl⁻ → 最簡比例 1:1，化學式為 CsCl 而非 CsCl₈！）。',
       forceEn: 'Strong ionic bonds (1 central Cs⁺ + 8 × ⅛ = 1 Cl⁻ per unit cell → 1:1 ratio, formula CsCl, NOT CsCl₈!).',
       hammerZh: '與 NaCl 相同：敲擊錯位後同性電荷離子相對排斥，晶體即時沿平面裂開（堅硬但脆）。',
       hammerEn: 'Like NaCl: displacement brings like charges opposite each other → strong repulsion → shatters (hard & brittle).',
       condExplainZh: '固態不導電（離子固定）；熔融態或水溶液含自由移動離子 (mobile ions) → 可導電！',
       condExplainEn: 'Non-conductor when solid (fixed ions); conducts when molten or aqueous (mobile ions)!',
-      useZh: '超速離心密度梯度介質（分離 DNA）、特殊光學玻璃。',
-      useEn: 'Density-gradient ultracentrifugation (DNA separation), speciality optical glass.',
+      useZh: 'HKDSE 典型 8:8 立方離子晶格例子（與 6:6 配位的 NaCl 作結構對比）。',
+      useEn: 'Classic HKDSE 8:8 ionic lattice example (contrasted with 6:6 NaCl coordination).',
       trapZh: '【DSE 2013 & Ch. Ex Q7】看見 1 個 Cs⁺ 被 8 個 Cl⁻ 包圍，切勿誤寫化學式為 CsCl₈！因為每個 Cl⁻ 亦同時被 8 個 Cs⁺ 共用（8:8 = 1:1 → CsCl）！',
       trapEn: '[DSE 2013 & Ch. Ex Q7] Do NOT write CsCl₈ just because 8 Cl⁻ surround 1 Cs⁺! Each Cl⁻ is also shared by 8 Cs⁺ (8:8 = 1:1 → CsCl)!'
     },
@@ -344,10 +397,10 @@
       hammerEn: 'Continuous strong Si–O covalent network → very hard, insoluble in water, very high m.p.',
       condExplainZh: '所有最外層電子均被鎖定於共價鍵中，無自由電子或離子 → 不導電。',
       condExplainEn: 'No delocalised electrons or mobile ions → non-conductor.',
-      useZh: '高溫熔爐內襯（furnace lining）、製造玻璃、砂紙、石英錶振盪器。',
-      useEn: 'Furnace lining, glassmaking, sandpaper, quartz watch oscillators.',
-      trapZh: '【課本勘誤提示 + Mistake 6】① Aristo 課本 p.150 與 p.174 誤將 SiO₂ 的沸點「2950°C」印作熔點！真實石英熔點約 1713°C、沸點 2950°C（同書 p.169 寫 1610°C、p.156 寫 1670°C）。② 與 CO₂ 不同，SiO₂ 並非由獨立分子組成！',
-      trapEn: '[Textbook Erratum + Mistake 6] ① Aristo p.150 & p.174 mistakenly print 2950°C (quartz b.p.) as its m.p.! True quartz m.p. ≈ 1713°C, b.p. 2950°C (p.169 gives 1610°C; p.156 gives 1670°C). ② Unlike CO₂, SiO₂ has NO discrete molecules!'
+      useZh: '製造玻璃、砂紙、光導纖維及高溫耐火材料（熔爐內襯）。',
+      useEn: 'Making glass, sandpaper, optical fibres & refractory furnace lining.',
+      trapZh: '與 CO₂ 不同，SiO₂ 屬巨型共價網絡結構，並不存在獨立的 SiO₂ 分子！',
+      trapEn: 'Unlike CO₂ (simple molecular gas), SiO₂ is a giant covalent network with NO discrete SiO₂ molecules!'
     },
     I2: {
       key: 'I2', type: 'SM',
@@ -530,7 +583,7 @@
       optsZh: ['含有 4 條離子鍵', '由 NH₃ 的孤電子對提供給 H⁺ 形成 1 條配位共價鍵，形成後 4 條 N–H 鍵等同', '氮原子違反八隅體規則，擁有 10 粒最外層電子', '只含有 3 條共價鍵與 1 條氫鍵'],
       optsEn: ['Contains 4 ionic bonds', 'N lone pair in NH₃ donates to H⁺ forming a dative covalent bond; all 4 N–H bonds become identical', 'N has 10 outermost electrons', 'Contains 3 covalent bonds and 1 hydrogen bond'],
       ans: 1,
-      expZh: 'NH₃ 的 N 原子提供孤電子對給空軌域的 H⁺ 形成配位共價鍵；一旦形成，4 條 N–H 鍵長度與強度完全一致。',
+      expZh: 'NH₃ 的 N 原子提供孤電子對給不含電子的 H⁺ 形成配位共價鍵；一旦形成，4 條 N–H 鍵完全等同。',
       expEn: 'N donates its lone pair to H⁺ (dative covalent bond); once formed, all four N–H bonds are indistinguishable.'
     },
     {
@@ -733,24 +786,30 @@
     }
   ];
 
-  // App State (English EMI default + Full 118 Periodic Table + Cantonese VO reading English chemistry terms!)
+  // App State (English EMI default + Collapsible Periodic Table + 3-Language VO)
   const state = {
     lang: 'en',
     mode: 'atoms', // atoms | ionic | covalent | structures | quiz
-    ptScope: 118, // 118 | 20 | 36
-    ptColorMode: 'category', // category | shells | eneg
+    ptCollapsed: false, // Collapsible Periodic Table so students can focus on 3D microscopic animations!
+    ptScope: 36, // 36 (Periods 1–4 default) | 20 | 118
+    ptColorMode: 'category', // category | shells
     selectedEl: BY_SYM.Na,
     liveCue: null,
     atomsSub: 'ram', // ram | groups
     groupKey: 'I', // I | II | VII | 0 | predict
     isoKey: 'Cl',
     isoPct: 75.4,
+    isoMassIdx: 0, // Selected naturally occurring isotope index for 3D nucleus inspection
+    nucleusZoom: false, // Toggle zoomed-in 3D protons/neutrons nucleus view
+    atomViewMode: '3d', // '3d' (3D Bohr & Nucleus) | 'diagram' (Textbook 2D Electron Diagram)
     // Ionic lab
     ionicSub: 'transfer', // transfer | migration | naming
     ionicMetal: BY_SYM.Na,
     ionicNonMetal: BY_SYM.Cl,
     ionicTransferProgress: 1,
     ionicAnimOn: true,
+    ionicAnimStartT: 0,
+    ionicShellMode: 'outer', // 'outer' (Outermost shell only — Exam Standard) | 'all' (All shells — Fig 7.7)
     ionicNotice: null,
     // Ch. 7.7 Ion Migration lab
     migExpKey: 'KMnO4', // KMnO4 | CuCr2O7 | Cr2SO43
@@ -762,9 +821,15 @@
     // Covalent / Metallic / RMM lab
     covSubMode: 'covalent', // covalent | metallic | rmm
     covMolKey: 'NH4',
+    dativeAnimOn: true,
+    dativeProgress: 1,
+    dativeAnimStartT: 0,
     rmmKey: 'MgCl2',
     metalHammer: false,
     metalVoltage: false,
+    metalFormProg: 1, // 0 = neutral metal atoms with bound outer e⁻ -> 1 = positive metal ions + sea of delocalised e⁻
+    metalFormAnim: false,
+    metalAnimStartT: 0,
     // Structures lab
     structSub: 'models', // models | table | deduce
     structKey: 'NaCl',
@@ -780,11 +845,15 @@
     quizAnswered: false,
     quizChoice: null,
     quizFeedback: null,
-    pulseSyms: []
+    pulseSyms: [],
+    storyStep: 0
   };
 
   // DOM refs
   const ptContainer = document.getElementById('ptContainer');
+  const storyMapCard = document.getElementById('storyMapCard');
+  const storyBridgeBanner = document.getElementById('storyBridgeBanner');
+  const stageLegendBar = document.getElementById('stageLegendBar');
   const stageTitle = document.getElementById('stageTitle');
   const stageSub = document.getElementById('stageSub');
   const stageToolbar = document.getElementById('stageToolbar');
@@ -793,17 +862,59 @@
   const sidePanel = document.getElementById('sidePanel');
   const mainCanvas = document.getElementById('mainCanvas');
 
-  // Helper: Group label aligned with HKDSE Ch. 6 (+ full 118 f-block support)
+  // Smooth calm dwell-cycle helper: stays at 0 for 1.0s -> eases 0->1 over 4.0s -> holds at 1 for 3.2s -> resets softly over 0.8s
+  function smoothCycle(elapsedT, totalDur = 9.0, holdAtOne = 3.2) {
+    const t = Math.max(0, elapsedT) % totalDur;
+    const preHold = 1.0;
+    const resetDur = 0.8;
+    const riseDur = Math.max(0.5, totalDur - preHold - holdAtOne - resetDur);
+    if (t < preHold) return 0;
+    if (t < preHold + riseDur) {
+      const u = (t - preHold) / riseDur;
+      return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    }
+    if (t < preHold + riseDur + holdAtOne) return 1;
+    const v = (t - preHold - riseDur - holdAtOne) / resetDur;
+    return 1 - v * v;
+  }
+
+  // Precomputed Aristo Ch. 9 Fig 9.11 (CO₂) & Fig 9.12 (I₂) 14-molecule regular cubic molecular crystal lattice
+  const CUBE_14_L = 78;
+  const CUBE_14_SITES = [
+    // 8 cube corners (idx 0..7)
+    [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+    [-1, -1,  1], [1, -1,  1], [1, 1,  1], [-1, 1,  1],
+    // 6 face centres (idx 8..13)
+    [-1, 0, 0], [1, 0, 0], [0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1]
+  ].map(([x, y, z]) => [x * CUBE_14_L, y * CUBE_14_L, z * CUBE_14_L]);
+  const CUBE_12_EDGES = [
+    [0, 1], [1, 2], [2, 3], [3, 0],
+    [4, 5], [5, 6], [6, 7], [7, 4],
+    [0, 4], [1, 5], [2, 6], [3, 7]
+  ];
+  const CUBE_FACE_CROSS = [
+    [8, 10], [10, 9], [9, 11], [11, 8],
+    [12, 10], [10, 13], [13, 11], [11, 12],
+    [8, 12], [12, 9], [9, 13], [13, 8]
+  ];
+  const DIAG_DIRS = [
+    [1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]
+  ].map(([x, y, z]) => {
+    const l = Math.hypot(x, y, z);
+    return [x / l, y / l, z / l];
+  });
+
+  // Helper: Group label strictly aligned with HKDSE Ch. 6 (zero s/p/d/f-block jargon)
   function getGroupText(el, zh) {
-    if (el.cat === 'lanthanide') return zh ? '鑭系元素 (f 區 · 第 6 週期)' : 'Lanthanide (f-block · Period 6)';
-    if (el.cat === 'actinide') return zh ? '錒系元素 (f 區 · 第 7 週期)' : 'Actinide (f-block · Period 7)';
+    if (el.cat === 'lanthanide') return zh ? '鑭系金屬 (第 6 週期)' : 'Lanthanide (Period 6)';
+    if (el.cat === 'actinide') return zh ? '錒系金屬 (第 7 週期)' : 'Actinide (Period 7)';
     if (el.g === 0) return zh ? '不屬任何族 (例外 ★)' : 'No Group (Exception ★)';
     const map = { 1: 'I', 2: 'II', 13: 'III', 14: 'IV', 15: 'V', 16: 'VI', 17: 'VII', 18: '0' };
     if (map[el.g]) {
       if (el.sym === 'He') return zh ? '第 0 族 (雙電子組態 ★)' : 'Group 0 (Duplet ★)';
       return zh ? `第 ${map[el.g]} 族` : `Group ${map[el.g]}`;
     }
-    return zh ? '過渡金屬 (d 區)' : 'Transition Metal (d-block)';
+    return zh ? '過渡金屬' : 'Transition Metal';
   }
 
   // Helper: Ionic formula & ratio
@@ -824,10 +935,14 @@
     };
   }
 
-  // ---------- Full 3D Canvas Scene Dispatcher ----------
+  // ---------- Full 3D & Textbook 2D Canvas Scene Dispatcher ----------
   const stage3D = create3DStage(mainCanvas, (api) => {
     if (state.mode === 'atoms' || state.mode === 'quiz') {
-      drawBohr3D(api, state.selectedEl);
+      if (state.mode === 'atoms' && state.atomViewMode === 'diagram' && !state.nucleusZoom) {
+        drawAtomTextbookDiagram(api, state.selectedEl);
+      } else {
+        drawBohr3D(api, state.selectedEl);
+      }
     } else if (state.mode === 'ionic') {
       if (state.ionicSub === 'migration') drawIonMigrationScene(api);
       else if (state.ionicSub === 'naming') drawIonicNamingScene(api);
@@ -870,26 +985,59 @@
     }
   }
 
-  // Scene 1: Studio-Grade 3D Rotating Bohr Atom (Supports all 118 elements, 1–7 shells + electron comet trails!)
+  // Helper: Active isotope details for the currently selected element (supports 3D nucleus comparison!)
+  function getActiveIsotopeInfo(el) {
+    const preset = ISOTOPES[el.sym];
+    if (state.mode === 'atoms' && state.atomsSub === 'ram' && preset && state.isoKey === el.sym) {
+      const idx = Math.min(state.isoMassIdx, preset.iso.length - 1);
+      const entry = preset.iso[idx];
+      const baseN = Math.max(0, preset.iso[0].m - el.z);
+      const nNeutrons = Math.max(0, entry.m - el.z);
+      return {
+        massNo: entry.m,
+        nNeutrons,
+        extraNeutrons: Math.max(0, nNeutrons - baseN),
+        entry,
+        preset
+      };
+    }
+    const massNo = el.massNo || Math.round(el.ram);
+    return {
+      massNo,
+      nNeutrons: Math.max(0, massNo - el.z),
+      extraNeutrons: 0,
+      entry: null,
+      preset: preset || null
+    };
+  }
+
+  // Scene 1: Studio-Grade 3D Rotating Bohr Atom + Zoomable 3D Protons/Neutrons Isotope Nucleus!
   function drawBohr3D(api, el) {
     const { ctx, w, h, state: cam, project, drawSphere, drawGlowOrb, drawCometTrail, drawStageBase3D } = api;
+    const zh = state.lang === 'zh';
     drawStageBase3D(w, h, 140, 178);
     const shells = el.shells;
     const maxR = Math.min(w, h) * 0.40;
     const minR = shells.length >= 6 ? 34 : 44;
     const items = [];
-    const nNeutrons = Math.max(0, (el.massNo || Math.round(el.ram)) - el.z);
+    const isoInfo = getActiveIsotopeInfo(el);
+    const massNo = isoInfo.massNo;
+    const nNeutrons = isoInfo.nNeutrons;
+    const extraNeutrons = isoInfo.extraNeutrons;
+    const isNucClose = state.nucleusZoom || cam.zoom >= 1.42;
 
-    // 3D depth-sorted orbital rings & orbiting electrons with luminous comet trails
+    // 3D depth-sorted orbital rings & orbiting electrons (softly faded when zoomed into 3D nucleus)
     shells.forEach((count, si) => {
       const frac = shells.length === 1 ? 0.62 : (si / (shells.length - 1));
-      const r = shells.length === 1 ? Math.min(115, maxR * 0.72) : (minR + frac * (maxR - minR));
+      const baseR = shells.length === 1 ? Math.min(115, maxR * 0.72) : (minR + frac * (maxR - minR));
+      const r = isNucClose ? baseR * 1.18 + 26 : baseR;
       const isOuter = si === shells.length - 1;
       const tiltX = (si % 2 === 0 ? 0.36 : -0.44) + si * 0.14;
       const tiltZ = si * 0.54;
+      const shellAlpha = isNucClose ? 0.22 : 1.0;
       push3DRing(
         items, api, w, h, { x: 0, y: 0, z: 0 }, r, tiltX, tiltZ,
-        isOuter ? 'rgba(217, 119, 6, 0.78)' : 'rgba(37, 99, 235, 0.42)',
+        isOuter ? `rgba(217, 119, 6, ${0.78 * shellAlpha})` : `rgba(37, 99, 235, ${0.42 * shellAlpha})`,
         isOuter ? 2.25 : 1.25, false, 44
       );
 
@@ -902,8 +1050,7 @@
         const p = rotateLocal(Math.cos(a) * r, Math.sin(a) * r, 0, tiltX, tiltZ);
         const pr = project(p, w, h);
 
-        // Luminous trailing arc behind orbiting electrons (clean & light on heavy shells)
-        const showTrail = isOuter || count <= 18;
+        const showTrail = !isNucClose && (isOuter || count <= 18);
         let trailPts = null;
         if (showTrail) {
           trailPts = [];
@@ -922,8 +1069,8 @@
             if (trailPts) drawCometTrail(trailPts, eColor, (isOuter ? 3.8 : 2.1) * pr.scale);
             drawSphere(
               pr.x, pr.y, eSize * pr.scale, eColor,
-              isOuter && count <= 8 ? 'e⁻' : '', '', 1,
-              { glow: isOuter ? 1.2 : 0.55, rimColor: isOuter ? '#fffbeb' : '#bae6fd', zDepth: pr.z }
+              !isNucClose && isOuter && count <= 8 ? 'e⁻' : '', '', isNucClose ? 0.28 : 1,
+              { glow: isNucClose ? 0 : (isOuter ? 1.2 : 0.55), rimColor: isOuter ? '#fffbeb' : '#bae6fd', zDepth: pr.z }
             );
           }
         });
@@ -933,48 +1080,154 @@
     // Radiant nuclear core halo
     const center = project({ x: 0, y: 0, z: 0 }, w, h);
     items.push({
-      z: center.z + 28,
-      draw: () => drawGlowOrb(center.x, center.y, (el.z === 1 ? 42 : 52) * center.scale, '#ef4444', 0.42)
+      z: center.z + 44,
+      draw: () => drawGlowOrb(center.x, center.y, (isNucClose ? 82 : (el.z === 1 ? 42 : 52)) * center.scale, '#ef4444', isNucClose ? 0.28 : 0.42)
     });
 
-    // 3D packed proton/neutron nucleon cluster (visually shows ¹₁H has 1 p⁺ & 0 n⁰!)
-    const totalVis = Math.min(el.z + nNeutrons, 28);
-    const visP = el.z === 1 ? 1 : Math.max(1, Math.round((el.z / Math.max(1, el.z + nNeutrons)) * totalVis));
-    const nucRad = el.z === 1 ? 0 : Math.min(18, 7 + Math.sqrt(totalVis) * 2.15);
-    for (let k = 0; k < totalVis; k++) {
-      const phi = Math.acos(1 - (2 * (k + 0.5)) / totalVis);
-      const theta = Math.PI * (1 + Math.sqrt(5)) * k;
-      const rr = totalVis === 1 ? 0 : nucRad * (0.45 + 0.55 * ((k % 3) / 2));
-      const np = { x: Math.sin(phi) * Math.cos(theta) * rr, y: Math.cos(phi) * rr, z: Math.sin(phi) * Math.sin(theta) * rr };
+    // 3D packed proton (p⁺) & neutron (n⁰) nucleon cluster (1-to-1 exact up to 40 nucleons in Zoom Nucleus mode!)
+    const realTotal = el.z + nNeutrons;
+    const maxVis = isNucClose ? 40 : 28;
+    const totalVis = Math.min(realTotal, maxVis);
+    const visExtra = Math.min(extraNeutrons, Math.max(0, totalVis - 1));
+    const remVis = totalVis - visExtra;
+    const visP = el.z === 1 ? 1 : Math.max(1, Math.round((el.z / Math.max(1, realTotal - extraNeutrons)) * remVis));
+    const visBaseN = Math.max(0, remVis - visP);
+    const baseNucleonR = isNucClose
+      ? (totalVis <= 4 ? 15.5 : (totalVis <= 16 ? 11.4 : 8.6))
+      : (totalVis === 1 ? 17 : 7.6);
+    const nucRad = totalVis === 1
+      ? 0
+      : (isNucClose
+        ? Math.min(44, 14 + Math.cbrt(totalVis) * 8.6)
+        : Math.min(18, 7 + Math.sqrt(totalVis) * 2.15));
+
+    // Build interleaved nucleon list (p⁺, base n⁰, and prominent outer extra +n⁰ for isotope contrast!)
+    const nucleons = [];
+    for (let i = 0; i < Math.max(visP, visBaseN); i++) {
+      if (i < visP) nucleons.push('p');
+      if (i < visBaseN) nucleons.push('n');
+    }
+    for (let i = 0; i < visExtra; i++) nucleons.push('extra');
+
+    nucleons.forEach((kind, k) => {
+      let np;
+      if (totalVis === 1) {
+        np = { x: 0, y: 0, z: 0 };
+      } else if (totalVis === 2) {
+        const sep = isNucClose ? 16 : 9;
+        np = { x: (k === 0 ? -sep : sep), y: 0, z: 0 };
+      } else if (totalVis === 3) {
+        const ang = (k / 3) * Math.PI * 2 - Math.PI / 2;
+        const rad3 = isNucClose ? 17 : 10;
+        np = { x: Math.cos(ang) * rad3, y: Math.sin(ang) * rad3, z: 0 };
+      } else {
+        const phi = Math.acos(1 - (2 * (k + 0.5)) / totalVis);
+        const theta = Math.PI * (1 + Math.sqrt(5)) * k;
+        const radialShell = kind === 'extra' ? 1.06 : (0.48 + 0.52 * ((k % 3) / 2));
+        const rr = nucRad * radialShell;
+        np = { x: Math.sin(phi) * Math.cos(theta) * rr, y: Math.cos(phi) * rr, z: Math.sin(phi) * Math.sin(theta) * rr };
+      }
       const pr = project(np, w, h);
-      const isProton = k < visP;
+      const col = kind === 'p' ? '#ef4444' : (kind === 'extra' ? '#f59e0b' : '#64748b');
+      const lbl = (isNucClose || totalVis <= 4)
+        ? (kind === 'p' ? 'p⁺' : (kind === 'extra' ? '+n⁰' : 'n⁰'))
+        : '';
       items.push({
         z: pr.z,
         draw: () => drawSphere(
-          pr.x, pr.y, (totalVis === 1 ? 17 : 7.6) * pr.scale,
-          isProton ? '#ef4444' : '#94a3b8',
-          totalVis <= 4 ? (isProton ? 'p⁺' : 'n⁰') : '', '', 1,
-          { metallic: !isProton, glow: isProton ? 0.45 : 0, rimColor: isProton ? '#fca5a5' : '#cbd5e1', zDepth: pr.z }
+          pr.x, pr.y, (kind === 'extra' && isNucClose ? baseNucleonR * 1.12 : baseNucleonR) * pr.scale,
+          col, lbl, '', 1,
+          {
+            metallic: kind === 'n',
+            glow: kind === 'extra' ? 1.15 : (kind === 'p' ? 0.35 : 0),
+            rimColor: kind === 'extra' ? '#fef3c7' : (kind === 'p' ? '#fca5a5' : '#e2e8f0'),
+            zDepth: pr.z
+          }
         )
       });
-    }
-    // Iridescent glass nuclear envelope & crisp symbol badge
-    items.push({
-      z: center.z - 22,
-      draw: () => drawSphere(center.x, center.y, (el.z === 1 ? 23 : 26) * center.scale, '#f87171', `${el.sym}`, `${el.z}p⁺ ${nNeutrons}n⁰`, 0.30, { glass: true })
     });
+
+    // Translucent glass nuclear envelope only when zoomed OUT (when zoomed IN, expose raw 3D p⁺ & n⁰!)
+    if (!isNucClose) {
+      items.push({
+        z: center.z - 22,
+        draw: () => drawSphere(center.x, center.y, (el.z === 1 ? 23 : 26) * center.scale, '#f87171', `${el.sym}`, `${el.z}p⁺ ${nNeutrons}n⁰`, 0.30, { glass: true })
+      });
+    }
+
+    // Explanatory 3D Story Callout Pill (explains WHY this atom is stable or how it tends to bond!)
+    const outerCnt = shells[shells.length - 1];
+    const isNoble = el.g === 18;
+    const isMetalEl = ['alkali', 'alkaline', 'transition', 'post', 'lanthanide', 'actinide'].includes(el.cat);
+    if (isNucClose && typeof api.pushLabel3D === 'function') {
+      api.pushLabel3D(
+        items, w, h,
+        { x: 0, y: Math.min(72, nucRad + 26), z: 24 },
+        zh ? `質子數 Z=${el.z} 決定元素 · 同位素只差中子數 n⁰` : `Protons (Z=${el.z}) define element · Isotopes differ only in n⁰`,
+        { color: '#b91c1c', border: '#ef4444', font: '800 11px sans-serif' }
+      );
+    } else if (!isNucClose && typeof api.pushLabel3D === 'function') {
+      const outerCalloutY = -Math.min(maxR + 14, h * 0.37);
+      let questTxt, questCol, questBorder;
+      if (isNoble) {
+        questTxt = zh
+          ? `✓ 最外層已滿 (${outerCnt} e⁻ · ${el.sym === 'He' ? '雙電子組態' : '八隅體'}) → 極穩定、不活潑`
+          : `✓ Full Outermost Shell (${outerCnt} e⁻ · ${el.sym === 'He' ? 'Duplet' : 'Octet'}) → Unreactive`;
+        questCol = '#047857';
+        questBorder = '#10b981';
+      } else if (isMetalEl) {
+        questTxt = zh
+          ? `⚡ 最外層 ${outerCnt} e⁻ (未滿) → 離域成金屬鍵，或失去 e⁻ 成陽離子`
+          : `⚡ ${outerCnt} Outermost e⁻ → Delocalise (metallic bond) or lose e⁻ (cation)`;
+        questCol = '#b45309';
+        questBorder = '#f59e0b';
+      } else {
+        const needE = el.p === 1 ? Math.max(1, 2 - outerCnt) : Math.max(1, 8 - outerCnt);
+        questTxt = zh
+          ? `🔗 最外層 ${outerCnt} e⁻ (欠 ${needE} e⁻) → 得電子成陰離子，或共用電子成共價鍵`
+          : `🔗 ${outerCnt} Outermost e⁻ (needs ${needE} e⁻) → Gain e⁻ (anion) or share e⁻ (covalent)`;
+        questCol = '#1d4ed8';
+        questBorder = '#3b82f6';
+      }
+      api.pushLabel3D(items, w, h, { x: 0, y: outerCalloutY, z: 20 }, questTxt, {
+        color: questCol,
+        border: questBorder,
+        font: '800 11px sans-serif'
+      });
+    }
 
     items.sort((a, b) => b.z - a.z);
     items.forEach(it => it.draw());
+
+    // Top HUD banner when in 3D Isotope Nucleus Close-up mode
+    if (isNucClose) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 15px sans-serif';
+      ctx.fillText(
+        zh
+          ? `🔬 3D 原子核放大：${massNo}${el.sym}  (🔴 ${el.z} 質子 p⁺  |  ⚪ ${nNeutrons} 中子 n⁰${extraNeutrons > 0 ? ` · 含 +${extraNeutrons} 額外中子 🟡` : ''})`
+          : `🔬 3D Nucleus Close-Up: ${massNo}${el.sym}  (🔴 ${el.z} p⁺  |  ⚪ ${nNeutrons} n⁰${extraNeutrons > 0 ? ` · incl. +${extraNeutrons} extra n⁰ 🟡` : ''})`,
+        w * 0.5, 24
+      );
+      if (realTotal > maxVis) {
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 11px sans-serif';
+        ctx.fillText(
+          zh ? `（按比例呈現 3D 核子叢集，實際共 ${el.z} p⁺ + ${nNeutrons} n⁰ = ${realTotal} 核子）` : `(Proportional 3D nucleon cluster representing exact ${el.z} p⁺ + ${nNeutrons} n⁰ = ${realTotal} nucleons)`,
+          w * 0.5, 42
+        );
+      }
+    }
 
     ctx.fillStyle = '#0f172a';
     ctx.font = '700 13px sans-serif';
     ctx.textAlign = 'left';
     const outer = shells[shells.length - 1];
     ctx.fillText(
-      state.lang === 'zh'
-        ? `${el.sym} (${el.zh}) · Z=${el.z} · 電子排布 ${shells.join(', ')} · 第 ${el.p} 週期 · 最外層 ${outer} e⁻ · ${nNeutrons} 中子`
-        : `${el.sym} (${el.en}) · Z=${el.z} · ${shells.join(', ')} · Period ${el.p} · Outermost ${outer} e⁻ · ${nNeutrons} n⁰`,
+      zh
+        ? `${massNo}${el.sym} (${el.zh}) · Z=${el.z} · 電子排布 ${shells.join(', ')} · 第 ${el.p} 週期 · ${nNeutrons} 中子 · ${isNucClose ? '拖曳旋轉觀察 3D 質子/中子' : '滾輪放大或按 🔬 放大原子核'}`
+        : `${massNo}${el.sym} (${el.en}) · Z=${el.z} · ${shells.join(', ')} · Period ${el.p} · ${nNeutrons} n⁰ · ${isNucClose ? 'Drag to inspect 3D p⁺ & n⁰' : 'Scroll or click 🔬 Zoom Nucleus'}`,
       14, h - 16, Math.max(180, w - 180)
     );
   }
@@ -989,175 +1242,1146 @@
     return { x: x1, y: y2, z: z2 };
   }
 
-  // Scene 2: 3D Ionic Electron Transfer + Volumetric Dot-and-Cross (ALWAYS completes 8-e⁻ octet!)
+  // ============================================================================
+  // Aristo HKDSE Textbook Electron Diagram Primitives — 3D Holographic Edition
+  // 100% Textbook Format (Ch. 5, Ch. 7 & Ch. 8): cyan shells (#0095d9), plain
+  // serif symbols (zero opaque atom balls), cardinal N/S/E/W paired dots (•) &
+  // crosses (×), outermost-only exam brackets [ ], and Venn overlapping rings —
+  // elevated into an interactive 3D frosted-crystal & volumetric glass stage!
+  // ============================================================================
+  const TEX_CYAN = '#0095d9';
+  const TEX_INK = '#0f172a';
+  const TEX_ARROW_BLUE = '#0284c7';
+  const TEX_DASH_PINK = '#db2777';
+
+  // Active per-frame 3D holographic board projector (maps 860×440×vz textbook space -> 3D stage)
+  let activeHolo = null;
+
+  function createHoloBoard3D(api, opts = {}) {
+    const { ctx, w, h, state: cam, drawStageBase3D } = api;
+    const VW = opts.vw || 860;
+    const VH = opts.vh || 440;
+
+    // 1. Crisp sunlit crystal-studio backdrop + rotating 3D holographic turntable & parallax bokeh
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#f7fbff');
+    bg.addColorStop(0.52, '#edf5ff');
+    bg.addColorStop(1, '#f4f9ff');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    if (typeof drawStageBase3D === 'function') {
+      drawStageBase3D(w, h, opts.floorY || 148, opts.turntableR || 238);
+    }
+
+    // 2. Bounded front-hemisphere 3D gimbal (responds smoothly to drag, zoom & autoRotate
+    //    while keeping textbook left-to-right equations 100% legible and never mirror-flipped!)
+    const yaw = Math.sin((cam.rotY - 0.44)) * 0.42;
+    const pitch = Math.max(-0.38, Math.min(0.38, (cam.rotX - 0.30) * 0.70)) + Math.sin(cam.t * 1.15) * 0.028;
+    const bobY = Math.sin(cam.t * 1.55) * 2.4;
+    const baseSc = Math.min(w / VW, h / VH) * 0.955;
+    const zoom = Math.max(0.68, Math.min(1.65, cam.zoom || 1));
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cx = Math.cos(pitch), sx = Math.sin(pitch);
+    const cx0 = VW * 0.5;
+    const cy0 = VH * 0.5 + 4;
+    const fov = 760;
+
+    function pt(vx, vy, vz = 0) {
+      const X = vx - cx0;
+      const Y = vy - cy0 + bobY;
+      const Z = vz;
+      const x1 = X * cy - Z * sy;
+      const z1 = X * sy + Z * cy;
+      const y2 = Y * cx - z1 * sx;
+      const z2 = Y * sx + z1 * cx;
+      const persp = fov / Math.max(200, fov + z2);
+      const s = baseSc * zoom * persp;
+      return {
+        x: w * 0.5 + x1 * s,
+        y: h * 0.5 + 4 + y2 * s,
+        z: z2,
+        s,
+        persp
+      };
+    }
+
+    return { ctx, w, h, VW, VH, yaw, pitch, baseSc, zoom, t: cam.t, pt, api };
+  }
+
+  function holoPt(vx, vy, vz = 0) {
+    if (activeHolo) return activeHolo.pt(vx, vy, vz);
+    return { x: vx, y: vy, z: vz, s: 1, persp: 1 };
+  }
+
+  // Build 3D rounded-rectangle perimeter points at depth vz
+  function holoRoundRectPts(x1, y1, x2, y2, r, vz = 0, cornerSegs = 5) {
+    const rr = Math.min(r, Math.abs(x2 - x1) * 0.45, Math.abs(y2 - y1) * 0.45);
+    const corners = [
+      { cx: x2 - rr, cy: y1 + rr, a0: -Math.PI * 0.5, a1: 0 },
+      { cx: x2 - rr, cy: y2 - rr, a0: 0, a1: Math.PI * 0.5 },
+      { cx: x1 + rr, cy: y2 - rr, a0: Math.PI * 0.5, a1: Math.PI },
+      { cx: x1 + rr, cy: y1 + rr, a0: Math.PI, a1: Math.PI * 1.5 }
+    ];
+    const pts = [];
+    for (let c = 0; c < 4; c++) {
+      const { cx, cy, a0, a1 } = corners[c];
+      for (let i = 0; i <= cornerSegs; i++) {
+        const a = a0 + (a1 - a0) * (i / cornerSegs);
+        pts.push(holoPt(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, vz));
+      }
+    }
+    return pts;
+  }
+
+  function tracePoly(ctx, pts, close = true) {
+    if (!pts.length) return;
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
+      else ctx.lineTo(pts[i].x, pts[i].y);
+    }
+    if (close) ctx.closePath();
+  }
+
+  // 3D Bevelled Frosted Crystal Glass Plaque (frames reactants, products & structural strips in 3D space)
+  function drawHoloPlaque3D(ctx, x1, y1, x2, y2, opts = {}) {
+    const {
+      vz = 24,
+      thickness = 14,
+      radius = 18,
+      accent = 'rgba(2, 132, 199, 0.38)',
+      tintTop = 'rgba(255, 255, 255, 0.90)',
+      tintMid = 'rgba(245, 251, 255, 0.84)',
+      tintBot = 'rgba(230, 243, 255, 0.88)',
+      alpha = 1,
+      badge = ''
+    } = opts;
+
+    const shadowPts = holoRoundRectPts(x1 + 4, y1 + 8, x2 + 4, y2 + 8, radius, vz + 38, 4);
+    const backPts = holoRoundRectPts(x1, y1, x2, y2, radius, vz + thickness, 5);
+    const frontPts = holoRoundRectPts(x1, y1, x2, y2, radius, vz, 5);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // 1. Soft 3D parallax cast shadow on stage behind plaque
+    tracePoly(ctx, shadowPts, true);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.08)';
+    ctx.fill();
+
+    // 2. 3D extruded crystal side-wall quads (visible glass slab thickness as camera tilts!)
+    for (let i = 0; i < frontPts.length; i++) {
+      const j = (i + 1) % frontPts.length;
+      ctx.beginPath();
+      ctx.moveTo(backPts[i].x, backPts[i].y);
+      ctx.lineTo(backPts[j].x, backPts[j].y);
+      ctx.lineTo(frontPts[j].x, frontPts[j].y);
+      ctx.lineTo(frontPts[i].x, frontPts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = i < frontPts.length * 0.5 ? 'rgba(56, 189, 248, 0.16)' : 'rgba(148, 197, 255, 0.22)';
+      ctx.fill();
+    }
+    tracePoly(ctx, backPts, true);
+    ctx.strokeStyle = 'rgba(14, 165, 233, 0.22)';
+    ctx.lineWidth = 1.0;
+    ctx.stroke();
+
+    // 3. Frosted daylight crystal front face (high-contrast bright surface for textbook ink & cyan rings)
+    const pTL = holoPt(x1, y1, vz);
+    const pBR = holoPt(x2, y2, vz);
+    const g = ctx.createLinearGradient(pTL.x, pTL.y, pBR.x, pBR.y);
+    g.addColorStop(0, tintTop);
+    g.addColorStop(0.52, tintMid);
+    g.addColorStop(1, tintBot);
+    tracePoly(ctx, frontPts, true);
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    // 4. Subtle diagonal specular glass sheen band across crystal face
+    const sA = holoPt(x1 + (x2 - x1) * 0.14, y1 + 2, vz - 0.2);
+    const sB = holoPt(x1 + (x2 - x1) * 0.42, y1 + 2, vz - 0.2);
+    const sC = holoPt(x1 + (x2 - x1) * 0.22, y2 - 2, vz - 0.2);
+    const sD = holoPt(x1 + (x2 - x1) * 0.02, y2 - 2, vz - 0.2);
+    tracePoly(ctx, [sA, sB, sC, sD], true);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+    ctx.fill();
+
+    // 5. Crisp Fresnel rim & sunlit top specular edge
+    tracePoly(ctx, frontPts, true);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = Math.max(1.1, 1.45 * pTL.s);
+    ctx.stroke();
+
+    const topL = holoPt(x1 + radius, y1 + 1, vz - 0.4);
+    const topR = holoPt(x2 - radius, y1 + 1, vz - 0.4);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.94)';
+    ctx.lineWidth = Math.max(1.0, 1.6 * pTL.s);
+    ctx.beginPath();
+    ctx.moveTo(topL.x, topL.y);
+    ctx.lineTo(topR.x, topR.y);
+    ctx.stroke();
+
+    if (badge) {
+      const bp = holoPt((x1 + x2) * 0.5, y1 + 15, vz - 2);
+      ctx.fillStyle = 'rgba(2, 132, 199, 0.82)';
+      ctx.font = `800 ${Math.max(8.5, 10 * bp.s)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badge, bp.x, bp.y);
+    }
+
+    ctx.restore();
+  }
+
+  // Soft 3D luminous aura inside covalent / dative Venn overlap lens
+  function drawHoloLensGlow3D(ctx, lx, ly, rx = 16, ry = 24, color = 'rgba(56, 189, 248, 0.24)', vz = -1) {
+    const p = holoPt(lx, ly, vz);
+    const rad = Math.max(8, Math.max(rx, ry) * p.s * 1.15);
+    ctx.save();
+    const g = ctx.createRadialGradient(p.x, p.y, rad * 0.08, p.x, p.y, rad);
+    g.addColorStop(0, color);
+    g.addColorStop(0.55, color.replace(/[\d.]+\)$/, '0.09)'));
+    g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 3D Projected Text Helper (keeps captions, arrangements & annotations anchored in 3D space!)
+  function drawHoloText3D(ctx, text, vx, vy, opts = {}) {
+    const {
+      vz = -5,
+      font = '700 12.5px sans-serif',
+      color = '#334155',
+      align = 'center',
+      baseline = 'middle',
+      halo = true
+    } = opts;
+    const p = holoPt(vx, vy, vz);
+    const scaledFont = font.replace(/(\d+(?:\.\d+)?)px/, (_, n) => `${Math.max(8.5, +(Number(n) * p.s).toFixed(2))}px`);
+    ctx.save();
+    ctx.font = scaledFont;
+    ctx.textAlign = align;
+    ctx.textBaseline = baseline;
+    if (halo && typeof ctx.strokeText === 'function') {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.86)';
+      ctx.lineWidth = Math.max(2.0, 2.8 * p.s);
+      ctx.lineJoin = 'round';
+      ctx.strokeText(text, p.x, p.y);
+    }
+    ctx.fillStyle = color;
+    ctx.fillText(text, p.x, p.y);
+    ctx.restore();
+  }
+
+  // Floating 3D Embossed Plain Serif Element Symbol (100% Textbook compliant — ZERO opaque atom ball!)
+  function drawTexSymbol(ctx, x, y, text, size = 21, color = TEX_INK, vz = -8) {
+    const ps = holoPt(x + 0.6, y + 1.4, vz + 10);
+    const pb = holoPt(x + 0.35, y + 0.55, vz + 2);
+    const p = holoPt(x, y, vz);
+    const px = Math.max(10, +(size * p.s).toFixed(2));
+    ctx.save();
+    ctx.font = `700 ${px}px Georgia, "Times New Roman", serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // 1. 3D extruded sapphire-ink bevel + crisp frosted white readability halo
+    if (typeof ctx.strokeText === 'function') {
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(30, 64, 175, 0.24)';
+      ctx.lineWidth = Math.max(1.8, 2.4 * p.s);
+      ctx.strokeText(text, pb.x, pb.y + 1);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.90)';
+      ctx.lineWidth = Math.max(2.0, 2.8 * p.s);
+      ctx.strokeText(text, p.x, p.y + 1);
+    }
+
+    // 2. Dynamic 3D parallax drop shadow + crisp textbook serif foreground face
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.18)';
+    ctx.shadowBlur = 4 * p.s;
+    ctx.shadowOffsetX = ps.x - p.x;
+    ctx.shadowOffsetY = ps.y - p.y;
+    ctx.fillStyle = color;
+    ctx.fillText(text, p.x, p.y + 1);
+    ctx.restore();
+  }
+
+  // 3D Volumetric Holographic Torus Cyan Shell Ring (casts 3D parallax shadow + glass specular ridge)
+  function drawTexCircle(ctx, x, y, r, color = TEX_CYAN, lw = 2.0, dashed = false, alpha = 1, vz = 0) {
+    const segs = 44;
+    const cPt = holoPt(x, y, vz);
+    const ringPts = new Array(segs);
+    const shadPts = new Array(segs);
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const px = x + Math.cos(a) * r;
+      const py = y + Math.sin(a) * r;
+      ringPts[i] = holoPt(px, py, vz);
+      shadPts[i] = holoPt(px, py + 2.0, vz + 20);
+    }
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // 1. 3D cast shadow ring on the crystal glass plaque behind
+    if (!dashed) {
+      tracePoly(ctx, shadPts, true);
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.095)';
+      ctx.lineWidth = Math.max(1.2, lw * cPt.s * 1.9);
+      ctx.stroke();
+
+      // 2. Outer volumetric sky-cyan neon torus aura
+      tracePoly(ctx, ringPts, true);
+      ctx.strokeStyle = 'rgba(14, 165, 233, 0.24)';
+      ctx.lineWidth = Math.max(2.0, lw * cPt.s * 2.75);
+      ctx.stroke();
+    }
+
+    // 3. Core Aristo Textbook Cyan Shell Ring (#0095d9) — exact 3D perspective rim
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.15, lw * cPt.s * 1.08);
+    if (dashed) ctx.setLineDash([5 * cPt.s, 4 * cPt.s]);
+    tracePoly(ctx, ringPts, true);
+    ctx.stroke();
+    if (dashed) ctx.setLineDash([]);
+
+    // 4. 3D glass torus top-left sunlit specular highlight arc
+    if (!dashed) {
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.92)';
+      ctx.lineWidth = Math.max(0.75, lw * cPt.s * 0.55);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 18; i++) {
+        const a = -Math.PI * 0.88 + (i / 18) * (Math.PI * 0.72);
+        const hp = holoPt(x + Math.cos(a) * r, y + Math.sin(a) * r, vz - 1.1);
+        if (!started) { ctx.moveTo(hp.x, hp.y); started = true; }
+        else ctx.lineTo(hp.x, hp.y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 3D PBR Specular Pearl Electron Dot (•) — reads unmistakably as textbook • while gleaming in 3D!
+  function drawTexDot(ctx, x, y, r = 3.5, color = TEX_INK, glowCol = null, vz = -6) {
+    const ps = holoPt(x + 0.5, y + 1.1, vz + 8);
+    const p = holoPt(x, y, vz);
+    const rad = Math.max(2.1, r * p.s * 1.10);
+    const isPink = color === TEX_DASH_PINK;
+
+    ctx.save();
+    // 1. 3D contact shadow on ring / glass plaque
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
+    ctx.beginPath();
+    ctx.arc(ps.x, ps.y, rad * 0.98, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Optional luminous aura
+    if (glowCol) {
+      ctx.fillStyle = glowCol;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, rad + 3.8 * p.s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3. Crisp textbook core + 3D PBR specular radial shading & pinpoint catchlight
+    const grad = ctx.createRadialGradient(
+      p.x - rad * 0.34, p.y - rad * 0.36, rad * 0.08,
+      p.x + rad * 0.06, p.y + rad * 0.08, rad * 1.05
+    );
+    if (isPink) {
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.26, '#fb7185');
+      grad.addColorStop(0.62, '#e11d48');
+      grad.addColorStop(1, '#881337');
+    } else {
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.24, '#475569');
+      grad.addColorStop(0.58, color);
+      grad.addColorStop(0.88, '#020617');
+      grad.addColorStop(1, '#1e3a8a');
+    }
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = isPink ? 'rgba(136, 19, 55, 0.45)' : 'rgba(15, 23, 42, 0.42)';
+    ctx.lineWidth = Math.max(0.55, 0.7 * p.s);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 3D Faceted Bevelled Gemstone Cross (×) — crisp textbook × with 3D cast shadow & specular ridge!
+  function drawTexCross(ctx, x, y, r = 3.9, color = TEX_INK, lw = 1.9, glowCol = null, vz = -6) {
+    const pC = holoPt(x, y, vz);
+    const s = pC.s;
+    const rr = r * 1.05;
+    const isRed = color === '#dc2626';
+
+    const s1 = holoPt(x - rr + 0.5, y - rr + 1.1, vz + 8);
+    const s2 = holoPt(x + rr + 0.5, y + rr + 1.1, vz + 8);
+    const s3 = holoPt(x + rr + 0.5, y - rr + 1.1, vz + 8);
+    const s4 = holoPt(x - rr + 0.5, y + rr + 1.1, vz + 8);
+
+    const a1 = holoPt(x - rr, y - rr, vz);
+    const a2 = holoPt(x + rr, y + rr, vz);
+    const a3 = holoPt(x + rr, y - rr, vz);
+    const a4 = holoPt(x - rr, y + rr, vz);
+
+    const h1 = holoPt(x - rr * 0.78, y - rr * 0.78, vz - 1.1);
+    const h2 = holoPt(x + rr * 0.45, y + rr * 0.45, vz - 1.1);
+    const h3 = holoPt(x + rr * 0.78, y - rr * 0.78, vz - 1.1);
+    const h4 = holoPt(x - rr * 0.45, y + rr * 0.45, vz - 1.1);
+
+    ctx.save();
+    // 1. 3D cast shadow ×
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
+    ctx.lineWidth = Math.max(1.4, lw * s * 1.25);
+    ctx.beginPath();
+    ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y);
+    ctx.moveTo(s3.x, s3.y); ctx.lineTo(s4.x, s4.y);
+    ctx.stroke();
+
+    // 2. Optional emissive halo (e.g. dative donor lone pair ××)
+    if (glowCol) {
+      ctx.fillStyle = glowCol;
+      ctx.beginPath();
+      ctx.arc(pC.x, pC.y, (r + 3.6) * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3. 3D dark bevel base + rich body stroke
+    ctx.strokeStyle = isRed ? '#7f1d1d' : '#020617';
+    ctx.lineWidth = Math.max(1.6, lw * s * 1.38);
+    ctx.beginPath();
+    ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y);
+    ctx.moveTo(a3.x, a3.y); ctx.lineTo(a4.x, a4.y);
+    ctx.stroke();
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.2, lw * s * 0.98);
+    ctx.beginPath();
+    ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y);
+    ctx.moveTo(a3.x, a3.y); ctx.lineTo(a4.x, a4.y);
+    ctx.stroke();
+
+    // 4. 3D sunlit top-left specular ridge & intersection gem glint
+    ctx.strokeStyle = isRed ? 'rgba(255, 228, 230, 0.82)' : 'rgba(224, 242, 254, 0.72)';
+    ctx.lineWidth = Math.max(0.65, lw * s * 0.36);
+    ctx.beginPath();
+    ctx.moveTo(h1.x, h1.y); ctx.lineTo(h2.x, h2.y);
+    ctx.moveTo(h3.x, h3.y); ctx.lineTo(h4.x, h4.y);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(pC.x - 0.3 * s, pC.y - 0.3 * s, Math.max(0.75, 1.05 * s), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawTexElec(ctx, x, y, kind, r = 3.6, color = TEX_INK, glowCol = null, vz = -6) {
+    if (kind === 'cross') drawTexCross(ctx, x, y, r + 0.3, color, 1.9, glowCol, vz);
+    else drawTexDot(ctx, x, y, r, color, glowCol, vz);
+  }
+
+  // Exact cardinal rim positions (12, 3, 6, 9 o'clock + diagonals) matching Aristo HKDSE diagrams
+  function cardinalPos(cx, cy, r, dir, pairIdx = 0, pairCount = 1, gap = 4.5) {
+    const dirAng = {
+      E: 0, SE: Math.PI * 0.25, S: Math.PI * 0.5, SW: Math.PI * 0.75,
+      W: Math.PI, NW: -Math.PI * 0.75, N: -Math.PI * 0.5, NE: -Math.PI * 0.25
+    };
+    const a = dirAng[dir] !== undefined ? dirAng[dir] : 0;
+    const bx = cx + Math.cos(a) * r;
+    const by = cy + Math.sin(a) * r;
+    if (pairCount <= 1) return { x: bx, y: by };
+    // Tangential offset along the circle rim (N/S: horizontal side-by-side; E/W: vertical stacked)
+    const sign = pairIdx === 0 ? -1 : 1;
+    if (dir === 'N' || dir === 'S') return { x: bx + sign * gap, y: by };
+    if (dir === 'E' || dir === 'W') return { x: bx, y: by + sign * gap };
+    const tx = -Math.sin(a), ty = Math.cos(a);
+    return { x: bx + tx * sign * gap, y: by + ty * sign * gap };
+  }
+
+  // Draw electrons on a single shell circle following Aristo Ch. 5 / Ch. 7 cardinal pairing
+  function drawTexShellElectrons(ctx, cx, cy, r, count, kind = 'dot', opts = {}) {
+    const { isFirstShell = false, eR = 3.3, color = TEX_INK, singleDir = 'E', gap = 4.3, crossHook = null, vz = -6 } = opts;
+    const put = (x, y, k = kind) => {
+      if (k === 'cross' && crossHook) crossHook();
+      drawTexElec(ctx, x, y, k, eR, color, null, vz);
+    };
+    if (count <= 0) return;
+    if (count === 1) {
+      const p = cardinalPos(cx, cy, r, singleDir, 0, 1, gap);
+      put(p.x, p.y);
+      return;
+    }
+    if (isFirstShell && count === 2) {
+      // Textbook 1st shell: 1 at top (N), 1 at bottom (S) — Fig 7.2–7.5
+      ['N', 'S'].forEach(d => {
+        const p = cardinalPos(cx, cy, r, d, 0, 1, gap);
+        put(p.x, p.y);
+      });
+      return;
+    }
+    if (count <= 8) {
+      const layouts = {
+        2: [['W', 1], ['E', 1]],
+        3: [['N', 1], ['E', 1], ['S', 1]],
+        4: [['N', 1], ['E', 1], ['S', 1], ['W', 1]],
+        5: [['N', 2], ['E', 1], ['S', 1], ['W', 1]],
+        6: [['N', 2], ['S', 2], ['E', 1], ['W', 1]],
+        7: [['N', 2], ['E', 2], ['S', 2], ['W', 1]],
+        8: [['N', 2], ['E', 2], ['S', 2], ['W', 2]]
+      };
+      (layouts[count] || []).forEach(([d, n]) => {
+        for (let i = 0; i < n; i++) {
+          const p = cardinalPos(cx, cy, r, d, i, n, gap);
+          put(p.x, p.y);
+        }
+      });
+      return;
+    }
+    // Heavier inner shells (e.g. 18 or 32 e⁻): neat tangential pairs around ring
+    const pairs = Math.floor(count / 2);
+    const rem = count % 2;
+    const totalSlots = pairs + rem;
+    for (let s = 0; s < totalSlots; s++) {
+      const a = -Math.PI * 0.5 + (s / totalSlots) * Math.PI * 2;
+      const bx = cx + Math.cos(a) * r;
+      const by = cy + Math.sin(a) * r;
+      const tx = -Math.sin(a), ty = Math.cos(a);
+      if (s < pairs) {
+        put(bx - tx * 3.1, by - ty * 3.1);
+        put(bx + tx * 3.1, by + ty * 3.1);
+      } else {
+        put(bx, by);
+      }
+    }
+  }
+
+  // 3D Extruded Metallic-Glass Square Brackets [ ] with Multiplier BEFORE [ and Charge Top-Right
+  function drawTexBracket(ctx, x1, y1, x2, y2, mult, charge, alpha = 1, color = TEX_INK, vz = -16) {
+    const lip = Math.min(13, Math.max(8.5, (x2 - x1) * 0.14));
+    const vzBack = vz + 16;
+    const vzShad = vz + 32;
+
+    const armPts = (z) => ({
+      L: [holoPt(x1 + lip, y1, z), holoPt(x1, y1, z), holoPt(x1, y2, z), holoPt(x1 + lip, y2, z)],
+      R: [holoPt(x2 - lip, y1, z), holoPt(x2, y1, z), holoPt(x2, y2, z), holoPt(x2 - lip, y2, z)]
+    });
+    const sh = armPts(vzShad);
+    const bk = armPts(vzBack);
+    const fr = armPts(vz);
+    const sc = fr.L[1].s;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.lineCap = 'square';
+    ctx.lineJoin = 'miter';
+
+    // 1. 3D cast shadow on crystal plaque
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.11)';
+    ctx.lineWidth = Math.max(1.6, 2.8 * sc);
+    tracePoly(ctx, sh.L, false); ctx.stroke();
+    tracePoly(ctx, sh.R, false); ctx.stroke();
+
+    // 2. 3D side-extrusion bevel quads connecting back bracket to front bracket
+    ['L', 'R'].forEach(side => {
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(bk[side][i].x, bk[side][i].y);
+        ctx.lineTo(bk[side][i + 1].x, bk[side][i + 1].y);
+        ctx.lineTo(fr[side][i + 1].x, fr[side][i + 1].y);
+        ctx.lineTo(fr[side][i].x, fr[side][i].y);
+        ctx.closePath();
+        ctx.fillStyle = i === 1 ? 'rgba(14, 165, 233, 0.25)' : 'rgba(51, 65, 85, 0.24)';
+        ctx.fill();
+      }
+      tracePoly(ctx, bk[side], false);
+      ctx.strokeStyle = 'rgba(2, 132, 199, 0.34)';
+      ctx.lineWidth = Math.max(1.0, 1.3 * sc);
+      ctx.stroke();
+    });
+
+    // 3. Crisp front bracket face + sunlit specular edge
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.5, 2.35 * sc);
+    tracePoly(ctx, fr.L, false); ctx.stroke();
+    tracePoly(ctx, fr.R, false); ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(186, 230, 253, 0.72)';
+    ctx.lineWidth = Math.max(0.65, 0.85 * sc);
+    tracePoly(ctx, fr.L, false); ctx.stroke();
+    tracePoly(ctx, fr.R, false); ctx.stroke();
+
+    // 4. Floating 3D embossed superscript charge (e.g. +, 2+, 3+, −, 2−, 3−)
+    if (charge) {
+      const pcS = holoPt(x2 + 6.6, y1 + 5.2, vz + 8);
+      const pc = holoPt(x2 + 6, y1 + 4, vz - 2);
+      ctx.font = `700 ${Math.max(12, +(18.5 * pc.s).toFixed(2))}px Georgia, "Times New Roman", serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      if (typeof ctx.strokeText === 'function') {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.90)';
+        ctx.lineWidth = Math.max(2.0, 2.6 * pc.s);
+        ctx.strokeText(charge, pc.x, pc.y);
+      }
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.18)';
+      ctx.shadowBlur = 3.5 * pc.s;
+      ctx.shadowOffsetX = pcS.x - pc.x;
+      ctx.shadowOffsetY = pcS.y - pc.y;
+      ctx.fillStyle = color;
+      ctx.fillText(charge, pc.x, pc.y);
+      ctx.shadowColor = 'transparent';
+    }
+
+    // 5. Floating 3D embossed stoichiometric multiplier BEFORE '[' (e.g. 3 [Na]⁺, 2 [Al]³⁺)
+    if (mult) {
+      const my = (y1 + y2) * 0.5 + 1;
+      const pmS = holoPt(x1 - 7.4, my + 1.2, vz + 8);
+      const pm = holoPt(x1 - 8, my, vz - 2);
+      ctx.font = `700 ${Math.max(14, +(22.5 * pm.s).toFixed(2))}px Georgia, "Times New Roman", serif`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      if (typeof ctx.strokeText === 'function') {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.90)';
+        ctx.lineWidth = Math.max(2.0, 2.8 * pm.s);
+        ctx.strokeText(String(mult), pm.x, pm.y);
+      }
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.18)';
+      ctx.shadowBlur = 3.5 * pm.s;
+      ctx.shadowOffsetX = pmS.x - pm.x;
+      ctx.shadowOffsetY = pmS.y - pm.y;
+      ctx.fillStyle = color;
+      ctx.fillText(String(mult), pm.x, pm.y);
+      ctx.shadowColor = 'transparent';
+    }
+    ctx.restore();
+  }
+
+  // 3D Extruded Sapphire-Cyan Prism Reaction Arrow with Animated Light Shimmer
+  function drawTexReactionArrow(ctx, x1, x2, y, topLabel, botLabel, vz = -18) {
+    const headL = 14, shaftH = 6.2, wingH = 9.5;
+    const rawVerts = [
+      [x1, y - shaftH * 0.5],
+      [x2 - headL, y - shaftH * 0.5],
+      [x2 - headL, y - wingH],
+      [x2, y],
+      [x2 - headL, y + wingH],
+      [x2 - headL, y + shaftH * 0.5],
+      [x1, y + shaftH * 0.5]
+    ];
+    const shadV = rawVerts.map(([vx, vy]) => holoPt(vx + 1, vy + 5, vz + 36));
+    const backV = rawVerts.map(([vx, vy]) => holoPt(vx, vy, vz + 15));
+    const frontV = rawVerts.map(([vx, vy]) => holoPt(vx, vy, vz));
+
+    ctx.save();
+    // 1. 3D shadow on stage
+    tracePoly(ctx, shadV, true);
+    ctx.fillStyle = 'rgba(2, 132, 199, 0.14)';
+    ctx.fill();
+
+    // 2. 3D extruded prism side walls
+    for (let i = 0; i < frontV.length; i++) {
+      const j = (i + 1) % frontV.length;
+      ctx.beginPath();
+      ctx.moveTo(backV[i].x, backV[i].y);
+      ctx.lineTo(backV[j].x, backV[j].y);
+      ctx.lineTo(frontV[j].x, frontV[j].y);
+      ctx.lineTo(frontV[i].x, frontV[i].y);
+      ctx.closePath();
+      ctx.fillStyle = i <= 2 ? '#0369a1' : '#075985';
+      ctx.fill();
+    }
+
+    // 3. Luminous 3D sapphire-cyan front face + animated shimmer pulse
+    const pL = holoPt(x1, y, vz);
+    const pR = holoPt(x2, y, vz);
+    const pulse = activeHolo ? ((activeHolo.t * 0.65) % 1) : 0.5;
+    const g = ctx.createLinearGradient(pL.x, pL.y, pR.x, pR.y);
+    g.addColorStop(0, '#0284c7');
+    g.addColorStop(Math.max(0.05, pulse - 0.14), '#0ea5e9');
+    g.addColorStop(pulse, '#7dd3fc');
+    g.addColorStop(Math.min(0.95, pulse + 0.14), '#0284c7');
+    g.addColorStop(1, '#0369a1');
+    tracePoly(ctx, frontV, true);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(224, 242, 254, 0.85)';
+    ctx.lineWidth = Math.max(0.75, 1.0 * pL.s);
+    ctx.stroke();
+
+    if (topLabel) {
+      drawHoloText3D(ctx, topLabel, (x1 + x2) * 0.5, y - 18, { vz: vz - 2, font: '700 12px sans-serif', color: '#0369a1' });
+    }
+    if (botLabel) {
+      drawHoloText3D(ctx, botLabel, (x1 + x2) * 0.5, y + 19, { vz: vz - 2, font: '700 12px sans-serif', color: '#0369a1' });
+    }
+    ctx.restore();
+  }
+
+  // 3D Parabolic Out-of-Plane Curved Dashed Electron-Transfer Trajectory (arcs forward in +z toward camera!)
+  function evalTransferArc3D(x1, y1, cx, cy, x2, y2, u, peakLiftZ = -44) {
+    const inv = 1 - u;
+    return {
+      x: inv * inv * x1 + 2 * inv * u * cx + u * u * x2,
+      y: inv * inv * y1 + 2 * inv * u * cy + u * u * y2,
+      z: -6 + peakLiftZ * Math.sin(Math.PI * u)
+    };
+  }
+
+  function drawTexCurvedTransferArrow(ctx, x1, y1, cx, cy, x2, y2, alpha = 1, peakLiftZ = -44) {
+    const segs = 24;
+    const arcPts = [];
+    const shadPts = [];
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs;
+      const p3 = evalTransferArc3D(x1, y1, cx, cy, x2, y2, u, peakLiftZ);
+      arcPts.push(holoPt(p3.x, p3.y, p3.z));
+      shadPts.push(holoPt(p3.x, p3.y + 2, 11));
+    }
+    const endPt = arcPts[segs];
+    const prevPt = arcPts[segs - 2];
+    const sc = endPt.s;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // 1. Faint cast shadow curve on crystal plaque behind the 3D arch
+    ctx.strokeStyle = 'rgba(219, 39, 119, 0.14)';
+    ctx.lineWidth = Math.max(1.0, 1.8 * sc);
+    ctx.setLineDash([4 * sc, 3.5 * sc]);
+    tracePoly(ctx, shadPts, false);
+    ctx.stroke();
+
+    // 2. 3D magenta dashed transfer trajectory arching out toward viewer
+    ctx.strokeStyle = TEX_DASH_PINK;
+    ctx.fillStyle = TEX_DASH_PINK;
+    ctx.lineWidth = Math.max(1.2, 1.85 * sc);
+    ctx.setLineDash([4.5 * sc, 3.2 * sc]);
+    tracePoly(ctx, arcPts, false);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 3. 3D projected tangent arrowhead at target slot
+    const ang = Math.atan2(endPt.y - prevPt.y, endPt.x - prevPt.x);
+    const hl = Math.max(6.5, 8.8 * sc);
+    ctx.beginPath();
+    ctx.moveTo(endPt.x, endPt.y);
+    ctx.lineTo(endPt.x - hl * Math.cos(ang - 0.42), endPt.y - hl * Math.sin(ang - 0.42));
+    ctx.lineTo(endPt.x - hl * Math.cos(ang + 0.42), endPt.y - hl * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Textbook 3D Holographic Atomic Electron Diagram (Aristo Ch. 5 & Ch. 7 Fig 7.2–7.5)
+  function drawAtomTextbookDiagram(api, el) {
+    const { ctx, w, h } = api;
+    const zh = state.lang === 'zh';
+    const holo = createHoloBoard3D(api);
+    activeHolo = holo;
+
+    try {
+      const cx = 430;
+      const cy = 222;
+      const shells = el.shells;
+      const nS = shells.length;
+      const minR = nS >= 5 ? 36 : 44;
+      const maxR = Math.min(144, 38 + nS * 27);
+      const cardHalf = Math.max(154, maxR + 54);
+
+      // 1. Floating 3D bevelled frosted crystal plaque framing the terraced 3D textbook diagram
+      drawHoloPlaque3D(ctx, cx - cardHalf, 48, cx + cardHalf, 418, {
+        vz: 26,
+        thickness: 15,
+        radius: 26,
+        badge: zh ? 'ARISTO Ch. 5 · 3D 課本電子圖' : 'ARISTO Ch. 5 · 3D TEXTBOOK DIAGRAM'
+      });
+
+      // 2. Soft 3D central holographic core glow behind element symbol (NO opaque sphere!)
+      drawHoloLensGlow3D(ctx, cx, cy, 34, 34, 'rgba(14, 165, 233, 0.18)', 6);
+
+      // 3. Concentric Aristo cyan 3D torus shells stepped in 3D depth tiers (outer -> inner pops forward!)
+      const shellStepZ = Math.min(13, 34 / Math.max(1, nS));
+      shells.forEach((cnt, si) => {
+        const r = nS === 1 ? 68 : minR + (si / (nS - 1)) * (maxR - minR);
+        const tierVz = -6 - (nS - 1 - si) * shellStepZ;
+        drawTexCircle(ctx, cx, cy, r, TEX_CYAN, si === nS - 1 ? 2.3 : 1.85, false, 1, tierVz);
+        drawTexShellElectrons(ctx, cx, cy, r, cnt, 'dot', {
+          isFirstShell: si === 0,
+          eR: cnt > 8 ? 2.85 : 3.75,
+          color: TEX_INK,
+          singleDir: 'E',
+          gap: cnt > 8 ? 3.5 : 4.8,
+          vz: tierVz - 4
+        });
+      });
+
+      // 4. Floating 3D embossed plain serif element symbol at exact centre (textbook standard!)
+      drawTexSymbol(ctx, cx, cy, el.sym, nS >= 5 ? 21 : 27, TEX_INK, -13 - (nS - 1) * shellStepZ);
+
+      // 5. 3D anchored atom caption & cyan electronic arrangement underneath (Fig 7.2–7.5)
+      const lblY = cy + (nS === 1 ? 68 : maxR) + 24;
+      drawHoloText3D(
+        ctx,
+        zh ? `${el.zh}原子 (${el.sym})` : `${el.en.toLowerCase()} atom (${el.sym})`,
+        cx, lblY,
+        { vz: -4, font: '700 13.5px sans-serif', color: '#334155' }
+      );
+      drawHoloText3D(
+        ctx,
+        shells.join(','),
+        cx, lblY + 20,
+        { vz: -6, font: '800 15.5px monospace', color: TEX_CYAN }
+      );
+
+      // 6. Clean top studio HUD header
+      ctx.save();
+      ctx.fillStyle = TEX_INK;
+      ctx.font = '800 14.5px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(
+        zh ? `📘 3D 課本標準電子圖 (Ch. 5 / Fig 7.2–7.5) · ${el.sym} (${el.zh})` : `📘 3D Textbook Electron Diagram (Ch. 5 / Fig 7.2–7.5) · ${el.sym} (${el.en})`,
+        18, 25
+      );
+      ctx.fillStyle = '#0369a1';
+      ctx.font = '700 12px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(
+        zh ? '圓心寫元素符號 · 電子按上／下／左／右成對排列 · 可拖曳 3D 傾斜' : 'Plain symbol at centre · N / S / E / W pairing · Drag to tilt in 3D',
+        w - 18, 25
+      );
+      ctx.restore();
+    } finally {
+      activeHolo = null;
+    }
+  }
+
+  // Scene 2: Aristo HKDSE Textbook Ionic Electron Transfer & Exam Electron Diagram (3D Holographic Edition)
+  // (Matches Ch. 7 Fig 7.7, Fig 7.9 MgF₂, Fig 7.10 Li₂O, Fig 7.11, Ex 7.2, CP 7.3 & Q18!)
   function drawIonicTransferScene(api) {
-    const { ctx, w, h, state: cam, project, drawSphere, drawCross3D, drawBond, drawCometTrail, drawStageBase3D, pushLabel3D } = api;
+    const { ctx, w, h, state: cam, drawCometTrail, drawGlowOrb } = api;
     const t = cam.t;
     const zh = state.lang === 'zh';
     const m = state.ionicMetal;
     const nm = state.ionicNonMetal;
     const pair = computeIonicPair(m, nm);
-    const prog = state.ionicAnimOn ? Math.min(1, Math.max(0, (Math.sin(t * 1.15 - 0.8) + 1) * 0.65)) : state.ionicTransferProgress;
+    const prog = state.ionicAnimOn
+      ? smoothCycle(t - (state.ionicAnimStartT || 0), 9.0, 3.2)
+      : state.ionicTransferProgress;
+    const showAll = state.ionicShellMode === 'all';
 
-    drawStageBase3D(w, h, 128, 225);
-    const items = [];
-    const lx = -126, rx = 126, cy = -4;
-    const r = 74;
+    const holo = createHoloBoard3D(api);
+    activeHolo = holo;
 
-    // 3D iridescent glass valence spheres & orbital rings
-    const pM = project({ x: lx, y: cy, z: 0 }, w, h);
-    const pNM = project({ x: rx, y: cy, z: 0 }, w, h);
-    items.push({ z: pM.z + 40, draw: () => drawSphere(pM.x, pM.y, r * 0.72 * pM.scale, '#3b82f6', '', '', 0.16, { glass: true }) });
-    items.push({ z: pNM.z + 40, draw: () => drawSphere(pNM.x, pNM.y, r * pNM.scale, '#10b981', '', '', 0.16, { glass: true }) });
+    try {
+      const mChg = pair.cM === 1 ? '+' : `${pair.cM}+`;
+      const nmChg = pair.cNM === 1 ? '−' : `${pair.cNM}−`;
+      const mIonShells = m.shells.length > 1 ? m.shells.slice(0, -1) : [0];
+      const nmIonShells = nm.shells.slice(0, -1).concat([8]);
+      const prodAlpha = 0.30 + 0.70 * Math.min(1, Math.max(0, (prog - 0.15) / 0.85));
 
-    push3DRing(items, api, w, h, { x: lx, y: cy, z: 0 }, r * 0.72, 0.18, 0, 'rgba(37, 99, 235, 0.78)', 2.1);
-    push3DRing(items, api, w, h, { x: lx, y: cy, z: 0 }, r * 0.72, 1.35, 0.4, 'rgba(37, 99, 235, 0.28)', 1.0);
-    push3DRing(items, api, w, h, { x: lx, y: cy, z: 0 }, r, 0.18, 0, `rgba(217, 119, 6, ${0.80 * (1 - prog * 0.82)})`, 1.9, true);
+      // ---------- Floating 3D Bevelled Crystal Glass Plaques ----------
+      drawHoloPlaque3D(ctx, 22, 60, 372, 424, {
+        vz: 24,
+        thickness: 14,
+        radius: 20,
+        badge: zh ? '反應前 · 不穩定原子 (UNSTABLE ATOMS)' : 'REACTANTS · UNSTABLE ATOMS'
+      });
+      drawHoloPlaque3D(ctx, 464, 60, 840, 424, {
+        vz: 24,
+        thickness: 14,
+        radius: 20,
+        alpha: prodAlpha,
+        accent: 'rgba(2, 132, 199, 0.48)',
+        badge: zh ? 'HKDSE 考試標準電子圖 · 穩定離子' : 'HKDSE EXAM ELECTRON DIAGRAM · STABLE IONS'
+      });
 
-    push3DRing(items, api, w, h, { x: rx, y: cy, z: 0 }, r, 0.18, 0, 'rgba(5, 150, 105, 0.84)', 2.2);
-    push3DRing(items, api, w, h, { x: rx, y: cy, z: 0 }, r, 1.32, -0.35, 'rgba(5, 150, 105, 0.28)', 1.0);
+      // =========================================================================
+      // LEFT HALF: Individual Reactant Atoms + 3D Parabolic Transfer Arcs
+      // =========================================================================
+      const cy = 228;
+      const maxSide = Math.max(pair.nM, pair.nNM);
+      const rM = pair.nM === 1 ? 45 : (pair.nM === 2 ? 39 : 30.5);
+      const rNM = pair.nNM === 1 ? 45 : (pair.nNM === 2 ? 39 : 30.5);
+      const stepYM = pair.nM === 1 ? 0 : (pair.nM === 2 ? 114 : 84);
+      const stepYNM = pair.nNM === 1 ? 0 : (pair.nNM === 2 ? 114 : 84);
+      const mx = 120;
+      const nmx = 296;
 
-    // Metal inner shell 3D glowing dot spheres (8 or 2)
-    const innerM = m.shells.length > 1 ? m.shells[m.shells.length - 2] : 2;
-    for (let i = 0; i < innerM; i++) {
-      const a = (i / innerM) * Math.PI * 2;
-      const lp = rotateLocal(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72, 0, 0.18, 0);
-      const pr = project({ x: lx + lp.x, y: cy + lp.y, z: lp.z }, w, h);
-      items.push({ z: pr.z, draw: () => drawSphere(pr.x, pr.y, 6.2 * pr.scale, '#60a5fa', '', '', 1, { glow: 0.75 }) });
-    }
+      const eSources = [];
+      const eTargets = [];
 
-    // Non-metal outer shell 3D glowing cross-jacks (×)
-    const nmOuter = nm.shells[nm.shells.length - 1];
-    const slotBase = Math.PI + 0.35;
-    for (let i = 0; i < nmOuter; i++) {
-      const a = slotBase + ((i + pair.cNM) / 8) * Math.PI * 2;
-      const lp = rotateLocal(Math.cos(a) * r, Math.sin(a) * r, 0, 0.18, 0);
-      const pr = project({ x: rx + lp.x, y: cy + lp.y, z: lp.z }, w, h);
-      items.push({ z: pr.z, draw: () => drawCross3D(pr.x, pr.y, 6.2 * pr.scale, '#6ee7b7') });
-    }
+      // Helper: draw concentric inner 3D shells inside a reactant atom when showAll === true
+      const drawInnerReactantShells = (cx, y, outerR, shellsArr, kind) => {
+        if (!showAll || shellsArr.length <= 1) return;
+        const innerCount = shellsArr.length - 1;
+        for (let si = 0; si < innerCount; si++) {
+          const ir = outerR * (0.44 + (si / Math.max(1, innerCount)) * 0.34);
+          const tierVz = -2 - (innerCount - si) * 3.2;
+          drawTexCircle(ctx, cx, y, ir, TEX_CYAN, 1.45, false, 1, tierVz);
+          drawTexShellElectrons(ctx, cx, y, ir, shellsArr[si], kind, {
+            isFirstShell: si === 0,
+            eR: maxSide === 3 ? 2.1 : 2.6,
+            gap: maxSide === 3 ? 2.8 : 3.4,
+            vz: tierVz - 2.5
+          });
+        }
+      };
 
-    // Empty 3D octet target rings on anion
-    if (prog < 0.92) {
-      for (let k = 0; k < pair.cNM; k++) {
-        const a = slotBase + (k / 8) * Math.PI * 2;
-        const lp = rotateLocal(Math.cos(a) * r, Math.sin(a) * r, 0, 0.18, 0);
-        const pr = project({ x: rx + lp.x, y: cy + lp.y, z: lp.z }, w, h);
-        items.push({
-          z: pr.z + 1,
-          draw: () => {
-            ctx.save();
-            ctx.strokeStyle = `rgba(255, 212, 121, ${0.65 * (1 - prog * 0.85)})`;
-            ctx.setLineDash([3, 3]); ctx.lineWidth = 1.8;
-            ctx.beginPath(); ctx.arc(pr.x, pr.y, 9.2 * pr.scale, 0, Math.PI * 2); ctx.stroke();
-            ctx.restore();
+      // Draw ALL individual Metal atoms on the left column (e.g. 3 separate Na atoms for Na₃N!)
+      const mOutDirs = pair.cM === 1 ? ['E'] : (pair.cM === 2 ? ['NE', 'SE'] : ['N', 'E', 'S']);
+      for (let mi = 0; mi < pair.nM; mi++) {
+        const my = cy + (mi - (pair.nM - 1) / 2) * stepYM;
+        drawInnerReactantShells(mx, my, rM, m.shells, 'dot');
+        drawTexCircle(ctx, mx, my, rM, TEX_CYAN, 2.0, false, 1 - prog * 0.25, -2);
+        drawTexSymbol(ctx, mx, my, m.sym, maxSide === 3 ? 16 : 20, TEX_INK, -8);
+        mOutDirs.forEach((d, k) => {
+          const p = cardinalPos(mx, my, rM, d, 0, 1, 4.4);
+          eSources.push({ x: p.x, y: p.y, mi, k });
+        });
+        if (mi === pair.nM - 1) {
+          drawHoloText3D(ctx, m.shells.join(','), mx, my + rM + 17, { vz: -5, font: '800 12.5px monospace', color: TEX_CYAN });
+          drawHoloText3D(
+            ctx,
+            pair.nM > 1 ? `${pair.nM} × ${m.sym} ${zh ? '原子' : 'atoms'}` : `${m.sym} ${zh ? '原子' : 'atom'}`,
+            mx, my + rM + 32,
+            { vz: -4, font: '700 11px sans-serif', color: '#475569' }
+          );
+        }
+      }
+
+      // 3D floating plus sign between metal & non-metal columns
+      drawTexSymbol(ctx, (mx + nmx) * 0.5, cy, '+', 20, '#334155', -8);
+
+      // Helper: textbook cardinal layout for non-metal atom crosses (×) & vacant target slots
+      const getNmCardinalLayout = (cx, y, r, cNM, gap) => {
+        const crosses = [];
+        const slots = [];
+        const addPair = (d, k0, k1) => {
+          const p0 = cardinalPos(cx, y, r, d, 0, 2, gap);
+          const p1 = cardinalPos(cx, y, r, d, 1, 2, gap);
+          if (k0 === 'x') crosses.push(p0); else slots.push(p0);
+          if (k1 === 'x') crosses.push(p1); else slots.push(p1);
+        };
+        if (cNM === 1) {
+          addPair('N', 'x', 'x');
+          addPair('E', 'x', 'x');
+          addPair('S', 'x', 'x');
+          addPair('W', 'x', 'slot');
+        } else if (cNM === 2) {
+          addPair('N', 'x', 'x');
+          addPair('S', 'x', 'x');
+          addPair('W', 'x', 'slot');
+          addPair('E', 'x', 'slot');
+        } else {
+          addPair('E', 'x', 'x');
+          addPair('N', 'x', 'slot');
+          addPair('W', 'x', 'slot');
+          addPair('S', 'x', 'slot');
+        }
+        return { crosses, slots };
+      };
+
+      // Draw ALL individual Non-metal atoms on the middle-left column
+      const gapNM = maxSide === 3 ? 3.5 : 4.4;
+      const eRNM = maxSide === 3 ? 2.9 : 3.5;
+      for (let ni = 0; ni < pair.nNM; ni++) {
+        const ny = cy + (ni - (pair.nNM - 1) / 2) * stepYNM;
+        drawInnerReactantShells(nmx, ny, rNM, nm.shells, 'cross');
+        drawTexCircle(ctx, nmx, ny, rNM, TEX_CYAN, 2.0, false, 1, -2);
+        drawTexSymbol(ctx, nmx, ny, nm.sym, maxSide === 3 ? 16 : 20, TEX_INK, -8);
+        const lay = getNmCardinalLayout(nmx, ny, rNM, pair.cNM, gapNM);
+        lay.crosses.forEach(p => drawTexCross(ctx, p.x, p.y, eRNM, TEX_INK, 1.8, null, -6));
+        lay.slots.forEach((p, k) => {
+          eTargets.push({ x: p.x, y: p.y, ni, k });
+          // Faint 3D dashed magenta vacant-slot indicator while electron is still transferring
+          if (prog < 0.92) {
+            drawTexCircle(ctx, p.x, p.y, eRNM + 2.3, `rgba(219, 39, 119, ${+(0.58 * (1 - prog * 0.85)).toFixed(3)})`, 1.2, true, 1, -5);
           }
         });
-      }
-    }
-
-    // 3D transferring electrons (parabolic 3D arc with luminous golden comet trail!)
-    const fromFirstMetal = Math.min(pair.cM, pair.cNM);
-    for (let k = 0; k < pair.cNM; k++) {
-      const isFromExtraMetal = k >= fromFirstMetal;
-      const sLoc = rotateLocal(Math.cos((k - (pair.cM - 1) / 2) * 0.65) * r, Math.sin((k - (pair.cM - 1) / 2) * 0.65) * r, 0, 0.18, 0);
-      const s3 = isFromExtraMetal ? { x: lx - 14, y: cy + r + 30 + (k - fromFirstMetal) * 16, z: 22 } : { x: lx + sLoc.x, y: cy + sLoc.y, z: sLoc.z };
-      const tA = slotBase + (k / 8) * Math.PI * 2;
-      const tLoc = rotateLocal(Math.cos(tA) * r, Math.sin(tA) * r, 0, 0.18, 0);
-      const t3 = { x: rx + tLoc.x, y: cy + tLoc.y, z: tLoc.z };
-      const arcLift = isFromExtraMetal ? -(28 + k * 10) : (48 + k * 16);
-      const zArc = (k % 2 === 0 ? 1 : -1) * (32 + k * 12);
-
-      const ptAt = (u) => project({
-        x: s3.x + (t3.x - s3.x) * u,
-        y: s3.y + (t3.y - s3.y) * u - Math.sin(u * Math.PI) * arcLift,
-        z: s3.z + (t3.z - s3.z) * u + Math.sin(u * Math.PI) * zArc
-      }, w, h);
-
-      const trailPts = [];
-      for (let s = 0; s <= 14; s++) trailPts.push(ptAt(s / 14));
-      items.push({
-        z: 10,
-        draw: () => {
-          ctx.save();
-          ctx.strokeStyle = isFromExtraMetal ? 'rgba(147,197,253,0.45)' : 'rgba(255,212,121,0.48)';
-          ctx.setLineDash([4, 4]); ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          trailPts.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
-          ctx.stroke();
-          ctx.restore();
+        if (ni === pair.nNM - 1) {
+          drawHoloText3D(ctx, nm.shells.join(','), nmx, ny + rNM + 17, { vz: -5, font: '800 12.5px monospace', color: TEX_CYAN });
+          drawHoloText3D(
+            ctx,
+            pair.nNM > 1 ? `${pair.nNM} × ${nm.sym} ${zh ? '原子' : 'atoms'}` : `${nm.sym} ${zh ? '原子' : 'atom'}`,
+            nmx, ny + rNM + 32,
+            { vz: -4, font: '700 11px sans-serif', color: '#475569' }
+          );
         }
-      });
-
-      const cometPts = [];
-      if (prog > 0.04 && prog < 0.98) {
-        for (let s = 5; s >= 0; s--) cometPts.push(ptAt(Math.max(0, prog - s * 0.035)));
       }
-      const pe = ptAt(prog);
-      items.push({
-        z: pe.z - 2,
-        draw: () => {
-          if (cometPts.length > 1) drawCometTrail(cometPts, '#ffd479', 5.0 * pe.scale);
-          drawSphere(pe.x, pe.y, 7.8 * pe.scale, '#ffd479', '', '', 1, { glow: 1.4, rimColor: '#fffbeb' });
+
+      // 1-to-1 3D Parabolic Transfer Arches + Volumetric Comet Trail + 3D Pearl Dots (•)
+      const totalE = Math.min(eSources.length, eTargets.length);
+      for (let e = 0; e < totalE; e++) {
+        const s = eSources[e];
+        const d = eTargets[e];
+        const midX = (s.x + d.x) * 0.5;
+        const lift = (Math.abs(d.y - s.y) < 18 ? (e % 2 === 0 ? -42 : 42) : (s.y > d.y ? -32 : 32));
+        const ctrlY = (s.y + d.y) * 0.5 + lift;
+        const peakZ = -68 - (e % 2) * 14;
+
+        drawTexCurvedTransferArrow(ctx, s.x, s.y, midX, ctrlY, d.x, d.y, 0.86, peakZ);
+
+        const p3 = evalTransferArc3D(s.x, s.y, midX, ctrlY, d.x, d.y, prog, peakZ);
+        const isMoving = prog > 0.03 && prog < 0.96;
+
+        if (isMoving) {
+          const trailPts = [];
+          const u0 = Math.max(0, prog - 0.22);
+          for (let ti = 0; ti <= 9; ti++) {
+            const tu = u0 + (prog - u0) * (ti / 9);
+            const tp3 = evalTransferArc3D(s.x, s.y, midX, ctrlY, d.x, d.y, tu, peakZ);
+            trailPts.push(holoPt(tp3.x, tp3.y, tp3.z));
+          }
+          const headScr = trailPts[trailPts.length - 1];
+          if (typeof drawCometTrail === 'function') drawCometTrail(trailPts, '#ec4899', 4.2 * headScr.s);
+          if (typeof drawGlowOrb === 'function') drawGlowOrb(headScr.x, headScr.y, 13 * headScr.s, '#f43f5e', 0.48);
         }
-      });
-    }
 
-    if (pair.cM < pair.cNM) {
-      pushLabel3D(items, w, h, { x: lx, y: cy + r + 52, z: 22 }, zh ? `↑ 其餘 ${pair.nM - 1} 個 ${m.sym} 提供` : `↑ Other ${pair.nM - 1} ${m.sym}`, { color: '#93c5fd', border: '#60a5fa' });
-    }
-    if (pair.cM > pair.cNM) {
-      const extraCount = pair.cM - pair.cNM;
-      for (let e = 0; e < extraCount; e++) {
-        const idx = pair.cNM + e;
-        const sLoc = rotateLocal(Math.cos((idx - (pair.cM - 1) / 2) * 0.65) * r, Math.sin((idx - (pair.cM - 1) / 2) * 0.65) * r, 0, 0.18, 0);
-        const s3 = { x: lx + sLoc.x, y: cy + sLoc.y, z: sLoc.z };
-        const t3 = { x: rx - 10 + e * 14, y: cy + r + 38, z: -26 };
-        const pe = project({
-          x: s3.x + (t3.x - s3.x) * prog,
-          y: s3.y + (t3.y - s3.y) * prog + Math.sin(prog * Math.PI) * 26,
-          z: s3.z + (t3.z - s3.z) * prog - Math.sin(prog * Math.PI) * 24
-        }, w, h);
-        items.push({ z: pe.z - 2, draw: () => drawSphere(pe.x, pe.y, 7.4 * pe.scale, '#ffd479', '', '', 1, { glow: 1.2 }) });
+        drawTexDot(
+          ctx, p3.x, p3.y, eRNM + (isMoving ? 0.9 : 0.1),
+          isMoving ? TEX_DASH_PINK : TEX_INK,
+          isMoving ? 'rgba(219, 39, 119, 0.24)' : null,
+          isMoving ? p3.z : -6
+        );
       }
-      pushLabel3D(items, w, h, { x: rx - 6, y: cy + r + 54, z: -26 }, zh ? `→ 其餘 ${pair.nNM - 1} 個 ${nm.sym}` : `→ Other ${pair.nNM - 1} ${nm.sym}`, { color: '#6ee7b7', border: '#34d399' });
+
+      // =========================================================================
+      // CENTER: 3D Extruded Sapphire-Cyan Prism Reaction Arrow ("electron transfer")
+      // =========================================================================
+      drawTexReactionArrow(ctx, 382, 454, cy, zh ? '電子' : 'electron', zh ? '轉移' : 'transfer', -14);
+
+      // =========================================================================
+      // RIGHT HALF: Exact HKDSE Textbook Product Ionic Compound Electron Diagram
+      // (Fig 7.11, Ex 7.2, CP 7.3, Ex 7.3 — Multiplier BEFORE [, Charge Top-Right)
+      // =========================================================================
+      const brH = 60;
+      const catHalfW = showAll ? 56 : 38;
+      const anHalfW = 58;
+      const catCx = showAll ? 562 : 550;
+      const anCx = showAll ? 732 : 718;
+
+      ctx.save();
+      ctx.globalAlpha = prodAlpha;
+
+      // 1. Cation Bracket: e.g. [ Na ]⁺, 3 [ Na ]⁺, [ Mg ]²⁺, 2 [ Al ]³⁺
+      drawTexBracket(
+        ctx,
+        catCx - catHalfW, cy - brH,
+        catCx + catHalfW, cy + brH,
+        pair.nM > 1 ? pair.nM : '',
+        mChg,
+        1,
+        TEX_INK,
+        -11
+      );
+      if (showAll) {
+        // Fig 7.7 / Note 8: Draw remaining occupied inner shells inside cation bracket
+        const nS = mIonShells.length;
+        mIonShells.forEach((cnt, si) => {
+          if (cnt <= 0) return;
+          const r = nS === 1 ? 38 : 22 + (si / (nS - 1)) * 22;
+          const tierVz = -3 - (nS - 1 - si) * 4.5;
+          drawTexCircle(ctx, catCx, cy, r, TEX_CYAN, 1.85, false, 1, tierVz);
+          drawTexShellElectrons(ctx, catCx, cy, r, cnt, 'dot', {
+            isFirstShell: si === 0,
+            eR: 3.1,
+            gap: 4.1,
+            vz: tierVz - 3
+          });
+        });
+        drawTexSymbol(ctx, catCx, cy, m.sym, 18, TEX_INK, -12);
+      } else {
+        // Textbook Outermost-Shell-Only Exam Standard (Fig 7.11 / Ex 7.2 / CP 7.3 / Q14):
+        // Plain symbol inside 3D square brackets — NO circle and NO inner dots!
+        drawHoloLensGlow3D(ctx, catCx, cy, 24, 24, 'rgba(56, 189, 248, 0.16)', 2);
+        drawTexSymbol(ctx, catCx, cy, m.sym, 23, TEX_INK, -10);
+      }
+      drawHoloText3D(ctx, mIonShells.join(','), catCx, cy + brH + 18, { vz: -5, font: '800 12.5px monospace', color: TEX_CYAN });
+      drawHoloText3D(ctx, pair.mIon, catCx, cy + brH + 34, { vz: -4, font: '700 11.5px sans-serif', color: '#475569' });
+
+      // 2. Anion Bracket: e.g. [ Cl ]⁻, 2 [ F ]⁻, [ O ]²⁻, 3 [ O ]²⁻, [ N ]³⁻
+      drawTexBracket(
+        ctx,
+        anCx - anHalfW, cy - brH,
+        anCx + anHalfW, cy + brH,
+        pair.nNM > 1 ? pair.nNM : '',
+        nmChg,
+        1,
+        TEX_INK,
+        -11
+      );
+      const rAn = 43;
+      if (showAll && nmIonShells.length > 1) {
+        const innerN = nmIonShells.length - 1;
+        for (let si = 0; si < innerN; si++) {
+          const ir = rAn * (0.44 + (si / Math.max(1, innerN)) * 0.34);
+          const tierVz = -3 - (innerN - si) * 3.8;
+          drawTexCircle(ctx, anCx, cy, ir, TEX_CYAN, 1.5, false, 1, tierVz);
+          drawTexShellElectrons(ctx, anCx, cy, ir, nmIonShells[si], 'cross', {
+            isFirstShell: si === 0,
+            eR: 2.6,
+            gap: 3.5,
+            vz: tierVz - 2.5
+          });
+        }
+      }
+      drawHoloLensGlow3D(ctx, anCx, cy, 34, 34, 'rgba(14, 165, 233, 0.13)', 3);
+      drawTexCircle(ctx, anCx, cy, rAn, TEX_CYAN, 2.1, false, 1, -3);
+      drawTexSymbol(ctx, anCx, cy, nm.sym, 20, TEX_INK, -11);
+      // Exact 4 cardinal pairs (× from non-metal + • transferred from metal!)
+      const anLay = getNmCardinalLayout(anCx, cy, rAn, pair.cNM, 4.6);
+      anLay.crosses.forEach(p => drawTexCross(ctx, p.x, p.y, 3.7, TEX_INK, 1.9, null, -7));
+      anLay.slots.forEach(p => drawTexDot(ctx, p.x, p.y, 3.7, TEX_INK, prog > 0.85 ? 'rgba(219, 39, 119, 0.18)' : null, -7));
+
+      drawHoloText3D(ctx, nmIonShells.join(','), anCx, cy + brH + 18, { vz: -5, font: '800 12.5px monospace', color: TEX_CYAN });
+      drawHoloText3D(ctx, pair.nmIon, anCx, cy + brH + 34, { vz: -4, font: '700 11.5px sans-serif', color: '#475569' });
+
+      ctx.restore();
+
+      // 3D anchored bottom captions on each crystal plaque
+      drawHoloText3D(ctx, zh ? '(不穩定原子 · 反應前)' : '(unstable atoms)', 197, 408, { vz: -3, font: '700 11.5px sans-serif', color: '#64748b' });
+      drawHoloText3D(
+        ctx,
+        zh ? `(穩定離子 · ${pair.nM > 1 ? pair.nM + ' ' : ''}[${m.sym}]${mChg} ${pair.nNM > 1 ? pair.nNM + ' ' : ''}[${nm.sym}]${nmChg})`
+          : '(stable ions · HKDSE Exam Electron Diagram)',
+        652, 408,
+        { vz: -3, font: '700 11.5px sans-serif', color: '#0369a1' }
+      );
+
+      // ---------- Top Studio HUD Header ----------
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = TEX_INK;
+      ctx.font = '800 15.5px sans-serif';
+      ctx.fillText(
+        zh
+          ? `${pair.formula} 3D 課本離子鍵電子圖（${pair.nM} 個 ${m.sym} 各轉移 ${pair.cM} e⁻ → 共轉移 ${pair.nM * pair.cM} e⁻）`
+          : `${pair.formula}  ·  3D Textbook Electron Diagram (${pair.nM} ${m.sym} × ${pair.cM} e⁻ → ${pair.nM * pair.cM} e⁻ transferred)`,
+        w * 0.5, 22
+      );
+      ctx.fillStyle = '#0369a1';
+      ctx.font = '700 11.8px sans-serif';
+      ctx.fillText(
+        showAll
+          ? (zh ? '顯示全部電子層 (課本 Fig 7.7 模式) · 切換下方按鈕可轉為「僅顯示最外電子層」' : 'Showing ALL electron shells (Fig 7.7) · Toggle below for Outermost Shells Only')
+          : (zh ? '僅顯示最外電子層 (HKDSE 考試標準 · Fig 7.11 / Ex 7.2：陽離子括號內不畫圓圈)' : 'Showing outermost shells only (HKDSE Exam Standard · Fig 7.11 / Ex 7.2)'),
+        w * 0.5, 40
+      );
+      ctx.restore();
+    } finally {
+      activeHolo = null;
     }
-
-    // Electrostatic attraction beams once ions form
-    if (prog > 0.72) {
-      const aAlpha = (prog - 0.72) / 0.28;
-      [-20, 0, 20].forEach(yo => {
-        const a1 = project({ x: lx + r * 0.85, y: cy + yo, z: 0 }, w, h);
-        const a2 = project({ x: rx - r * 1.05, y: cy + yo, z: 0 }, w, h);
-        items.push({ z: (a1.z + a2.z) * 0.5, draw: () => drawBond(a1, a2, { dashed: true, color: `rgba(255,212,121,${0.72 * aAlpha})`, width: 2.3 }) });
-      });
-    }
-
-    // 3D Nuclei spheres (metallic cation + glossy emerald anion)
-    items.push({ z: pM.z, draw: () => drawSphere(pM.x, pM.y, 24.5 * pM.scale, '#2563eb', m.sym, prog > 0.78 ? pair.mIon.replace(m.sym, '') : '', 1, { metallic: true, glow: 0.55, rimColor: '#93c5fd' }) });
-    items.push({ z: pNM.z, draw: () => drawSphere(pNM.x, pNM.y, 24.5 * pNM.scale, '#059669', nm.sym, prog > 0.78 ? pair.nmIon.replace(nm.sym, '') : '', 1, { glow: 0.55, rimColor: '#6ee7b7' }) });
-
-    items.sort((a, b) => b.z - a.z);
-    items.forEach(it => it.draw());
-
-    // 2D-projected crisp glowing square brackets tracking 3D ion centers (multiplier IN FRONT!)
-    if (prog > 0.78) {
-      const alpha = (prog - 0.78) / 0.22;
-      drawSquareBracket(ctx, pM.x, pM.y, (r + 18) * pM.scale, `${pair.nM > 1 ? pair.nM : ''}`, `${pair.mIon.replace(m.sym, '')}`, alpha, '#1d4ed8');
-      drawSquareBracket(ctx, pNM.x, pNM.y, (r + 18) * pNM.scale, `${pair.nNM > 1 ? pair.nNM : ''}`, `${pair.nmIon.replace(nm.sym, '')}`, alpha, '#047857');
-    }
-
-    // Top HUD
-    const totalE = pair.nM * pair.cM;
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#b45309';
-    ctx.font = '800 18px sans-serif';
-    ctx.fillText(`${pair.formula}   (${zh ? `共轉移 ${totalE} e⁻` : `${totalE} e⁻ transferred`})`, w * 0.5, 28);
-    ctx.fillStyle = '#475569';
-    ctx.font = '700 11.5px sans-serif';
-    ctx.fillText(
-      zh ? `★ ${pair.nmIon} 最外層 = ${nmOuter}× + ${pair.cNM}● = 8 e⁻ (完整八隅體！)` : `★ ${pair.nmIon} outer shell = ${nmOuter}× + ${pair.cNM}● = 8 e⁻ (complete octet!)`,
-      w * 0.5, 48
-    );
   }
 
   // Scene 2B: Ch. 7.7 3D Ion Migration Animated Lab (3D Glass Slide & 3D Cylindrical U-Tube)
@@ -1383,227 +2607,579 @@
     ctx.fillText(badge, w * 0.5, h - 18, Math.max(200, w - 190));
   }
 
-  function drawSquareBracket(ctx, cx, cy, size, mult, charge, alpha, color) {
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = color;
-    ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
-    ctx.shadowBlur = 4;
-    ctx.lineWidth = 2.8;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    const h = size;
-    const w = size + 8;
-    ctx.beginPath();
-    ctx.moveTo(cx - w + 12, cy - h); ctx.lineTo(cx - w, cy - h); ctx.lineTo(cx - w, cy + h); ctx.lineTo(cx - w + 12, cy + h);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(cx + w - 12, cy - h); ctx.lineTo(cx + w, cy - h); ctx.lineTo(cx + w, cy + h); ctx.lineTo(cx + w - 12, cy + h);
-    ctx.stroke();
-    ctx.fillStyle = color;
-    ctx.font = '800 18px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(charge, cx + w + 6, cy - h + 8);
-    if (mult) {
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#b45309';
-      ctx.font = '900 22px sans-serif';
-      ctx.fillText(mult, cx - w - 9, cy + 6);
-    }
-    ctx.restore();
-  }
-
-  // Scene 3A: Studio 3D Covalent & Dative Covalent Overlapping Valence Clouds + Dot-and-Cross
+  // Scene 3A: Aristo HKDSE Textbook Covalent & Dative Covalent Electron Diagrams (3D Holographic Edition)
+  // (Matches Ch. 8 Fig 8.2, 8.4–8.7, Tables 8.1 & 8.3, Fig 8.8 NH₄⁺, Fig 8.9 H₃O⁺ & Ex 8.2 BF₄⁻!)
   function drawCovalentScene(api) {
-    const { ctx, w, h, state: cam, project, drawSphere, drawCross3D, drawBond, drawGlowOrb, drawStageBase3D } = api;
+    const { ctx, w, h, state: cam } = api;
     const t = cam.t;
     const zh = state.lang === 'zh';
     const m = COV_MOLS[state.covMolKey];
-    const pulse = 1 + Math.sin(t * 3.2) * 0.08;
-    drawStageBase3D(w, h, 134, 182);
-    const items = [];
-    const r = 64;
+    const dProg = m.dative
+      ? (state.dativeAnimOn ? smoothCycle(t - (state.dativeAnimStartT || 0), 9.0, 3.2) : state.dativeProgress)
+      : 1;
+    const eP = dProg < 0.5 ? 2 * dProg * dProg : 1 - Math.pow(-2 * dProg + 2, 2) / 2;
 
-    const addCloud = (p3, rad, col) => {
-      const pr = project(p3, w, h);
-      items.push({ z: pr.z + 36, draw: () => drawSphere(pr.x, pr.y, rad * pr.scale, col, '', '', 0.16, { glass: true }) });
-      push3DRing(items, api, w, h, p3, rad, 0.25, 0.1, col, 1.55, false, 34);
-    };
+    const holo = createHoloBoard3D(api);
+    activeHolo = holo;
 
-    const addElectron3D = (p3, type, col, rad = 5.8) => {
-      const pr = project(p3, w, h);
-      items.push({
-        z: pr.z - 2,
-        draw: () => (type === 'dot' ? drawSphere(pr.x, pr.y, rad * pr.scale, col, '', '', 1, { glow: 1.05, rimColor: '#fffbeb' }) : drawCross3D(pr.x, pr.y, rad * pr.scale, col))
+    try {
+      const cy = m.dative ? 186 : 226;
+
+      // ---------- Floating 3D Bevelled Crystal Glass Plaques ----------
+      const cardBot = m.dative ? 306 : 420;
+      drawHoloPlaque3D(ctx, 22, 60, 370, cardBot, {
+        vz: 24,
+        thickness: 14,
+        radius: 20,
+        badge: m.dative
+          ? (zh ? '反應前 · 孤對供體 + 空位受體' : 'REACTANTS · LONE-PAIR DONOR + ACCEPTOR')
+          : (zh ? '反應前 · 未成鍵原子' : 'REACTANT ATOMS · BEFORE SHARING')
       });
-    };
-
-    if (m.atoms.length === 2) {
-      const dx = 48;
-      const pL = { x: -dx, y: 0, z: 0 }, pR = { x: dx, y: 0, z: 0 };
-      addCloud(pL, r, '#7eb3ff');
-      addCloud(pR, r, '#6ee7b7');
-      const prL = project(pL, w, h), prR = project(pR, w, h);
-      const prMid = project({ x: 0, y: 0, z: 0 }, w, h);
-      // Radiant shared-electron density halo in overlap zone
-      items.push({ z: prMid.z + 10, draw: () => drawGlowOrb(prMid.x, prMid.y, 44 * prMid.scale * pulse, '#ffd479', 0.42) });
-      items.push({ z: prMid.z + 4, draw: () => drawBond(prL, prR, { order: m.bonds, width: 4.4, color: 'rgba(186, 230, 253, 0.72)' }) });
-      items.push({ z: prL.z, draw: () => drawSphere(prL.x, prL.y, 20 * prL.scale, '#3b82f6', m.atoms[0], '', 1, { glow: 0.4, zDepth: prL.z }) });
-      items.push({ z: prR.z, draw: () => drawSphere(prR.x, prR.y, 20 * prR.scale, '#10b981', m.atoms[1], '', 1, { glow: 0.4, zDepth: prR.z }) });
-      for (let i = 0; i < m.bonds; i++) {
-        const yOff = (i - (m.bonds - 1) / 2) * 18;
-        addElectron3D({ x: -7, y: yOff, z: 0 }, 'dot', '#ffd479', 6.0 * pulse);
-        addElectron3D({ x: 7, y: yOff, z: 0 }, 'cross', '#ffd479', 6.0 * pulse);
-      }
-      const lpL = m.lpSide ? m.lpSide[0] : m.lp / 2;
-      const lpR = m.lpSide ? m.lpSide[1] : m.lp / 2;
-      for (let i = 0; i < lpL; i++) {
-        const a = Math.PI + (i - (lpL - 1) / 2) * 0.9;
-        addElectron3D({ x: -dx + Math.cos(a) * r, y: Math.sin(a) * r - 5, z: 4 }, 'dot', '#7eb3ff', 4.6);
-        addElectron3D({ x: -dx + Math.cos(a) * r, y: Math.sin(a) * r + 5, z: -4 }, 'dot', '#7eb3ff', 4.6);
-      }
-      for (let i = 0; i < lpR; i++) {
-        const a = (i - (lpR - 1) / 2) * 0.9;
-        addElectron3D({ x: dx + Math.cos(a) * r, y: Math.sin(a) * r - 5, z: 4 }, 'cross', '#6ee7b7', 4.6);
-        addElectron3D({ x: dx + Math.cos(a) * r, y: Math.sin(a) * r + 5, z: -4 }, 'cross', '#6ee7b7', 4.6);
-      }
-    } else if (m.formula === 'CO₂') {
-      const dx = 92;
-      const pC = { x: 0, y: 0, z: 0 }, pL = { x: -dx, y: 0, z: 0 }, pR = { x: dx, y: 0, z: 0 };
-      addCloud(pC, r, '#b388ff');
-      addCloud(pL, r, '#f87171');
-      addCloud(pR, r, '#f87171');
-      const prC = project(pC, w, h);
-      items.push({ z: prC.z, draw: () => drawSphere(prC.x, prC.y, 20 * prC.scale, '#94a3b8', 'C', '', 1, { metallic: true, zDepth: prC.z }) });
-      [-1, 1].forEach(dir => {
-        const pO = { x: dir * dx, y: 0, z: 0 };
-        const prO = project(pO, w, h);
-        const prM = project({ x: dir * dx * 0.5, y: 0, z: 0 }, w, h);
-        items.push({ z: prM.z + 8, draw: () => drawGlowOrb(prM.x, prM.y, 34 * prM.scale * pulse, '#ffd479', 0.34) });
-        items.push({ z: prM.z + 4, draw: () => drawBond(prC, prO, { order: 2, width: 3.8, color: 'rgba(226, 232, 240, 0.78)' }) });
-        items.push({ z: prO.z, draw: () => drawSphere(prO.x, prO.y, 20 * prO.scale, '#ef4444', 'O', '', 1, { glow: 0.35, zDepth: prO.z }) });
-        [-10, 10].forEach(yo => {
-          addElectron3D({ x: dir * dx * 0.5 - 6, y: yo, z: 0 }, 'dot', '#ffd479', 5.6 * pulse);
-          addElectron3D({ x: dir * dx * 0.5 + 6, y: yo, z: 0 }, 'cross', '#ffd479', 5.6 * pulse);
+      drawHoloPlaque3D(ctx, 462, 60, 840, cardBot, {
+        vz: 24,
+        thickness: 14,
+        radius: 20,
+        accent: m.dative ? 'rgba(220, 38, 38, 0.38)' : 'rgba(2, 132, 199, 0.48)',
+        badge: m.dative
+          ? (zh ? 'HKDSE 重疊圓電子圖 · 配位共價離子' : 'HKDSE VENN ELECTRON DIAGRAM · DATIVE ION')
+          : (zh ? 'HKDSE 重疊圓電子圖 · 共價分子' : 'HKDSE VENN ELECTRON DIAGRAM · MOLECULE')
+      });
+      if (m.dative) {
+        drawHoloPlaque3D(ctx, 118, 316, 840, 424, {
+          vz: 20,
+          thickness: 11,
+          radius: 15,
+          accent: 'rgba(220, 38, 38, 0.32)'
         });
-        addElectron3D({ x: dir * (dx + r * 0.88), y: -20, z: 6 }, 'cross', '#f87171', 4.6);
-        addElectron3D({ x: dir * (dx + r * 0.88), y: -12, z: -6 }, 'cross', '#f87171', 4.6);
-        addElectron3D({ x: dir * (dx + r * 0.88), y: 12, z: 6 }, 'cross', '#f87171', 4.6);
-        addElectron3D({ x: dir * (dx + r * 0.88), y: 20, z: -6 }, 'cross', '#f87171', 4.6);
-      });
-    } else {
-      const centerSym = m.atoms[0];
-      const others = m.atoms.slice(1);
-      const isBF4 = m.formula === 'BF₄⁻';
-      const p0 = { x: 0, y: 0, z: 0 };
-      const pr0 = project(p0, w, h);
-      addCloud(p0, r * 1.02, '#b388ff');
-      items.push({ z: pr0.z, draw: () => drawSphere(pr0.x, pr0.y, 21 * pr0.scale, centerSym === 'O' ? '#ef4444' : centerSym === 'N' ? '#3b82f6' : centerSym === 'B' ? '#14b8a6' : '#94a3b8', centerSym, '', 1, { glow: 0.42, zDepth: pr0.z }) });
+      }
 
-      // True 3D VSEPR directions!
-      const D = 88;
-      const dirs = others.length === 2
-        ? [{ x: -D * 0.79, y: D * 0.61, z: 0 }, { x: D * 0.79, y: D * 0.61, z: 0 }]
-        : others.length === 3
-          ? [{ x: D * 0.92, y: D * 0.38, z: 0 }, { x: -D * 0.46, y: D * 0.38, z: D * 0.8 }, { x: -D * 0.46, y: D * 0.38, z: -D * 0.8 }]
-          : [{ x: 0, y: -D, z: 0 }, { x: -D * 0.47, y: D * 0.33, z: D * 0.81 }, { x: -D * 0.47, y: D * 0.33, z: -D * 0.81 }, { x: D * 0.94, y: D * 0.33, z: 0 }];
-
-      others.forEach((sym, i) => {
-        const isDativeH = sym === 'H⁺';
-        const isDativeF = sym === 'F⁻';
-        const isDativeAtom = isDativeH || isDativeF;
-        const cleanSym = isDativeH ? 'H' : isDativeF ? 'F' : sym;
-        const satR = cleanSym === 'F' ? r * 0.72 : r * 0.6;
-        const pos = dirs[i];
-        const pr = project(pos, w, h);
-        addCloud(pos, satR, isDativeAtom ? '#ffd479' : '#6ee7b7');
-        items.push({ z: pr.z, draw: () => drawSphere(pr.x, pr.y, (cleanSym === 'F' ? 16.5 : 13.5) * pr.scale, cleanSym === 'F' ? '#a3e635' : '#e2e8f0', cleanSym, '', 1, { glow: isDativeAtom ? 0.65 : 0.2, zDepth: pr.z }) });
-
-        // Radiant 3D bond cylinder (coordinate arrow glow for dative bonds!)
-        if (isDativeAtom) {
-          const from = isDativeF ? pr : pr0;
-          const to = isDativeF ? pr0 : pr;
-          const prMid = project({ x: pos.x * 0.5, y: pos.y * 0.5, z: pos.z * 0.5 }, w, h);
-          items.push({ z: prMid.z + 6, draw: () => drawGlowOrb(prMid.x, prMid.y, 34 * prMid.scale * pulse, '#ffd479', 0.48) });
-          items.push({ z: (pr.z + pr0.z) * 0.5, draw: () => drawBond(from, to, { color: '#ffd479', width: 4.4, arrow: true, glow: true }) });
-        } else {
-          items.push({ z: (pr.z + pr0.z) * 0.5 + 1, draw: () => drawBond(pr0, pr, { color: 'rgba(186, 230, 253, 0.72)', width: 3.6 }) });
+      // 3D Projected Line Helper (for textbook callout pointers & bottom structural formula bonds)
+      const drawHoloSeg3D = (ax, ay, bx, by, col = TEX_INK, lw = 1.8, vz = -6, arrowEnd = false) => {
+        const p1 = holoPt(ax, ay, vz);
+        const p2 = holoPt(bx, by, vz);
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.fillStyle = col;
+        ctx.lineWidth = Math.max(1.1, lw * p1.s);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+        if (arrowEnd) {
+          const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+          const hl = Math.max(5.5, 7.5 * p2.s);
+          ctx.beginPath();
+          ctx.moveTo(p2.x, p2.y);
+          ctx.lineTo(p2.x - hl * Math.cos(ang - 0.48), p2.y - hl * Math.sin(ang - 0.48));
+          ctx.lineTo(p2.x - hl * Math.cos(ang + 0.48), p2.y - hl * Math.sin(ang + 0.48));
+          ctx.closePath();
+          ctx.fill();
         }
+        ctx.restore();
+      };
 
-        // Shared electron pair in 3D overlap zone
-        const mx = pos.x * 0.56, my = pos.y * 0.56, mz = pos.z * 0.56;
-        if (isDativeH) {
-          addElectron3D({ x: mx - 5, y: my, z: mz + 3 }, 'dot', '#ff7b7b', 6.2 * pulse);
-          addElectron3D({ x: mx + 5, y: my, z: mz - 3 }, 'dot', '#ff7b7b', 6.2 * pulse);
-        } else if (isDativeF) {
-          addElectron3D({ x: mx - 5, y: my, z: mz + 3 }, 'cross', '#ff7b7b', 6.2 * pulse);
-          addElectron3D({ x: mx + 5, y: my, z: mz - 3 }, 'cross', '#ff7b7b', 6.2 * pulse);
-        } else {
-          addElectron3D({ x: mx - 4.5, y: my, z: mz + 2 }, 'dot', '#b388ff', 4.9);
-          addElectron3D({ x: mx + 4.5, y: my, z: mz - 2 }, 'cross', '#6ee7b7', 4.9);
-        }
-
-        // Complete 8-e⁻ octet on each outer F atom in BF₄⁻ (3 lone pairs = 6 × crosses per F, Ch. 8 Ex 8.2!)
-        if (isBF4 && cleanSym === 'F') {
-          const pLen = Math.hypot(pos.x, pos.y, pos.z) || 1;
-          const ux = pos.x / pLen, uy = pos.y / pLen, uz = pos.z / pLen;
-          const ref = Math.abs(uy) < 0.9 ? { x: 0, y: 1, z: 0 } : { x: 1, y: 0, z: 0 };
-          let e1x = uy * ref.z - uz * ref.y;
-          let e1y = uz * ref.x - ux * ref.z;
-          let e1z = ux * ref.y - uy * ref.x;
-          const e1L = Math.hypot(e1x, e1y, e1z) || 1;
-          e1x /= e1L; e1y /= e1L; e1z /= e1L;
-          const e2x = uy * e1z - uz * e1y;
-          const e2y = uz * e1x - ux * e1z;
-          const e2z = ux * e1y - uy * e1x;
-          const lpCol = isDativeF ? '#ffd479' : '#6ee7b7';
-          for (let lp = 0; lp < 3; lp++) {
-            const ang = (lp / 3) * Math.PI * 2 + 0.35;
-            const ca = Math.cos(ang), sa = Math.sin(ang);
-            const rx = e1x * ca + e2x * sa, ry = e1y * ca + e2y * sa, rz = e1z * ca + e2z * sa;
-            const tx = -e1x * sa + e2x * ca, ty = -e1y * sa + e2y * ca, tz = -e1z * sa + e2z * ca;
-            const cx3 = pos.x + ux * (satR * 0.54) + rx * (satR * 0.72);
-            const cy3 = pos.y + uy * (satR * 0.54) + ry * (satR * 0.72);
-            const cz3 = pos.z + uz * (satR * 0.54) + rz * (satR * 0.72);
-            addElectron3D({ x: cx3 - tx * 4.2, y: cy3 - ty * 4.2, z: cz3 - tz * 4.2 }, 'cross', lpCol, 4.1);
-            addElectron3D({ x: cx3 + tx * 4.2, y: cy3 + ty * 4.2, z: cz3 + tz * 4.2 }, 'cross', lpCol, 4.1);
+      // Helper: draw 1, 2, or 3 shared electron pairs neatly inside a glowing 3D Venn overlap lens
+      const drawSharedLens = (lx, ly, orient, k1, k2, order = 1, eR = 3.5, col1 = TEX_INK, col2 = TEX_INK, glow = null) => {
+        const isDativeLens = col1 === '#dc2626' || col2 === '#dc2626';
+        drawHoloLensGlow3D(
+          ctx, lx, ly,
+          orient === 'H' ? 16 : 22,
+          orient === 'H' ? (order === 3 ? 28 : 22) : 16,
+          isDativeLens ? 'rgba(244, 63, 94, 0.28)' : 'rgba(56, 189, 248, 0.25)',
+          -1
+        );
+        if (order === 1) {
+          if (orient === 'H') {
+            drawTexElec(ctx, lx, ly - 5.2, k1, eR, col1, glow, -8);
+            drawTexElec(ctx, lx, ly + 5.2, k2, eR, col2, glow, -8);
+          } else {
+            drawTexElec(ctx, lx - 5.2, ly, k1, eR, col1, glow, -8);
+            drawTexElec(ctx, lx + 5.2, ly, k2, eR, col2, glow, -8);
           }
+        } else if (order === 2) {
+          [-5.6, 5.6].forEach(dy => {
+            drawTexElec(ctx, lx - 4.8, ly + dy, k1, eR, col1, glow, -8);
+            drawTexElec(ctx, lx + 4.8, ly + dy, k2, eR, col2, glow, -8);
+          });
+        } else {
+          [-10.2, 0, 10.2].forEach(dy => {
+            drawTexElec(ctx, lx - 4.8, ly + dy, k1, eR - 0.2, col1, glow, -8);
+            drawTexElec(ctx, lx + 4.8, ly + dy, k2, eR - 0.2, col2, glow, -8);
+          });
         }
-      });
+      };
 
-      if (!isBF4 && m.lp > 0) {
-        const lpDirs = m.lp === 1 ? [[0, -r * 1.02, 0]] : [[0, -r * 0.65, r * 0.78], [0, -r * 0.65, -r * 0.78]];
-        lpDirs.forEach(d => {
-          addElectron3D({ x: d[0] - 6, y: d[1], z: d[2] }, 'dot', '#ffd479', 5.0);
-          addElectron3D({ x: d[0] + 6, y: d[1], z: d[2] }, 'dot', '#ffd479', 5.0);
+      // Helper: draw a lone pair (2 identical 3D electrons) astride circle rim at compass direction
+      const drawLP = (cx, cy, r, dir, kind, eR = 3.5, gap = 4.6, color = TEX_INK, glow = null, vz = -7) => {
+        const p0 = cardinalPos(cx, cy, r, dir, 0, 2, gap);
+        const p1 = cardinalPos(cx, cy, r, dir, 1, 2, gap);
+        drawTexElec(ctx, p0.x, p0.y, kind, eR, color, glow, vz);
+        drawTexElec(ctx, p1.x, p1.y, kind, eR, color, glow, vz);
+      };
+
+      // Helper: draw a single unpaired 3D electron on reactant circle rim
+      const drawSingle = (cx, cy, r, dir, kind, eR = 3.5, color = TEX_INK, vz = -7) => {
+        const p = cardinalPos(cx, cy, r, dir, 0, 1, 4.5);
+        drawTexElec(ctx, p.x, p.y, kind, eR, color, null, vz);
+      };
+
+      // Helper: draw an overlapping-circle 3D polyatomic unit (reused for both reactants & products!)
+      const drawOverlapUnit = (cx, cy, rC, rSat, centerSym, satSpecs, centerLPs, centerKind, opts = {}) => {
+        const { eR = 3.4, gap = 4.4, symSize = 19, satSymSize = 16, baseVz = -3 } = opts;
+        // 1. Draw all 3D cyan torus circles first so overlap lenses stay crisp
+        drawTexCircle(ctx, cx, cy, rC, TEX_CYAN, 2.05, false, 1, baseVz);
+        satSpecs.forEach(s => {
+          const svz = s.vz !== undefined ? s.vz : baseVz - 1;
+          if (s.drawCircle !== false) {
+            drawTexCircle(ctx, s.x, s.y, s.r || rSat, TEX_CYAN, 2.05, false, s.circleAlpha !== undefined ? s.circleAlpha : 1, svz);
+          }
         });
+        // 2. Floating 3D embossed plain serif element symbols
+        drawTexSymbol(ctx, cx, cy, centerSym, symSize, TEX_INK, baseVz - 7);
+        satSpecs.forEach(s => {
+          const svz = s.vz !== undefined ? s.vz : baseVz - 1;
+          drawTexSymbol(ctx, s.x, s.y, s.sym, satSymSize, TEX_INK, svz - 6);
+        });
+        // 3. Center lone pairs
+        centerLPs.forEach(lp => drawLP(cx, cy, rC, lp.dir, lp.kind || centerKind, eR, gap, lp.color || TEX_INK, lp.glow || null, baseVz - 4));
+        // 4. Shared pairs in each 3D overlap lens + outer lone pairs on each satellite
+        satSpecs.forEach(s => {
+          const sr = s.r || rSat;
+          const svz = s.vz !== undefined ? s.vz : baseVz - 1;
+          if (s.lens) {
+            drawSharedLens(s.lens.x, s.lens.y, s.lens.orient, s.lens.k1, s.lens.k2, s.lens.order || 1, eR, s.lens.c1 || TEX_INK, s.lens.c2 || TEX_INK, s.lens.glow || null);
+          }
+          (s.lps || []).forEach(d => drawLP(s.x, s.y, sr, d, s.kind || 'dot', eR, gap, TEX_INK, null, svz - 4));
+        });
+      };
+
+      // =========================================================================
+      // CASE 1: DIATOMIC COVALENT MOLECULES (H₂, Cl₂, HCl, O₂, N₂ — Fig 8.2–8.7)
+      // =========================================================================
+      if (m.atoms.length === 2) {
+        const aL = m.atoms[0], aR = m.atoms[1];
+        const isLH = aL === 'H', isRH = aR === 'H';
+        const r1L = isLH ? 30 : 44, r1R = isRH ? 30 : 44;
+        const lx1 = 118, lx2 = 282;
+
+        // Left Reactants
+        drawTexCircle(ctx, lx1, cy, r1L, TEX_CYAN, 2.0, false, 1, -3);
+        drawTexSymbol(ctx, lx1, cy, aL, isLH ? 18 : 21, TEX_INK, -9);
+        drawTexSymbol(ctx, (lx1 + lx2) * 0.5, cy, '+', 20, '#334155', -8);
+        drawTexCircle(ctx, lx2, cy, r1R, TEX_CYAN, 2.0, false, 1, -3);
+        drawTexSymbol(ctx, lx2, cy, aR, isRH ? 18 : 21, TEX_INK, -9);
+
+        if (m.formula === 'H₂') {
+          drawSingle(lx1, cy, r1L, 'E', 'dot');
+          drawSingle(lx2, cy, r1R, 'W', 'cross');
+        } else if (m.formula === 'HCl') {
+          drawSingle(lx1, cy, r1L, 'E', 'dot');
+          ['N', 'E', 'S'].forEach(d => drawLP(lx2, cy, r1R, d, 'cross'));
+          drawSingle(lx2, cy, r1R, 'W', 'cross');
+        } else if (m.formula === 'Cl₂') {
+          ['N', 'W', 'S'].forEach(d => drawLP(lx1, cy, r1L, d, 'dot'));
+          drawSingle(lx1, cy, r1L, 'E', 'dot');
+          ['N', 'E', 'S'].forEach(d => drawLP(lx2, cy, r1R, d, 'cross'));
+          drawSingle(lx2, cy, r1R, 'W', 'cross');
+        } else if (m.formula === 'O₂') {
+          ['N', 'S'].forEach(d => drawLP(lx1, cy, r1L, d, 'dot'));
+          drawLP(lx1, cy, r1L, 'E', 'dot');
+          ['N', 'S'].forEach(d => drawLP(lx2, cy, r1R, d, 'cross'));
+          drawLP(lx2, cy, r1R, 'W', 'cross');
+        } else if (m.formula === 'N₂') {
+          drawLP(lx1, cy, r1L, 'W', 'dot');
+          ['N', 'E', 'S'].forEach(d => drawSingle(lx1, cy, r1L, d, 'dot'));
+          drawLP(lx2, cy, r1R, 'E', 'cross');
+          ['N', 'W', 'S'].forEach(d => drawSingle(lx2, cy, r1R, d, 'cross'));
+        }
+
+        const arrCfg = { H: '1', Cl: '2,8,7', O: '2,6', N: '2,5' };
+        const prodCfg = { H: '2', Cl: '2,8,8', O: '2,8', N: '2,8' };
+        drawHoloText3D(ctx, arrCfg[aL] || '', lx1, cy + r1L + 20, { vz: -5, font: '800 12.5px monospace', color: TEX_CYAN });
+        drawHoloText3D(ctx, arrCfg[aR] || '', lx2, cy + r1R + 20, { vz: -5, font: '800 12.5px monospace', color: TEX_CYAN });
+
+        // Center 3D extruded sapphire prism reaction arrow
+        drawTexReactionArrow(ctx, 378, 454, cy, zh ? '電子' : 'electron', zh ? '共用' : 'sharing', -14);
+
+        // Right Product: Exact Venn Overlapping 3D Cyan Torus Circles (Fig 8.2, 8.4–8.7)
+        const r2L = isLH ? 38 : 56, r2R = isRH ? 38 : 56;
+        const overlap = m.bonds === 3 ? 28 : (m.bonds === 2 ? 25 : 22);
+        const dist = r2L + r2R - overlap;
+        const rx1 = 648 - dist * (r2R / (r2L + r2R));
+        const rx2 = rx1 + dist;
+        const lensX = rx1 + r2L - overlap * 0.5;
+
+        drawTexCircle(ctx, rx1, cy, r2L, TEX_CYAN, 2.25, false, 1, -3);
+        drawTexCircle(ctx, rx2, cy, r2R, TEX_CYAN, 2.25, false, 1, -4);
+        drawTexSymbol(ctx, rx1 - 6, cy, aL, isLH ? 20 : 24, TEX_INK, -10);
+        drawTexSymbol(ctx, rx2 + 6, cy, aR, isRH ? 20 : 24, TEX_INK, -11);
+        drawSharedLens(lensX, cy, 'H', 'dot', 'cross', m.bonds, 3.8);
+
+        const lpL = m.lpSide ? m.lpSide[0] : 0;
+        const lpR = m.lpSide ? m.lpSide[1] : 0;
+        const lpDirsL = lpL === 3 ? ['N', 'W', 'S'] : (lpL === 2 ? ['N', 'S'] : (lpL === 1 ? ['W'] : []));
+        const lpDirsR = lpR === 3 ? ['N', 'E', 'S'] : (lpR === 2 ? ['N', 'S'] : (lpR === 1 ? ['E'] : []));
+        lpDirsL.forEach(d => drawLP(rx1, cy, r2L, d, 'dot', 3.7, 4.9, TEX_INK, null, -7));
+        lpDirsR.forEach(d => drawLP(rx2, cy, r2R, d, 'cross', 3.7, 4.9, TEX_INK, null, -8));
+
+        drawHoloText3D(ctx, prodCfg[aL] || '', rx1 - 4, cy + Math.max(r2L, r2R) + 22, { vz: -5, font: '800 13px monospace', color: TEX_CYAN });
+        drawHoloText3D(ctx, prodCfg[aR] || '', rx2 + 4, cy + Math.max(r2L, r2R) + 22, { vz: -5, font: '800 13px monospace', color: TEX_CYAN });
+
+        // 3D anchored textbook callout annotations (bond pair & lone pair, matching Fig 8.4–8.7)
+        const bondTypeLbl = m.bonds === 1
+          ? (zh ? '1 對鍵合電子對 (單共價鍵)' : '1 bond pair (single covalent bond)')
+          : m.bonds === 2
+            ? (zh ? '2 對鍵合電子對 (雙共價鍵)' : '2 bond pairs (double covalent bond)')
+            : (zh ? '3 對鍵合電子對 (三共價鍵)' : '3 bond pairs (triple covalent bond)');
+        drawHoloText3D(ctx, bondTypeLbl, lensX, cy - Math.max(r2L, r2R) - 24, { vz: -9, font: '700 11.8px sans-serif', color: '#db2777' });
+        drawHoloSeg3D(lensX, cy - Math.max(r2L, r2R) - 15, lensX, cy - 18, '#db2777', 1.4, -8);
+        if (lpR > 0) {
+          drawHoloText3D(ctx, zh ? '← 孤電子對' : '← lone pair', rx2 + r2R + 10, cy + 2, { vz: -8, font: '700 11.5px sans-serif', color: '#db2777', align: 'left' });
+        }
+
+        drawHoloText3D(ctx, zh ? `${aL} 原子 + ${aR} 原子` : `${aL} atom + ${aR} atom`, 196, 404, { vz: -3, font: '700 11.5px sans-serif', color: '#64748b' });
+        drawHoloText3D(
+          ctx,
+          zh ? '⊕ 原子核 ← (−) 共用電子 → ⊕ 原子核（方向性靜電引力）' : '⊕ Nucleus ← (−) Shared e⁻ → ⊕ Nucleus (Directional electrostatic attraction)',
+          650, 384,
+          { vz: -5, font: '700 11px sans-serif', color: '#0f766e' }
+        );
+        drawHoloText3D(ctx, zh ? `1 個 ${m.formula} 分子 · 結構式：${m.structFormula}` : `1 ${m.formula} molecule · Structural: ${m.structFormula}`, 650, 404, { vz: -3, font: '700 12px sans-serif', color: '#0369a1' });
       }
-    }
 
-    items.sort((a, b) => b.z - a.z);
-    items.forEach(it => it.draw());
+      // =========================================================================
+      // CASE 2: POLYATOMIC COVALENT MOLECULES (H₂O, NH₃, CH₄, CCl₄, CO₂ — Table 8.3)
+      // =========================================================================
+      else if (!m.dative) {
+        const lxC = 196;
+        const rxC = 654;
 
-    if (m.dative) {
-      const pc = project({ x: 0, y: 0, z: 0 }, w, h);
-      drawSquareBracket(ctx, pc.x, pc.y, (m.formula === 'BF₄⁻' ? 142 : 128) * pc.scale, '', m.charge || '+', 0.88, '#b45309');
-      ctx.fillStyle = '#b45309'; ctx.font = '800 12px sans-serif'; ctx.textAlign = 'center';
+        // Center 3D extruded sapphire prism reaction arrow
+        drawTexReactionArrow(ctx, 378, 454, cy, zh ? '電子' : 'electron', zh ? '共用' : 'sharing', -14);
+
+        if (m.formula === 'H₂O') {
+          const rO = 38, rH = 26;
+          drawTexCircle(ctx, lxC - 86, cy, rH, TEX_CYAN, 1.9, false, 1, -3); drawTexSymbol(ctx, lxC - 86, cy, 'H', 16, TEX_INK, -9); drawSingle(lxC - 86, cy, rH, 'E', 'dot', 3.3);
+          drawTexCircle(ctx, lxC, cy, rO, TEX_CYAN, 1.9, false, 1, -3); drawTexSymbol(ctx, lxC, cy, 'O', 19, TEX_INK, -9);
+          ['N', 'S'].forEach(d => drawLP(lxC, cy, rO, d, 'cross', 3.3, 4.2));
+          ['W', 'E'].forEach(d => drawSingle(lxC, cy, rO, d, 'cross', 3.3));
+          drawTexCircle(ctx, lxC + 86, cy, rH, TEX_CYAN, 1.9, false, 1, -3); drawTexSymbol(ctx, lxC + 86, cy, 'H', 16, TEX_INK, -9); drawSingle(lxC + 86, cy, rH, 'W', 'dot', 3.3);
+
+          const rOC = 54, rHC = 38, dHO = 72;
+          drawOverlapUnit(rxC, cy, rOC, rHC, 'O', [
+            { x: rxC - dHO, y: cy, sym: 'H', lens: { x: rxC - 44, y: cy, orient: 'H', k1: 'dot', k2: 'cross' } },
+            { x: rxC + dHO, y: cy, sym: 'H', lens: { x: rxC + 44, y: cy, orient: 'H', k1: 'cross', k2: 'dot' } }
+          ], [{ dir: 'N' }, { dir: 'S' }], 'cross', { eR: 3.7, gap: 4.8, symSize: 23, satSymSize: 18 });
+        } else if (m.formula === 'NH₃') {
+          const rN = 36, rH = 24, cyN = cy - 16;
+          drawTexCircle(ctx, lxC, cyN, rN, TEX_CYAN, 1.9, false, 1, -3); drawTexSymbol(ctx, lxC, cyN, 'N', 19, TEX_INK, -9);
+          drawLP(lxC, cyN, rN, 'N', 'cross', 3.2, 4.1);
+          ['W', 'E', 'S'].forEach(d => drawSingle(lxC, cyN, rN, d, 'cross', 3.2));
+          drawTexCircle(ctx, lxC - 82, cyN, rH, TEX_CYAN, 1.9, false, 1, -3); drawTexSymbol(ctx, lxC - 82, cyN, 'H', 15, TEX_INK, -9); drawSingle(lxC - 82, cyN, rH, 'E', 'dot', 3.2);
+          drawTexCircle(ctx, lxC + 82, cyN, rH, TEX_CYAN, 1.9, false, 1, -3); drawTexSymbol(ctx, lxC + 82, cyN, 'H', 15, TEX_INK, -9); drawSingle(lxC + 82, cyN, rH, 'W', 'dot', 3.2);
+          drawTexCircle(ctx, lxC, cyN + 82, rH, TEX_CYAN, 1.9, false, 1, -3); drawTexSymbol(ctx, lxC, cyN + 82, 'H', 15, TEX_INK, -9); drawSingle(lxC, cyN + 82, rH, 'N', 'dot', 3.2);
+
+          const rNC = 52, rHC = 36, dHN = 69, cyR = cy - 16;
+          drawOverlapUnit(rxC, cyR, rNC, rHC, 'N', [
+            { x: rxC - dHN, y: cyR, sym: 'H', lens: { x: rxC - 42, y: cyR, orient: 'H', k1: 'dot', k2: 'cross' } },
+            { x: rxC + dHN, y: cyR, sym: 'H', lens: { x: rxC + 42, y: cyR, orient: 'H', k1: 'cross', k2: 'dot' } },
+            { x: rxC, y: cyR + dHN, sym: 'H', lens: { x: rxC, y: cyR + 42, orient: 'V', k1: 'dot', k2: 'cross' } }
+          ], [{ dir: 'N' }], 'cross', { eR: 3.7, gap: 4.8, symSize: 22, satSymSize: 18 });
+        } else if (m.formula === 'CH₄') {
+          const rC = 32, rH = 22, sep = 72;
+          drawTexCircle(ctx, lxC, cy, rC, TEX_CYAN, 1.85, false, 1, -3); drawTexSymbol(ctx, lxC, cy, 'C', 18, TEX_INK, -9);
+          ['N', 'S', 'W', 'E'].forEach(d => drawSingle(lxC, cy, rC, d, 'cross', 3.1));
+          [[0, -sep, 'S'], [0, sep, 'N'], [-sep, 0, 'E'], [sep, 0, 'W']].forEach(([dx, dy, inward]) => {
+            drawTexCircle(ctx, lxC + dx, cy + dy, rH, TEX_CYAN, 1.85, false, 1, -3);
+            drawTexSymbol(ctx, lxC + dx, cy + dy, 'H', 14, TEX_INK, -9);
+            drawSingle(lxC + dx, cy + dy, rH, inward, 'dot', 3.1);
+          });
+
+          const rCC = 48, rHC = 34, dHC = 64;
+          drawOverlapUnit(rxC, cy, rCC, rHC, 'C', [
+            { x: rxC, y: cy - dHC, sym: 'H', lens: { x: rxC, y: cy - 39, orient: 'V', k1: 'dot', k2: 'cross' } },
+            { x: rxC, y: cy + dHC, sym: 'H', lens: { x: rxC, y: cy + 39, orient: 'V', k1: 'dot', k2: 'cross' } },
+            { x: rxC - dHC, y: cy, sym: 'H', lens: { x: rxC - 39, y: cy, orient: 'H', k1: 'dot', k2: 'cross' } },
+            { x: rxC + dHC, y: cy, sym: 'H', lens: { x: rxC + 39, y: cy, orient: 'H', k1: 'cross', k2: 'dot' } }
+          ], [], 'cross', { eR: 3.6, gap: 4.5, symSize: 22, satSymSize: 17 });
+        } else if (m.formula === 'CCl₄') {
+          const rC = 28, rCl = 27, sep = 76;
+          drawTexCircle(ctx, lxC, cy, rC, TEX_CYAN, 1.8, false, 1, -3); drawTexSymbol(ctx, lxC, cy, 'C', 17, TEX_INK, -9);
+          ['N', 'S', 'W', 'E'].forEach(d => drawSingle(lxC, cy, rC, d, 'cross', 2.9));
+          [
+            { dx: 0, dy: -sep, inward: 'S', lps: ['N', 'W', 'E'] },
+            { dx: 0, dy: sep, inward: 'N', lps: ['S', 'W', 'E'] },
+            { dx: -sep, dy: 0, inward: 'E', lps: ['N', 'W', 'S'] },
+            { dx: sep, dy: 0, inward: 'W', lps: ['N', 'E', 'S'] }
+          ].forEach(s => {
+            drawTexCircle(ctx, lxC + s.dx, cy + s.dy, rCl, TEX_CYAN, 1.8, false, 1, -3);
+            drawTexSymbol(ctx, lxC + s.dx, cy + s.dy, 'Cl', 14, TEX_INK, -9);
+            drawSingle(lxC + s.dx, cy + s.dy, rCl, s.inward, 'dot', 2.8);
+            s.lps.forEach(d => drawLP(lxC + s.dx, cy + s.dy, rCl, d, 'dot', 2.8, 3.6));
+          });
+
+          const rCC = 42, rClC = 42, dCC = 64;
+          drawOverlapUnit(rxC, cy, rCC, rClC, 'C', [
+            { x: rxC, y: cy - dCC, sym: 'Cl', kind: 'dot', lps: ['N', 'W', 'E'], lens: { x: rxC, y: cy - 32, orient: 'V', k1: 'dot', k2: 'cross' } },
+            { x: rxC, y: cy + dCC, sym: 'Cl', kind: 'dot', lps: ['S', 'W', 'E'], lens: { x: rxC, y: cy + 32, orient: 'V', k1: 'dot', k2: 'cross' } },
+            { x: rxC - dCC, y: cy, sym: 'Cl', kind: 'dot', lps: ['N', 'W', 'S'], lens: { x: rxC - 32, y: cy, orient: 'H', k1: 'dot', k2: 'cross' } },
+            { x: rxC + dCC, y: cy, sym: 'Cl', kind: 'dot', lps: ['N', 'E', 'S'], lens: { x: rxC + 32, y: cy, orient: 'H', k1: 'cross', k2: 'dot' } }
+          ], [], 'cross', { eR: 3.3, gap: 4.1, symSize: 20, satSymSize: 16 });
+        } else if (m.formula === 'CO₂') {
+          const rA = 35, sep = 94;
+          drawTexCircle(ctx, lxC - sep, cy, rA, TEX_CYAN, 1.9, false, 1, -3); drawTexSymbol(ctx, lxC - sep, cy, 'O', 18, TEX_INK, -9);
+          ['N', 'S', 'E'].forEach(d => drawLP(lxC - sep, cy, rA, d, 'dot', 3.2, 4.1));
+          drawTexCircle(ctx, lxC, cy, rA, TEX_CYAN, 1.9, false, 1, -3); drawTexSymbol(ctx, lxC, cy, 'C', 18, TEX_INK, -9);
+          ['W', 'E'].forEach(d => drawLP(lxC, cy, rA, d, 'cross', 3.2, 4.1));
+          drawTexCircle(ctx, lxC + sep, cy, rA, TEX_CYAN, 1.9, false, 1, -3); drawTexSymbol(ctx, lxC + sep, cy, 'O', 18, TEX_INK, -9);
+          ['N', 'S', 'W'].forEach(d => drawLP(lxC + sep, cy, rA, d, 'dot', 3.2, 4.1));
+
+          const rCO = 50, dCO = 76;
+          drawOverlapUnit(rxC, cy, rCO, rCO, 'C', [
+            { x: rxC - dCO, y: cy, sym: 'O', kind: 'dot', lps: ['N', 'S'], lens: { x: rxC - 38, y: cy, orient: 'H', k1: 'dot', k2: 'cross', order: 2 } },
+            { x: rxC + dCO, y: cy, sym: 'O', kind: 'dot', lps: ['N', 'S'], lens: { x: rxC + 38, y: cy, orient: 'H', k1: 'cross', k2: 'dot', order: 2 } }
+          ], [], 'cross', { eR: 3.5, gap: 4.5, symSize: 22, satSymSize: 21 });
+        }
+
+        drawHoloText3D(ctx, zh ? '反應前原子 (各未達穩定排布)' : 'Reactant atoms (before sharing)', lxC, 404, { vz: -3, font: '700 11.5px sans-serif', color: '#64748b' });
+        drawHoloText3D(
+          ctx,
+          zh ? '⊕ 原子核 ← (−) 共用電子 → ⊕ 原子核（方向性靜電引力）' : '⊕ Nucleus ← (−) Shared e⁻ → ⊕ Nucleus (Directional electrostatic attraction)',
+          rxC, 384,
+          { vz: -5, font: '700 10.8px sans-serif', color: '#0f766e' }
+        );
+        drawHoloText3D(
+          ctx,
+          zh ? `1 個 ${m.formula} 分子 · 結構式：${m.structFormula} (BP=${m.bp}, LP=${m.lp})`
+            : `1 ${m.formula} molecule · Structural: ${m.structFormula} (BP=${m.bp}, LP=${m.lp})`,
+          rxC, 404,
+          { vz: -3, font: '700 12px sans-serif', color: '#0369a1' }
+        );
+      }
+
+      // =========================================================================
+      // CASE 3: DATIVE COVALENT IONS (NH₄⁺ Fig 8.8, H₃O⁺ Fig 8.9, BF₄⁻ Ex 8.2!)
+      // 3D Animated lone-pair sharing + 3D bottom crystal structural formula strip!
+      // =========================================================================
+      else {
+        const lxDonor = 148;
+        const lxAcc = 304;
+        const rxProd = 646;
+        const DAT_COL = '#dc2626';
+        const DAT_GLOW = 'rgba(220, 38, 38, 0.22)';
+        const approachVz = -4 - (1 - eP) * 18;
+
+        // Center 3D extruded sapphire prism reaction arrow
+        drawTexReactionArrow(ctx, 378, 452, cy, zh ? '配位鍵' : 'dative', zh ? '形成' : 'bond', -14);
+
+        if (m.formula === 'NH₄⁺') {
+          // ---- Left Reactants: NH₃ + [ H ]⁺ (Fig 8.8 p.114 — NO circle on [H]⁺!) ----
+          const rN = 34, rH = 23, dHN = 47;
+          drawOverlapUnit(lxDonor, cy, rN, rH, 'N', [
+            { x: lxDonor, y: cy - dHN, sym: 'H', lens: { x: lxDonor, y: cy - 29, orient: 'V', k1: 'dot', k2: 'cross' } },
+            { x: lxDonor - dHN, y: cy, sym: 'H', lens: { x: lxDonor - 29, y: cy, orient: 'H', k1: 'dot', k2: 'cross' } },
+            { x: lxDonor, y: cy + dHN, sym: 'H', lens: { x: lxDonor, y: cy + 29, orient: 'V', k1: 'dot', k2: 'cross' } }
+          ], [{ dir: 'E', color: DAT_COL, glow: DAT_GLOW }], 'cross', { eR: 3.1, gap: 4.0, symSize: 18, satSymSize: 14 });
+
+          drawTexSymbol(ctx, 224, cy, '+', 18, '#334155', -8);
+          drawTexBracket(ctx, lxAcc - 32, cy - 46, lxAcc + 32, cy + 46, '', '+', 1, TEX_INK, -10);
+          drawTexSymbol(ctx, lxAcc, cy, 'H', 19, TEX_INK, -10);
+
+          // ---- Right 3D Animated Product: [ NH₄ ]⁺ (Fig 8.8 p.114) ----
+          const rNC = 38, rHC = 27, dHNC = 52;
+          const hX = rxProd + dHNC + (1 - eP) * 54;
+          const lensX = rxProd + rNC - (eP * 6.5);
+          if (eP < 0.94) {
+            drawHoloLensGlow3D(ctx, (lensX + hX) * 0.5, cy, 24, 14, 'rgba(244, 63, 94, 0.22)', approachVz + 2);
+          }
+          drawOverlapUnit(rxProd, cy, rNC, rHC, 'N', [
+            { x: rxProd, y: cy - dHNC, sym: 'H', lens: { x: rxProd, y: cy - 32, orient: 'V', k1: 'dot', k2: 'cross' } },
+            { x: rxProd - dHNC, y: cy, sym: 'H', lens: { x: rxProd - 32, y: cy, orient: 'H', k1: 'dot', k2: 'cross' } },
+            { x: rxProd, y: cy + dHNC, sym: 'H', lens: { x: rxProd, y: cy + 32, orient: 'V', k1: 'dot', k2: 'cross' } },
+            {
+              x: hX, y: cy, sym: eP < 0.5 ? 'H⁺' : 'H', vz: approachVz,
+              circleAlpha: Math.min(1, Math.max(0.15, eP)),
+              lens: { x: lensX, y: cy, orient: 'H', k1: 'cross', k2: 'cross', c1: DAT_COL, c2: DAT_COL, glow: DAT_GLOW }
+            }
+          ], [], 'cross', { eR: 3.4, gap: 4.3, symSize: 20, satSymSize: 16 });
+          if (eP > 0.35) {
+            const bA = Math.min(1, (eP - 0.35) / 0.45);
+            drawTexBracket(ctx, rxProd - 92, cy - 88, rxProd + 92, cy + 88, '', '+', bA, TEX_INK, -12);
+          }
+
+          // ---- Bottom 3D Crystal Structural Formula Strip ("or" in Fig 8.8) ----
+          const sy = 370;
+          drawHoloText3D(ctx, zh ? '結構式：' : 'or', 174, sy, { vz: -5, font: '700 12px sans-serif', color: '#64748b', align: 'right' });
+          const drawMiniStructNH3 = (cx, y, showDative) => {
+            drawTexSymbol(ctx, cx, y, 'N', 16, TEX_INK, -7);
+            drawTexSymbol(ctx, cx - 32, y, 'H', 14, TEX_INK, -7);
+            drawTexSymbol(ctx, cx, y - 29, 'H', 14, TEX_INK, -7);
+            drawTexSymbol(ctx, cx, y + 29, 'H', 14, TEX_INK, -7);
+            drawHoloSeg3D(cx - 22, y, cx - 10, y, TEX_INK, 1.8, -6);
+            drawHoloSeg3D(cx, y - 20, cx, y - 9, TEX_INK, 1.8, -6);
+            drawHoloSeg3D(cx, y + 9, cx, y + 20, TEX_INK, 1.8, -6);
+            if (showDative) {
+              drawHoloSeg3D(cx + 10, y, cx + 27, y, DAT_COL, 2.1, -7, true);
+              drawTexSymbol(ctx, cx + 38, y, 'H', 14, TEX_INK, -7);
+              drawTexBracket(ctx, cx - 46, y - 40, cx + 50, y + 40, '', '+', 1, TEX_INK, -8);
+              drawHoloText3D(ctx, zh ? '← 配位共價鍵 (N → H)' : '← dative covalent bond (N → H)', cx + 64, y, { vz: -6, font: '700 11.5px sans-serif', color: DAT_COL, align: 'left' });
+            } else {
+              drawTexCross(ctx, cx + 14, y - 4, 2.7, DAT_COL, 1.5, null, -7);
+              drawTexCross(ctx, cx + 14, y + 4, 2.7, DAT_COL, 1.5, null, -7);
+            }
+          };
+          drawMiniStructNH3(232, sy, false);
+          drawTexSymbol(ctx, 298, sy, '+   H⁺', 15, '#334155', -7);
+          drawTexReactionArrow(ctx, 378, 452, sy, '', '', -9);
+          drawMiniStructNH3(560, sy, true);
+        } else if (m.formula === 'H₃O⁺') {
+          // ---- Left Reactants: H₂O + [ H ]⁺ (Fig 8.9 p.115 — NO circle on [H]⁺!) ----
+          const rO = 34, rH = 23, dHO = 47;
+          drawOverlapUnit(lxDonor, cy, rO, rH, 'O', [
+            { x: lxDonor - dHO, y: cy, sym: 'H', lens: { x: lxDonor - 29, y: cy, orient: 'H', k1: 'dot', k2: 'cross' } },
+            { x: lxDonor, y: cy + dHO, sym: 'H', lens: { x: lxDonor, y: cy + 29, orient: 'V', k1: 'dot', k2: 'cross' } }
+          ], [{ dir: 'N' }, { dir: 'E', color: DAT_COL, glow: DAT_GLOW }], 'cross', { eR: 3.1, gap: 4.0, symSize: 18, satSymSize: 14 });
+
+          drawTexSymbol(ctx, 224, cy, '+', 18, '#334155', -8);
+          drawTexBracket(ctx, lxAcc - 32, cy - 46, lxAcc + 32, cy + 46, '', '+', 1, TEX_INK, -10);
+          drawTexSymbol(ctx, lxAcc, cy, 'H', 19, TEX_INK, -10);
+
+          // ---- Right 3D Animated Product: [ H₃O ]⁺ (Fig 8.9 p.115) ----
+          const rOC = 38, rHC = 27, dHOC = 52;
+          const hX = rxProd + dHOC + (1 - eP) * 54;
+          const lensX = rxProd + rOC - (eP * 6.5);
+          if (eP < 0.94) {
+            drawHoloLensGlow3D(ctx, (lensX + hX) * 0.5, cy, 24, 14, 'rgba(244, 63, 94, 0.22)', approachVz + 2);
+          }
+          drawOverlapUnit(rxProd, cy, rOC, rHC, 'O', [
+            { x: rxProd - dHOC, y: cy, sym: 'H', lens: { x: rxProd - 32, y: cy, orient: 'H', k1: 'dot', k2: 'cross' } },
+            { x: rxProd, y: cy + dHOC, sym: 'H', lens: { x: rxProd, y: cy + 32, orient: 'V', k1: 'dot', k2: 'cross' } },
+            {
+              x: hX, y: cy, sym: eP < 0.5 ? 'H⁺' : 'H', vz: approachVz,
+              circleAlpha: Math.min(1, Math.max(0.15, eP)),
+              lens: { x: lensX, y: cy, orient: 'H', k1: 'cross', k2: 'cross', c1: DAT_COL, c2: DAT_COL, glow: DAT_GLOW }
+            }
+          ], [{ dir: 'N' }], 'cross', { eR: 3.4, gap: 4.3, symSize: 20, satSymSize: 16 });
+          if (eP > 0.35) {
+            const bA = Math.min(1, (eP - 0.35) / 0.45);
+            drawTexBracket(ctx, rxProd - 92, cy - 64, rxProd + 92, cy + 88, '', '+', bA, TEX_INK, -12);
+          }
+
+          // ---- Bottom 3D Crystal Structural Formula Strip ("or" in Fig 8.9) ----
+          const sy = 368;
+          drawHoloText3D(ctx, zh ? '結構式：' : 'or', 174, sy, { vz: -5, font: '700 12px sans-serif', color: '#64748b', align: 'right' });
+          const drawMiniStructH2O = (cx, y, showDative) => {
+            drawTexSymbol(ctx, cx, y, 'O', 16, TEX_INK, -7);
+            drawTexSymbol(ctx, cx - 32, y, 'H', 14, TEX_INK, -7);
+            drawTexSymbol(ctx, cx, y + 29, 'H', 14, TEX_INK, -7);
+            drawHoloSeg3D(cx - 22, y, cx - 10, y, TEX_INK, 1.8, -6);
+            drawHoloSeg3D(cx, y + 9, cx, y + 20, TEX_INK, 1.8, -6);
+            drawTexCross(ctx, cx - 4, y - 13, 2.6, TEX_INK, 1.4, null, -7);
+            drawTexCross(ctx, cx + 4, y - 13, 2.6, TEX_INK, 1.4, null, -7);
+            if (showDative) {
+              drawHoloSeg3D(cx + 10, y, cx + 27, y, DAT_COL, 2.1, -7, true);
+              drawTexSymbol(ctx, cx + 38, y, 'H', 14, TEX_INK, -7);
+              drawTexBracket(ctx, cx - 46, y - 32, cx + 50, y + 40, '', '+', 1, TEX_INK, -8);
+              drawHoloText3D(ctx, zh ? '← 配位共價鍵 (O → H)' : '← dative covalent bond (O → H)', cx + 64, y, { vz: -6, font: '700 11.5px sans-serif', color: DAT_COL, align: 'left' });
+            } else {
+              drawTexCross(ctx, cx + 14, y - 4, 2.6, DAT_COL, 1.5, null, -7);
+              drawTexCross(ctx, cx + 14, y + 4, 2.6, DAT_COL, 1.5, null, -7);
+            }
+          };
+          drawMiniStructH2O(232, sy, false);
+          drawTexSymbol(ctx, 298, sy, '+   H⁺', 15, '#334155', -7);
+          drawTexReactionArrow(ctx, 378, 452, sy, '', '', -9);
+          drawMiniStructH2O(560, sy, true);
+        } else {
+          // ---- BF₄⁻ (Example 8.2 p.116: BF₃ + [ F ]⁻ ⟶ [ BF₄ ]⁻) ----
+          const rB = 29, rF = 29, dBF = 46;
+          drawOverlapUnit(lxDonor - 6, cy, rB, rF, 'B', [
+            { x: lxDonor - 6, y: cy - dBF, sym: 'F', kind: 'cross', lps: ['N', 'W', 'E'], lens: { x: lxDonor - 6, y: cy - 23, orient: 'V', k1: 'dot', k2: 'cross' } },
+            { x: lxDonor - 6 - dBF, y: cy, sym: 'F', kind: 'cross', lps: ['N', 'W', 'S'], lens: { x: lxDonor - 6 - 23, y: cy, orient: 'H', k1: 'cross', k2: 'dot' } },
+            { x: lxDonor - 6, y: cy + dBF, sym: 'F', kind: 'cross', lps: ['S', 'W', 'E'], lens: { x: lxDonor - 6, y: cy + 23, orient: 'V', k1: 'dot', k2: 'cross' } }
+          ], [], 'dot', { eR: 2.75, gap: 3.5, symSize: 16, satSymSize: 14 });
+
+          drawTexSymbol(ctx, 214, cy, '+', 18, '#334155', -8);
+          drawTexBracket(ctx, lxAcc - 45, cy - 46, lxAcc + 45, cy + 46, '', '−', 1, TEX_INK, -10);
+          drawTexCircle(ctx, lxAcc, cy, 31, TEX_CYAN, 1.9, false, 1, -3);
+          drawTexSymbol(ctx, lxAcc, cy, 'F', 17, TEX_INK, -9);
+          ['N', 'E', 'S'].forEach(d => drawLP(lxAcc, cy, 31, d, 'cross', 2.85, 3.7));
+          drawLP(lxAcc, cy, 31, 'W', 'cross', 2.85, 3.7, DAT_COL, DAT_GLOW);
+
+          // Right 3D Animated Product: [ BF₄ ]⁻ (exact 29 crosses × + 3 dots • = 32 valence electrons!)
+          const rBC = 34, rFC = 34, dBFC = 52;
+          const fX = rxProd + dBFC + (1 - eP) * 50;
+          const datX = fX - rFC + eP * 8;
+          if (eP < 0.94) {
+            drawHoloLensGlow3D(ctx, (rxProd + rBC + datX) * 0.5, cy, 24, 14, 'rgba(244, 63, 94, 0.22)', approachVz + 2);
+          }
+          drawOverlapUnit(rxProd, cy, rBC, rFC, 'B', [
+            { x: rxProd, y: cy - dBFC, sym: 'F', kind: 'cross', lps: ['N', 'W', 'E'], lens: { x: rxProd, y: cy - 26, orient: 'V', k1: 'dot', k2: 'cross' } },
+            { x: rxProd - dBFC, y: cy, sym: 'F', kind: 'cross', lps: ['N', 'W', 'S'], lens: { x: rxProd - 26, y: cy, orient: 'H', k1: 'cross', k2: 'dot' } },
+            { x: rxProd, y: cy + dBFC, sym: 'F', kind: 'cross', lps: ['S', 'W', 'E'], lens: { x: rxProd, y: cy + 26, orient: 'V', k1: 'dot', k2: 'cross' } },
+            {
+              x: fX, y: cy, sym: 'F', kind: 'cross', vz: approachVz, lps: ['N', 'E', 'S'],
+              lens: { x: datX, y: cy, orient: 'H', k1: 'cross', k2: 'cross', c1: DAT_COL, c2: DAT_COL, glow: DAT_GLOW }
+            }
+          ], [], 'dot', { eR: 2.95, gap: 3.8, symSize: 18, satSymSize: 15 });
+          if (eP > 0.35) {
+            const bA = Math.min(1, (eP - 0.35) / 0.45);
+            drawTexBracket(ctx, rxProd - 98, cy - 94, rxProd + 98, cy + 94, '', '−', bA, TEX_INK, -12);
+          }
+
+          // ---- Bottom 3D Crystal Structural Formula Strip (Ex 8.2(b) p.116) ----
+          const bx = 544, by = 370;
+          drawHoloText3D(ctx, zh ? '結構式 (Ex 8.2b)：' : 'Structural (Ex 8.2b):', 440, by, { vz: -5, font: '700 12px sans-serif', color: '#64748b', align: 'right' });
+          drawTexSymbol(ctx, bx, by, 'B', 16, TEX_INK, -7);
+          drawTexSymbol(ctx, bx - 32, by, 'F', 14, TEX_INK, -7);
+          drawTexSymbol(ctx, bx, by - 29, 'F', 14, TEX_INK, -7);
+          drawTexSymbol(ctx, bx, by + 29, 'F', 14, TEX_INK, -7);
+          drawTexSymbol(ctx, bx + 38, by, 'F', 14, TEX_INK, -7);
+          drawHoloSeg3D(bx - 22, by, bx - 10, by, TEX_INK, 1.8, -6);
+          drawHoloSeg3D(bx, by - 20, bx, by - 9, TEX_INK, 1.8, -6);
+          drawHoloSeg3D(bx, by + 9, bx, by + 20, TEX_INK, 1.8, -6);
+          // Crimson 3D coordinate arrow B ← F (from F⁻ donor to B acceptor!)
+          drawHoloSeg3D(bx + 27, by, bx + 10, by, DAT_COL, 2.1, -7, true);
+          drawTexBracket(ctx, bx - 46, by - 40, bx + 50, by + 40, '', '−', 1, TEX_INK, -8);
+          drawHoloText3D(ctx, zh ? '← 配位共價鍵 (F → B，由 F⁻ 提供孤對)' : '← dative covalent bond (F → B)', bx + 64, by, { vz: -6, font: '700 11.5px sans-serif', color: DAT_COL, align: 'left' });
+        }
+
+        // Dynamic dative stage status caption below top HUD
+        const stageMsg = eP < 0.35
+          ? (m.formula === 'BF₄⁻'
+            ? (zh ? '① 反應前：BF₃ 中心 B 只有 6 e⁻ + F⁻ 攜帶孤電子對 ×× 接近' : '① Before: Central B in BF₃ (6 outer e⁻) + F⁻ carrying lone pair ××')
+            : (zh ? `① 反應前：${m.atoms[0]} 擁有孤電子對 ×× + 不含電子的 [H]⁺ 接近` : `① Before: Lone pair ×× on ${m.atoms[0]} + approaching [H]⁺ (0 e⁻)`))
+          : (eP < 0.80
+            ? (zh ? '② 形成中：單一供體把整對孤電子對 (紅色 ××) 單方面提供共用！' : '② Sharing: One donor atom contributes BOTH electrons (red ××) of the shared pair!')
+            : (m.formula === 'BF₄⁻'
+              ? (zh ? '③ 形成 [BF₄]⁻：紅色 ×× 雙電子同源自 F⁻ (F → B)，形成後 4 條 B–F 鍵完全等同！' : '③ [BF₄]⁻ formed: red ×× both donated by F⁻ (F → B) — all 4 bonds identical!')
+              : (zh ? `③ 形成 ${m.formula}：紅色 ×× 雙電子同源自 ${m.atoms[0]} (${m.atoms[0]} → H)，形成後所有鍵完全等同！` : `③ ${m.formula} formed: red ×× both donated by ${m.atoms[0]} (${m.atoms[0]} → H) — all bonds identical!`)));
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = DAT_COL;
+        ctx.font = '700 11.8px sans-serif';
+        ctx.fillText(stageMsg, w * 0.5, 42);
+        ctx.restore();
+      }
+
+      // ---------- Top Studio HUD Header ----------
+      ctx.save();
+      ctx.textAlign = 'left';
+      ctx.fillStyle = TEX_INK;
+      ctx.font = '800 15px sans-serif';
+      ctx.fillText(`${m.formula} · ${zh ? m.nameZh : m.nameEn}`, 18, 23);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#0369a1';
+      ctx.font = '700 12px sans-serif';
       ctx.fillText(
-        m.formula === 'BF₄⁻'
-          ? (zh ? '★ 配位共價鍵：×× 雙電子同源自 F⁻ (F → B)' : '★ Dative bond: both ×× donated by F⁻ (F → B)')
-          : (zh ? `★ 配位共價鍵：•• 雙電子同源自中心 ${m.atoms[0]} (${m.atoms[0]} → H)` : `★ Dative bond: both •• donated by ${m.atoms[0]} (${m.atoms[0]} → H)`),
-        w * 0.5, 48
+        zh ? `僅顯示最外電子層 (3D 課本重疊圓電子圖)  |  結構式: ${m.structFormula}` : `Outermost shells only (3D Textbook Electron Diagram)  |  Structural: ${m.structFormula}`,
+        w - 18, 23
       );
+      ctx.restore();
+    } finally {
+      activeHolo = null;
     }
-
-    ctx.fillStyle = '#0f172a'; ctx.font = '800 15.5px sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText(`${m.formula} · ${zh ? m.nameZh : m.nameEn}`, 16, 26);
-    ctx.fillStyle = '#1d4ed8'; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'right';
-    ctx.fillText(`${zh ? '結構式' : 'Structural'}: ${m.structFormula}  |  ${zh ? '質量' : 'Mass'}: ${m.rmm}`, w - 16, 26);
-    ctx.fillStyle = '#334155'; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText(
-      zh ? `共用電子對 (BP): ${m.bp}  |  孤電子對 (LP): ${m.lp}  |  配位共價鍵: ${m.dative ? '有 ✓' : '無'}` : `BP: ${m.bp}  |  LP: ${m.lp}  |  Dative: ${m.dative ? 'YES ✓' : 'No'}`,
-      16, h - 16, Math.max(180, w - 185)
-    );
   }
 
   // Scene 3C: Ch. 8.5 3D RMM vs Formula Mass Particle & Carbon-12 Reference Stage
@@ -1686,51 +3262,244 @@
     drawPill(w * 0.5 + pw * 0.53, true, zh ? '適用式量 (無單位)' : 'Formula Mass Valid (no units)');
   }
 
-  // Scene 3B: Studio 3D Giant Metallic Lattice (Brushed Metal Cations + Luminous Delocalised e⁻ Comet Sea)
+  // Explanatory 3D Glass Laboratory Light-Bulb Circuit Badge (shows Conducts ✓ vs Non-conductor ✗ + exact HKDSE carrier!)
+  function draw3DBulbIndicator(ctx, rightX, topY, isLit, reasonTxt, zh) {
+    const cardW = Math.min(252, Math.max(198, reasonTxt.length * 7.2 + 56));
+    const cardH = 52;
+    const x0 = rightX - cardW;
+    const y0 = topY;
+    const bx = x0 + 24;
+    const by = y0 + 23;
+
+    ctx.save();
+    // Frosted HUD card
+    ctx.fillStyle = isLit ? 'rgba(255, 251, 235, 0.94)' : 'rgba(248, 250, 252, 0.94)';
+    ctx.strokeStyle = isLit ? 'rgba(217, 119, 6, 0.65)' : 'rgba(148, 163, 184, 0.75)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(x0, y0, cardW, cardH, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    // Radial golden light aura when bulb is ON
+    if (isLit) {
+      const aura = ctx.createRadialGradient(bx, by - 2, 2, bx, by - 2, 24);
+      aura.addColorStop(0, 'rgba(253, 224, 71, 0.85)');
+      aura.addColorStop(0.55, 'rgba(251, 191, 36, 0.32)');
+      aura.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(bx, by - 2, 24, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3D Glass Bulb Globe
+    const globe = ctx.createRadialGradient(bx - 4, by - 6, 1.5, bx, by - 2, 12);
+    if (isLit) {
+      globe.addColorStop(0, '#ffffff');
+      globe.addColorStop(0.45, '#fde047');
+      globe.addColorStop(1, '#f59e0b');
+    } else {
+      globe.addColorStop(0, '#ffffff');
+      globe.addColorStop(0.55, '#e2e8f0');
+      globe.addColorStop(1, '#94a3b8');
+    }
+    ctx.fillStyle = globe;
+    ctx.beginPath();
+    ctx.arc(bx, by - 3, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = isLit ? '#d97706' : '#64748b';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    // Filament inside globe
+    ctx.strokeStyle = isLit ? '#ffffff' : '#475569';
+    ctx.lineWidth = isLit ? 1.6 : 1.1;
+    ctx.beginPath();
+    ctx.moveTo(bx - 3.5, by + 4);
+    ctx.lineTo(bx - 2, by - 3);
+    ctx.lineTo(bx, by - 1);
+    ctx.lineTo(bx + 2, by - 3);
+    ctx.lineTo(bx + 3.5, by + 4);
+    ctx.stroke();
+
+    // Brushed metallic screw base
+    ctx.fillStyle = '#64748b';
+    ctx.beginPath();
+    ctx.roundRect(bx - 5, by + 7, 10, 7, 2);
+    ctx.fill();
+
+    // Verdict title + exact HKDSE carrier / non-conduction reason
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = isLit ? '#92400e' : '#991b1b';
+    ctx.font = '800 12.2px sans-serif';
+    ctx.fillText(
+      isLit ? (zh ? '燈泡亮起 · 可導電 ✓' : 'Bulb ON · Conducts ✓') : (zh ? '燈泡不亮 · 不導電 ✗' : 'Bulb OFF · Non-conductor ✗'),
+      x0 + 44, y0 + 18, cardW - 52
+    );
+    ctx.fillStyle = isLit ? '#0f766e' : '#475569';
+    ctx.font = '700 11px sans-serif';
+    ctx.fillText(reasonTxt, x0 + 44, y0 + 36, cardW - 52);
+    ctx.restore();
+  }
+
+  // Helper: Draw 3D Force / Repulsion Double-Arrow on Canvas between two projected 3D points
+  function draw3DRepulsionArrow(ctx, p1, p2, color = '#dc2626') {
+    const mx = (p1.x + p2.x) * 0.5;
+    const my = (p1.y + p2.y) * 0.5;
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    const span = Math.min(len * 0.34, 15 * ((p1.scale + p2.scale) * 0.5));
+    const ax = mx - ux * span, ay = my - uy * span;
+    const bx = mx + ux * span, by = my + uy * span;
+    const hl = 5.5;
+    const ang = Math.atan2(dy, dx);
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = 4.0;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+
+    // Two outward arrowheads (repulsion!)
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx - hl * Math.cos(ang - 0.55), by - hl * Math.sin(ang - 0.55));
+    ctx.lineTo(bx - hl * Math.cos(ang + 0.55), by - hl * Math.sin(ang + 0.55));
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(ax + hl * Math.cos(ang - 0.55), ay + hl * Math.sin(ang - 0.55));
+    ctx.lineTo(ax + hl * Math.cos(ang + 0.55), ay + hl * Math.sin(ang + 0.55));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Scene 3B: Studio 3D Metallic Bond Formation (Neutral Metal Atoms -> Positive Metal Ions + Sea of Delocalised e⁻!)
   function drawMetallicScene(api) {
-    const { ctx, w, h, state: cam, project, drawSphere, drawCometTrail, pushBox3D, pushPoly3D, drawStageBase3D, pushLabel3D } = api;
+    const { ctx, w, h, state: cam, project, drawSphere, drawGlowOrb, drawCometTrail, pushBox3D, pushPoly3D, drawStageBase3D, pushLabel3D } = api;
     const t = cam.t;
+    const zh = state.lang === 'zh';
     drawStageBase3D(w, h, 128, 215);
     const items = [];
-    const shiftX = state.metalHammer ? ((Math.sin(t * 2.4) + 1) * 0.5) * 52 : 0;
+
+    // Smooth morph progress: 0 = neutral metal atoms with bound outer shells -> 1 = positive metal ions + delocalised e⁻ sea
+    const formP = state.metalFormAnim
+      ? smoothCycle(t - (state.metalAnimStartT || 0), 10.0, 3.8)
+      : (state.metalFormProg !== undefined ? state.metalFormProg : 1);
+    const shiftX = (state.metalHammer && formP > 0.35) ? ((Math.sin(t * 2.4) + 1) * 0.5) * 52 : 0;
 
     if (state.metalVoltage) {
       pushBox3D(items, w, h, -172, 0, 0, 12, 165, 135, '#ef4444', { alpha: 0.52, stroke: '#fca5a5' });
       pushBox3D(items, w, h, 172, 0, 0, 12, 165, 135, '#3b82f6', { alpha: 0.52, stroke: '#93c5fd' });
-      pushLabel3D(items, w, h, { x: -172, y: -96, z: 0 }, '−', { color: '#fca5a5', border: '#ef4444', font: '900 16px sans-serif' });
-      pushLabel3D(items, w, h, { x: 172, y: -96, z: 0 }, '+', { color: '#93c5fd', border: '#3b82f6', font: '900 16px sans-serif' });
+      pushLabel3D(items, w, h, { x: -172, y: -96, z: 0 }, zh ? '負極 (−)' : 'Cathode (−)', { color: '#dc2626', border: '#ef4444', font: '800 11.5px sans-serif' });
+      pushLabel3D(items, w, h, { x: 172, y: -96, z: 0 }, zh ? '正極 (+)' : 'Anode (+)', { color: '#2563eb', border: '#3b82f6', font: '800 11.5px sans-serif' });
     }
 
-    // Subtle golden slip-plane highlight when hammered (shows layers sliding without breaking bond!)
-    if (state.metalHammer) {
+    // Volumetric 3D cyan "Sea of Delocalised Electrons" nebula permeating the entire cation lattice!
+    if (formP > 0.08 && typeof drawGlowOrb === 'function') {
+      const seaCenters = [
+        { x: -64, y: -22, z: -24, r: 105 },
+        { x: 64, y: -22, z: 24, r: 105 },
+        { x: 0, y: 28, z: 0, r: 122 },
+        { x: -58, y: 34, z: 32, r: 96 },
+        { x: 58, y: 34, z: -32, r: 96 }
+      ];
+      seaCenters.forEach(sc => {
+        const ps = project({ x: sc.x + (sc.y < 0 ? shiftX * 0.45 : 0), y: sc.y, z: sc.z }, w, h);
+        items.push({
+          z: ps.z + 18,
+          draw: () => drawGlowOrb(ps.x, ps.y, sc.r * ps.scale, '#0ea5e9', 0.20 * formP)
+        });
+      });
+    }
+
+    // Golden slip-plane cushion + 3D Hammer Force callout when hammered
+    if (state.metalHammer && formP > 0.35) {
       pushPoly3D(items, [
-        { x: -125 + shiftX * 0.4, y: -28, z: -82 },
-        { x: 125 + shiftX * 0.4, y: -28, z: -82 },
-        { x: 125 + shiftX * 0.4, y: -28, z: 82 },
-        { x: -125 + shiftX * 0.4, y: -28, z: 82 }
-      ], w, h, 'rgba(255, 212, 121, 0.14)', 'rgba(255, 212, 121, 0.55)', 1.4, 2);
+        { x: -128 + shiftX * 0.4, y: -29, z: -84 },
+        { x: 128 + shiftX * 0.4, y: -29, z: -84 },
+        { x: 128 + shiftX * 0.4, y: -29, z: 84 },
+        { x: -128 + shiftX * 0.4, y: -29, z: 84 }
+      ], w, h, 'rgba(251, 191, 36, 0.20)', 'rgba(217, 119, 6, 0.72)', 1.6, 2);
+      pushLabel3D(
+        items, w, h,
+        { x: -135 + shiftX * 0.5, y: -62, z: 45 },
+        zh ? '🔨 外力推動 ⟶ 離子層滑移，離域電子海維持引力不斷鍵！' : '🔨 Force ⟶ Ion layer slides while e⁻ sea keeps bond intact!',
+        { color: '#b45309', border: '#f59e0b', font: '800 11px sans-serif' }
+      );
     }
 
-    // 4×3×3 3D Brushed Metallic M²⁺ cations
+    // 4×3×3 Metal sites: smoothly morph from Neutral Metal Atoms (M, bound outer shell) -> Positive Metal Ions (M⁺, 1:1 charge neutral!)
     const gap = 58;
+    const atomCenters = [];
     for (let ix = 0; ix < 4; ix++) {
       for (let iy = 0; iy < 3; iy++) {
         for (let iz = 0; iz < 3; iz++) {
           const x = (ix - 1.5) * gap + (iy === 0 ? shiftX : 0);
           const y = (iy - 1) * gap;
           const z = (iz - 1) * gap;
+          atomCenters.push({ x, y, z, idx: atomCenters.length });
           const pr = project({ x, y, z }, w, h);
+          const rad = 20.8 - 3.3 * formP;
+          const coreCol = formP < 0.35 ? '#94a3b8' : '#fb923c';
+          const lbl = formP < 0.35 ? 'M' : 'M⁺';
+
+          // Bound outer electron shell visible when formP < 0.85 (dissolves as outer e⁻ delocalise!)
+          if (formP < 0.88) {
+            const shellR = (25 + formP * 11) * pr.scale;
+            const shellAlpha = (1 - formP / 0.88) * 0.62;
+            items.push({
+              z: pr.z + 1,
+              draw: () => {
+                ctx.save();
+                ctx.strokeStyle = `rgba(2, 132, 199, ${shellAlpha.toFixed(3)})`;
+                ctx.lineWidth = Math.max(1.0, 1.5 * pr.scale);
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.arc(pr.x, pr.y, shellR, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+              }
+            });
+          }
+
           items.push({
             z: pr.z,
-            draw: () => drawSphere(pr.x, pr.y, 17.5 * pr.scale, '#fb923c', 'M²⁺', '', 1, { metallic: true, rimColor: '#fef08a', zDepth: pr.z })
+            draw: () => drawSphere(pr.x, pr.y, rad * pr.scale, coreCol, lbl, '', 1, {
+              metallic: true,
+              glow: formP * 0.25,
+              rimColor: formP < 0.35 ? '#e2e8f0' : '#fef08a',
+              zDepth: pr.z
+            })
           });
         }
       }
     }
 
-    // 45 3D glowing delocalised electrons with luminous comet trails
-    for (let i = 0; i < 45; i++) {
-      const posAt = (tt) => {
+    // 36 outer valence electrons (1:1 neutral with 36 M⁺ ions — matches Aristo Fig 7.1 & Ex 7.3!):
+    for (let i = 0; i < 36; i++) {
+      const host = atomCenters[i % atomCenters.length];
+      const boundAt = (tt) => {
+        const a = tt * 2.8 + i * 1.57;
+        return {
+          x: host.x + Math.cos(a) * 24,
+          y: host.y + Math.sin(a) * 24 * 0.75,
+          z: host.z + Math.sin(a + 1.1) * 16
+        };
+      };
+      const seaAt = (tt) => {
         if (state.metalVoltage) {
           return {
             x: (((i * 41 + tt * 150) % 300) - 150),
@@ -1744,46 +3513,96 @@
           z: Math.sin(tt * 1.7 + i * 2.43) * 74
         };
       };
+      const posAt = (tt) => {
+        const b = boundAt(tt);
+        const s = seaAt(tt);
+        return {
+          x: b.x + (s.x - b.x) * formP,
+          y: b.y + (s.y - b.y) * formP,
+          z: b.z + (s.z - b.z) * formP
+        };
+      };
       const cur = posAt(t);
       const pr = project(cur, w, h);
-      const prev = posAt(t - 0.08);
-      const prev2 = posAt(t - 0.16);
+      const prev = posAt(t - 0.07);
+      const prev2 = posAt(t - 0.14);
       const wrapJump = Math.abs(cur.x - prev.x) > 100 || Math.abs(prev.x - prev2.x) > 100;
-      const trail = wrapJump ? null : [project(prev2, w, h), project(prev, w, h), pr];
+      const trail = (formP > 0.2 && !wrapJump) ? [project(prev2, w, h), project(prev, w, h), pr] : null;
       items.push({
         z: pr.z,
         draw: () => {
-          if (trail) drawCometTrail(trail, '#38bdf8', 3.4 * pr.scale);
-          drawSphere(pr.x, pr.y, 5.0 * pr.scale, '#38bdf8', '', '', 1, { glow: 1.25, rimColor: '#e0f2fe', zDepth: pr.z });
+          if (trail) drawCometTrail(trail, '#0ea5e9', 3.4 * pr.scale * formP);
+          drawSphere(pr.x, pr.y, 5.0 * pr.scale, '#38bdf8', '', '', 1, { glow: 0.7 + 0.65 * formP, rimColor: '#e0f2fe', zDepth: pr.z });
         }
       });
+    }
+
+    if (!state.metalHammer && !state.metalVoltage) {
+      pushLabel3D(
+        items, w, h,
+        { x: 0, y: 108, z: 36 },
+        formP < 0.35
+          ? (zh ? '① 中性金屬原子：最外層電子仍束縛於個別原子' : '① Neutral metal atoms: outer e⁻ still bound to each atom')
+          : (formP < 0.85
+            ? (zh ? '② 電子離域中：各原子釋出最外層電子匯成電子海…' : '② Delocalising: atoms release outer e⁻ into a shared sea…')
+            : (zh ? '③ 金屬鍵形成：金屬陽離子 (M⁺) ↔ 離域電子海 (e⁻) 非方向性靜電引力！' : '③ Metallic Bond: Positive metal ions (M⁺) ↔ Sea of delocalised e⁻!')),
+        {
+          color: formP < 0.35 ? '#475569' : '#0369a1',
+          border: formP < 0.35 ? '#94a3b8' : '#0284c7',
+          font: '800 11.2px sans-serif'
+        }
+      );
     }
 
     items.sort((a, b) => b.z - a.z);
     items.forEach(it => it.draw());
 
+    if (state.metalVoltage) {
+      draw3DBulbIndicator(ctx, w - 14, 42, true, zh ? '離域電子自由定向移動' : 'Mobile delocalised electrons', zh);
+    }
+
     ctx.textAlign = 'left'; ctx.font = '800 14px sans-serif';
     if (state.metalHammer) {
       ctx.fillStyle = '#b45309';
-      ctx.fillText(state.lang === 'zh' ? '🔨 外力滑移 → 離域電子海持續包圍 3D 陽離子層，金屬鍵不斷裂（具展性）！' : '🔨 Layer slides — 3D sea of delocalised e⁻ preserves metallic bond!', 16, 26);
+      ctx.fillText(zh ? '🔨 外力滑移 → 離域電子海持續包圍 3D 陽離子層，金屬鍵不斷裂（具展性與延性）！' : '🔨 Layer slides — 3D sea of delocalised e⁻ preserves metallic bond (malleable & ductile)!', 16, 26);
     } else if (state.metalVoltage) {
       ctx.fillStyle = '#0f766e';
-      ctx.fillText(state.lang === 'zh' ? '⚡ 接通電源 → 3D 離域電子向正極 (+) 定向穿梭，導電優良！' : '⚡ Voltage ON → 3D delocalised e⁻ drift toward (+) plate!', 16, 26);
+      ctx.fillText(zh ? '⚡ 接通電源 → 3D 離域電子向正極 (+) 定向移動，導電優良！' : '⚡ Voltage ON → 3D delocalised e⁻ drift toward (+) plate!', 16, 26);
     } else {
       ctx.fillStyle = '#0f172a';
-      ctx.fillText(state.lang === 'zh' ? '3D 巨型金屬結構：規則排列的金屬陽離子 + 離域電子海' : '3D Giant Metallic Lattice: Regular cations + Sea of delocalised e⁻', 16, 26);
+      ctx.fillText(
+        formP < 0.85
+          ? (zh ? `🌱 由金屬原子構成金屬鍵 (${Math.round(formP * 100)}%)` : `🌱 From Neutral Metal Atoms to Metallic Bond (${Math.round(formP * 100)}%)`)
+          : (zh ? '3D 金屬鍵與巨型金屬晶格：金屬陽離子 + 離域電子海（切勿寫金屬原子！）' : '3D Metallic Bond: Positive metal ions + Sea of delocalised e⁻ (NEVER metal atoms!)'),
+        16, 26
+      );
     }
   }
 
-  // Scene 4: Studio-Grade 4 Structures 3D Rotatable Lab (Expanded Graphite Honeycomb + PBR Depth Shading)
-  function drawStructure3D({ ctx, w, h, state: cam, project, drawSphere, drawBond, drawCometTrail, pushPoly3D, drawStageBase3D }) {
+  // Scene 4: Studio-Grade 4 Structures 3D Rotatable Lab (Explanatory 3D Visuals + Repulsion Vectors + Molecular Envelopes + 3D Bulb)
+  function drawStructure3D(api) {
+    const { ctx, w, h, state: cam, project, drawSphere, drawGlowOrb, drawBond, drawCometTrail, pushBox3D, pushPoly3D, drawStageBase3D, pushLabel3D } = api;
+    const zh = state.lang === 'zh';
     drawStageBase3D(w, h, 140, 195);
     const s = STRUCTURES[state.structKey];
     const vib = Math.max(0.5, (state.structTemp + 120) / 140) * (state.structTemp >= s.mp ? 4.5 : 1.0);
     const melted = state.structTemp >= s.mp;
+    const isFreeIonic = (s.type === 'GI') && (melted || state.structMolten);
     const items = [];
     const nodes = [];
     const bonds = [];
+    const repulsionPairs = [];
+    const molBubbles = [];
+
+    // 3D Electrode Plates when Conductivity Test is active
+    if (state.structVolt && typeof pushBox3D === 'function') {
+      pushBox3D(items, w, h, -166, 0, 0, 10, 154, 124, '#ef4444', { alpha: 0.44, stroke: '#fca5a5' });
+      pushBox3D(items, w, h, 166, 0, 0, 10, 154, 124, '#3b82f6', { alpha: 0.44, stroke: '#93c5fd' });
+      if (typeof pushLabel3D === 'function') {
+        pushLabel3D(items, w, h, { x: -166, y: -92, z: 0 }, zh ? '負極 (−)' : 'Cathode (−)', { color: '#dc2626', border: '#ef4444', font: '800 10.5px sans-serif' });
+        pushLabel3D(items, w, h, { x: 166, y: -92, z: 0 }, zh ? '正極 (+)' : 'Anode (+)', { color: '#2563eb', border: '#3b82f6', font: '800 10.5px sans-serif' });
+      }
+    }
 
     if (state.structKey === 'NaCl') {
       const gap = 58;
@@ -1793,8 +3612,9 @@
             const isNa = (ix + iy + iz + 6) % 2 === 0;
             const splitX = state.structHammer && ix === 1 ? 46 : 0;
             const splitY = state.structHammer && ix === 1 ? gap : 0;
-            const driftX = (melted || state.structMolten) ? Math.sin(cam.t * 2.5 + ix * 3 + iy) * 24 : Math.sin(cam.t * 14 + ix + iy) * vib;
-            const driftY = (melted || state.structMolten) ? Math.cos(cam.t * 2.2 + iz * 3) * 24 : Math.cos(cam.t * 12 + iz) * vib;
+            const voltBias = (isFreeIonic && state.structVolt) ? ((isNa ? -1 : 1) * (14 + Math.sin(cam.t * 3 + iy) * 10)) : 0;
+            const driftX = isFreeIonic ? Math.sin(cam.t * 2.5 + ix * 3 + iy) * 24 + voltBias : Math.sin(cam.t * 14 + ix + iy) * vib;
+            const driftY = isFreeIonic ? Math.cos(cam.t * 2.2 + iz * 3) * 24 : Math.cos(cam.t * 12 + iz) * vib;
             nodes.push({
               x: ix * gap + splitX + driftX,
               y: iy * gap + splitY + driftY,
@@ -1811,7 +3631,21 @@
         pushPoly3D(items, [
           { x: 46, y: -95, z: -85 }, { x: 46, y: 120, z: -85 },
           { x: 46, y: 120, z: 85 }, { x: 46, y: -95, z: 85 }
-        ], w, h, 'rgba(248, 113, 113, 0.14)', 'rgba(248, 113, 113, 0.65)', 1.5, 2);
+        ], w, h, 'rgba(248, 113, 113, 0.16)', 'rgba(239, 68, 68, 0.72)', 1.6, 2);
+        const idxOf = (x, y, z) => (x + 1) * 9 + (y + 1) * 3 + (z + 1);
+        // After shifting ix=1 down by +1 gap, (0, 0, iz) now aligns directly with like-charged (1, -1, iz), and (0, 1, iz) aligns with (1, 0, iz)!
+        for (const iz of [-1, 0, 1]) {
+          repulsionPairs.push([idxOf(0, 0, iz), idxOf(1, -1, iz)]);
+          repulsionPairs.push([idxOf(0, 1, iz), idxOf(1, 0, iz)]);
+        }
+        if (typeof pushLabel3D === 'function') {
+          pushLabel3D(
+            items, w, h,
+            { x: 52, y: -108, z: 24 },
+            zh ? '⚡ 層面滑移 → 同號離子對齊相斥，晶體碎裂（脆性）！' : '⚡ Layer shift aligns like-charged ions → Repulsion shatters crystal (Brittle)!',
+            { color: '#b91c1c', border: '#ef4444', font: '800 11px sans-serif' }
+          );
+        }
       }
       if (!melted && !state.structMolten) {
         const idxOf = (x, y, z) => (x + 1) * 9 + (y + 1) * 3 + (z + 1);
@@ -1828,53 +3662,107 @@
         }
       }
     } else if (state.structKey === 'CsCl') {
-      const half = 72;
+      // Textbook 2×2×2 CsCl supercell (3×3×3 = 27 lime-green Cl⁻ + 8 dark-grey Cs⁺ + 8 solid coordination rods)
+      const gap = 58;
       const isFree = melted || state.structMolten;
-      let ci = 0;
-      for (let ix = -1; ix <= 1; ix += 2) {
-        for (let iy = -1; iy <= 1; iy += 2) {
-          for (let iz = -1; iz <= 1; iz += 2) {
-            const splitX = state.structHammer && ix === 1 ? 54 : 0;
-            const splitY = state.structHammer && ix === 1 ? 28 : 0;
-            const dx = isFree ? Math.sin(cam.t * 2.4 + ci * 2.1) * 30 : Math.sin(cam.t * 13 + ci) * vib;
-            const dy = isFree ? Math.cos(cam.t * 2.1 + ci * 1.7) * 28 : Math.cos(cam.t * 11 + ci) * vib;
+      const clIdx = (x, y, z) => (x + 1) * 9 + (y + 1) * 3 + (z + 1);
+      for (let ix = -1; ix <= 1; ix++) {
+        for (let iy = -1; iy <= 1; iy++) {
+          for (let iz = -1; iz <= 1; iz++) {
+            const splitX = state.structHammer && ix === 1 ? 46 : 0;
+            const splitY = state.structHammer && ix === 1 ? 26 : 0;
+            const ci = clIdx(ix, iy, iz);
+            const dx = isFree ? Math.sin(cam.t * 2.4 + ci * 1.9) * 28 : Math.sin(cam.t * 13 + ci) * vib * 0.7;
+            const dy = isFree ? Math.cos(cam.t * 2.1 + ci * 1.5) * 26 : Math.cos(cam.t * 11 + ci) * vib * 0.7;
             nodes.push({
-              x: ix * half + splitX + dx,
-              y: iy * half + splitY + dy,
-              z: iz * half,
-              r: 20.5, color: '#4ade80', lbl: 'Cl⁻',
-              opt: { rimColor: '#bbf7d0' }
+              x: ix * gap + splitX + dx,
+              y: iy * gap + splitY + dy,
+              z: iz * gap,
+              r: 14.2, color: '#84cc16', lbl: 'Cl⁻',
+              opt: { rimColor: '#d9f99d' }
             });
-            ci++;
           }
         }
       }
-      nodes.push({
-        x: (isFree ? Math.cos(cam.t * 2.2) * 26 : Math.sin(cam.t * 12) * vib * 0.8),
-        y: (isFree ? Math.sin(cam.t * 2.5) * 26 : Math.cos(cam.t * 12) * vib * 0.8),
-        z: 0,
-        r: 24, color: '#f59e0b', lbl: 'Cs⁺',
-        opt: { metallic: true, glow: 0.45, rimColor: '#fef08a' }
-      });
+      // 8 body-centred dark charcoal Cs⁺ ions (smaller than Cl⁻, matching textbook & ionic radii)
+      const csStart = nodes.length; // 27
+      let focusCsIdx = -1;
+      let kCs = 0;
+      for (let cx = -0.5; cx <= 0.5; cx += 1) {
+        for (let cy = -0.5; cy <= 0.5; cy += 1) {
+          for (let cz = -0.5; cz <= 0.5; cz += 1) {
+            const splitX = state.structHammer && cx > 0 ? 46 : 0;
+            const splitY = state.structHammer && cx > 0 ? 26 : 0;
+            const dx = isFree ? Math.cos(cam.t * 2.2 + kCs * 2.1) * 26 : Math.sin(cam.t * 12 + kCs) * vib * 0.6;
+            const dy = isFree ? Math.sin(cam.t * 2.5 + kCs * 1.7) * 24 : Math.cos(cam.t * 12 + kCs) * vib * 0.6;
+            const isFocus = (cx === -0.5 && cy === 0.5 && cz === 0.5);
+            if (isFocus) focusCsIdx = csStart + kCs;
+            nodes.push({
+              x: cx * gap + splitX + dx,
+              y: cy * gap + splitY + dy,
+              z: cz * gap,
+              r: 12.2, color: '#475569', lbl: 'Cs⁺',
+              opt: { metallic: true, glow: isFocus ? 0.55 : 0.15, rimColor: isFocus ? '#e2e8f0' : '#94a3b8' }
+            });
+            kCs++;
+          }
+        }
+      }
+      if (state.structHammer && !isFree) {
+        pushPoly3D(items, [
+          { x: 34, y: -96, z: -88 }, { x: 34, y: 112, z: -88 },
+          { x: 34, y: 112, z: 88 }, { x: 34, y: -96, z: 88 }
+        ], w, h, 'rgba(248, 113, 113, 0.14)', 'rgba(248, 113, 113, 0.65)', 1.5, 2);
+      }
       if (!isFree) {
-        const edgeOpt = { color: 'rgba(148, 163, 184, 0.44)', width: 1.6 };
-        const coordOpt = { color: 'rgba(255, 212, 121, 0.65)', width: 1.5 };
-        for (let i = 0; i < 8; i++) {
-          for (const bit of [1, 2, 4]) {
-            if ((i & bit) === 0) {
-              if (state.structHammer && bit === 4) continue;
-              bonds.push([i, i | bit, false, edgeOpt]);
+        // Dashed cubic lattice framework connecting adjacent Cl⁻ ions (matching textbook Fig)
+        const dashOpt = { color: 'rgba(51, 65, 85, 0.62)', width: 1.45 };
+        for (let ix = -1; ix <= 1; ix++) {
+          for (let iy = -1; iy <= 1; iy++) {
+            for (let iz = -1; iz <= 1; iz++) {
+              const a = clIdx(ix, iy, iz);
+              if (ix < 1 && !(state.structHammer && ix === 0)) bonds.push([a, clIdx(ix + 1, iy, iz), true, dashOpt]);
+              if (iy < 1) bonds.push([a, clIdx(ix, iy + 1, iz), true, dashOpt]);
+              if (iz < 1) bonds.push([a, clIdx(ix, iy, iz + 1), true, dashOpt]);
             }
           }
-          if (!(state.structHammer && (i & 4))) bonds.push([8, i, true, coordOpt]);
+        }
+        // 8 crisp solid radial coordination lines from front-bottom-left Cs⁺ to its 8 surrounding Cl⁻ corners!
+        if (focusCsIdx >= 0) {
+          const coordOpt = { color: '#1e293b', width: 2.35 };
+          for (const ix of [-1, 0]) {
+            for (const iy of [0, 1]) {
+              for (const iz of [0, 1]) {
+                bonds.push([focusCsIdx, clIdx(ix, iy, iz), false, coordOpt]);
+              }
+            }
+          }
         }
       }
     } else if (state.structKey === 'Cu') {
       const gap = 64;
+      const slideTop = state.structHammer ? ((Math.sin(cam.t * 2.4) + 1) * 0.5) * 44 : 0;
+      if (typeof drawGlowOrb === 'function') {
+        [[-52, -18, 0, 108], [52, -18, 0, 108], [0, 36, 0, 118]].forEach(([gx, gy, gz, gr]) => {
+          const pg = project({ x: gx, y: gy, z: gz }, w, h);
+          items.push({ z: pg.z + 18, draw: () => drawGlowOrb(pg.x, pg.y, gr * pg.scale, '#0ea5e9', 0.22) });
+        });
+      }
+      if (state.structHammer) {
+        pushPoly3D(items, [
+          { x: -115 + slideTop * 0.4, y: -32, z: -70 },
+          { x: 115 + slideTop * 0.4, y: -32, z: -70 },
+          { x: 115 + slideTop * 0.4, y: -32, z: 70 },
+          { x: -115 + slideTop * 0.4, y: -32, z: 70 }
+        ], w, h, 'rgba(251, 191, 36, 0.20)', 'rgba(217, 119, 6, 0.70)', 1.5, 2);
+        if (typeof pushLabel3D === 'function') {
+          pushLabel3D(items, w, h, { x: 0, y: -102, z: 24 }, zh ? '🔨 金屬陽離子層滑移，離域電子海維持金屬鍵（展性與延性）！' : '🔨 Cation layer slides in e⁻ sea — metallic bond stays intact (Malleable)!', { color: '#b45309', border: '#f59e0b', font: '800 11px sans-serif' });
+        }
+      }
       for (let ix = -1; ix <= 1; ix++) {
         for (let iy = -1; iy <= 1; iy++) {
           for (let iz = -1; iz <= 0; iz++) {
-            const slide = state.structHammer && iy === -1 ? 38 : 0;
+            const slide = iy === -1 ? slideTop : 0;
             nodes.push({
               x: ix * gap + slide + Math.sin(cam.t * 12 + ix) * vib,
               y: iy * gap + Math.cos(cam.t * 12 + iz) * vib,
@@ -1893,141 +3781,341 @@
       }
     } else if (state.structKey === 'Diamond' || state.structKey === 'SiO2') {
       const isSi = state.structKey === 'SiO2';
-      const pts = [
-        [0, 0, 0],
-        [56, 56, 56], [-56, -56, 56], [-56, 56, -56], [56, -56, -56],
-        [112, 0, 112], [0, 112, 112], [-112, 0, 112], [0, -112, 112],
-        [-112, 112, 0], [112, -112, 0]
-      ];
-      pts.forEach((p, idx) => {
-        nodes.push({
-          x: p[0] + Math.sin(cam.t * 12 + idx) * vib * 0.5,
-          y: p[1] + Math.cos(cam.t * 12 + idx) * vib * 0.5,
-          z: p[2],
-          r: isSi ? 16.5 : 15.5,
-          color: isSi ? '#60a5fa' : '#cbd5e1',
-          lbl: isSi ? 'Si' : 'C',
-          opt: { metallic: true, rimColor: isSi ? '#bae6fd' : '#f8fafc', glow: !isSi && idx === 0 ? 0.5 : 0 }
+      // Exact 109.47° tetrahedral basis oriented with [111] vertical (top bond pointing straight up — textbook style!)
+      const rH = Math.sqrt(8 / 9);
+      const u0 = [0, -1, 0];
+      const phis = [0.32, 0.32 + (2 * Math.PI) / 3, 0.32 + (4 * Math.PI) / 3];
+      const u1 = [rH * Math.cos(phis[0]), 1 / 3, rH * Math.sin(phis[0])];
+      const u2 = [rH * Math.cos(phis[1]), 1 / 3, rH * Math.sin(phis[1])];
+      const u3 = [rH * Math.cos(phis[2]), 1 / 3, rH * Math.sin(phis[2])];
+      const addV = (a, b, s) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
+
+      if (!isSi) {
+        // Textbook 14-atom adamantane Diamond cage (4 complete tetrahedral units + 3 fused 6-C chair rings + top vertical C–C!)
+        const d = 52;
+        const p0 = [0, -28, 0];
+        const p1 = addV(p0, u0, d);
+        const p2 = addV(p0, u1, d);
+        const p3 = addV(p0, u2, d);
+        const p4 = addV(p0, u3, d);
+        const p5 = addV(p2, u0, -d);
+        const p6 = addV(p3, u0, -d);
+        const p7 = addV(p4, u0, -d);
+        const p8 = addV(p5, u2, d);
+        const p9 = addV(p6, u3, d);
+        const p10 = addV(p7, u1, d);
+        const p11 = addV(p5, u1, d);
+        const p12 = addV(p6, u2, d);
+        const p13 = addV(p7, u3, d);
+        const raw = [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13];
+        const avg = raw.reduce((acc, p) => [acc[0] + p[0] / raw.length, acc[1] + p[1] / raw.length, acc[2] + p[2] / raw.length], [0, 0, 0]);
+        raw.forEach((p, idx) => {
+          nodes.push({
+            x: p[0] - avg[0] + Math.sin(cam.t * 12 + idx) * vib * 0.4,
+            y: p[1] - avg[1] + Math.cos(cam.t * 12 + idx) * vib * 0.4,
+            z: p[2] - avg[2],
+            r: 13.0, color: '#1e293b', lbl: 'C',
+            opt: { metallic: true, rimColor: '#94a3b8' }
+          });
         });
-      });
-      const pairs = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 5], [1, 6], [2, 7], [2, 8], [3, 9], [4, 10]];
-      pairs.forEach(([a, b]) => {
-        if (isSi) {
+        const dPairs = [
+          [0, 1], [0, 2], [0, 3], [0, 4],
+          [2, 5], [3, 6], [4, 7],
+          [5, 8], [6, 8], [6, 9], [7, 9], [7, 10], [5, 10],
+          [5, 11], [6, 12], [7, 13]
+        ];
+        dPairs.forEach(([a, b]) => bonds.push([a, b, false, { color: '#64748b', width: 4.6 }]));
+      } else {
+        // Textbook SiO₂ tetrahedral network: 8 large white-ice Si atoms (each bonded to 4 O) + bridging & terminal crimson O atoms (each bridge O links 2 Si)!
+        const d = 76;
+        const s0 = [0, -18, 0];
+        const s1 = addV(s0, u0, d);
+        const s2 = addV(s0, u1, d);
+        const s3 = addV(s0, u2, d);
+        const s4 = addV(s0, u3, d);
+        const s5 = addV(s2, u0, -d);
+        const s6 = addV(s3, u0, -d);
+        const s7 = addV(s5, u2, d); // closes a full 6-Si (12-atom Si–O) tetrahedral chair ring!
+        const siPts = [s0, s1, s2, s3, s4, s5, s6, s7];
+        const avg = siPts.reduce((acc, p) => [acc[0] + p[0] / siPts.length, acc[1] + p[1] / siPts.length, acc[2] + p[2] / siPts.length], [0, 0, 0]);
+        siPts.forEach((p, idx) => {
+          nodes.push({
+            x: p[0] - avg[0] + Math.sin(cam.t * 11 + idx) * vib * 0.4,
+            y: p[1] - avg[1] + Math.cos(cam.t * 11 + idx) * vib * 0.4,
+            z: p[2] - avg[2],
+            r: 14.8, color: '#eab308', lbl: 'Si',
+            opt: { metallic: true, rimColor: '#fef08a' }
+          });
+        });
+        // 8 Si–O–Si bridges (each bridging O sits cleanly between 2 Si atoms!)
+        const siBridges = [[0, 1], [0, 2], [0, 3], [0, 4], [2, 5], [3, 6], [5, 7], [6, 7]];
+        siBridges.forEach(([a, b]) => {
           const midIdx = nodes.length;
           nodes.push({
-            x: (nodes[a].x + nodes[b].x) / 2,
-            y: (nodes[a].y + nodes[b].y) / 2,
-            z: (nodes[a].z + nodes[b].z) / 2,
-            r: 11.5, color: '#ef4444', lbl: 'O',
+            x: (nodes[a].x + nodes[b].x) * 0.5,
+            y: (nodes[a].y + nodes[b].y) * 0.5,
+            z: (nodes[a].z + nodes[b].z) * 0.5,
+            r: 9.4, color: '#dc2626', lbl: 'O',
             opt: { rimColor: '#fecaca' }
           });
-          bonds.push([a, midIdx, false, { color: '#cbd5e1', width: 4.8 }]);
-          bonds.push([midIdx, b, false, { color: '#cbd5e1', width: 4.8 }]);
-        } else {
-          bonds.push([a, b, false, { color: '#e2e8f0', width: 5.0 }]);
+          bonds.push([a, midIdx, false, { color: '#475569', width: 3.8 }]);
+          bonds.push([midIdx, b, false, { color: '#475569', width: 3.8 }]);
+        });
+        // Outward terminal O atoms completing 4-bond tetrahedral coordination on outer Si atoms
+        const termDirs = [
+          [1, u1, -1], [1, u2, -1], [1, u3, -1],
+          [2, u2, -1], [2, u3, -1],
+          [3, u1, -1], [3, u3, -1],
+          [4, u0, -1], [4, u1, -1], [4, u2, -1],
+          [5, u1, 1], [5, u3, 1],
+          [6, u2, 1], [6, u3, 1],
+          [7, u0, -1], [7, u3, -1]
+        ];
+        termDirs.forEach(([siIdx, dir, sign]) => {
+          const oi = nodes.length;
+          nodes.push({
+            x: nodes[siIdx].x + dir[0] * sign * (d * 0.48),
+            y: nodes[siIdx].y + dir[1] * sign * (d * 0.48),
+            z: nodes[siIdx].z + dir[2] * sign * (d * 0.48),
+            r: 9.0, color: '#dc2626', lbl: 'O',
+            opt: { rimColor: '#fecaca' }
+          });
+          bonds.push([siIdx, oi, false, { color: '#64748b', width: 3.4 }]);
+        });
+      }
+    } else if (state.structKey === 'Graphite') {
+      // Textbook 2×2 FUSED honeycomb of 4 mutually fused hexagons (16 C atoms & 19 C–C bonds per layer × 2 layers!)
+      const layers = [-48, 48];
+      const L = 34;
+      const sq3 = Math.sqrt(3);
+      const hexCenters = [
+        [0, 0],
+        [sq3 * L, 0],
+        [sq3 * 0.5 * L, 1.5 * L],
+        [sq3 * 1.5 * L, 1.5 * L]
+      ];
+      const sheetVerts = [];
+      const edgeSet = new Set();
+      const sheetEdges = [];
+      const findOrAddVert = (vx, vz) => {
+        for (let i = 0; i < sheetVerts.length; i++) {
+          if (Math.hypot(sheetVerts[i][0] - vx, sheetVerts[i][1] - vz) < 1.5) return i;
+        }
+        sheetVerts.push([vx, vz]);
+        return sheetVerts.length - 1;
+      };
+      hexCenters.forEach(([cx, cz]) => {
+        const ringIds = [];
+        for (let k = 0; k < 6; k++) {
+          const ang = (k * Math.PI) / 3 + Math.PI / 6;
+          ringIds.push(findOrAddVert(cx + Math.cos(ang) * L, cz + Math.sin(ang) * L));
+        }
+        for (let k = 0; k < 6; k++) {
+          const a = ringIds[k], b = ringIds[(k + 1) % 6];
+          const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+          if (!edgeSet.has(key)) {
+            edgeSet.add(key);
+            sheetEdges.push([a, b]);
+          }
         }
       });
-    } else if (state.structKey === 'Graphite') {
-      // Richer 3-fused-hexagon honeycomb layers (13 C atoms per sheet!) + translucent π-cloud planes + glowing delocalised e⁻
-      const layers = [-52, 52];
-      const L = 40;
-      const sq3 = Math.sqrt(3);
-      const sheetVerts = [
-        // Central hexagon (0..5)
-        [L, 0], [L * 0.5, L * sq3 * 0.5], [-L * 0.5, L * sq3 * 0.5],
-        [-L, 0], [-L * 0.5, -L * sq3 * 0.5], [L * 0.5, -L * sq3 * 0.5],
-        // Right fused hexagon extra 4 vertices (6..9)
-        [L * 2, 0], [L * 2.5, L * sq3 * 0.5], [L * 2, L * sq3], [L, L * sq3],
-        // Left fused hexagon extra 4 vertices (10..13)
-        [-L * 2, 0], [-L * 2.5, -L * sq3 * 0.5], [-L * 2, -L * sq3], [-L, -L * sq3]
-      ];
-      const sheetEdges = [
-        [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0],
-        [0, 6], [6, 7], [7, 8], [8, 9], [9, 1],
-        [3, 10], [10, 11], [11, 12], [12, 13], [13, 4]
-      ];
+      // Center the 16-carbon fused honeycomb around (0, 0)
+      const avgX = sheetVerts.reduce((s, v) => s + v[0], 0) / sheetVerts.length;
+      const avgZ = sheetVerts.reduce((s, v) => s + v[1], 0) / sheetVerts.length;
+      sheetVerts.forEach(v => { v[0] -= avgX; v[1] -= avgZ; });
+
       layers.forEach((ly, li) => {
         const slide = state.structHammer && li === 0 ? 44 : 0;
         const base = nodes.length;
-        // Translucent glowing π-electron cloud plane spanning each graphene sheet
+        // Translucent delocalised-electron cloud plane spanning each fused carbon layer
         pushPoly3D(items, [
-          { x: -L * 2.3 + slide, y: ly, z: -L * 1.45 },
-          { x: L * 2.3 + slide, y: ly, z: -L * 1.45 },
-          { x: L * 2.3 + slide, y: ly, z: L * 1.45 },
-          { x: -L * 2.3 + slide, y: ly, z: L * 1.45 }
-        ], w, h, 'rgba(255, 212, 121, 0.065)', 'rgba(255, 212, 121, 0.22)', 1.0, 6);
+          { x: -L * 2.4 + slide, y: ly, z: -L * 1.9 },
+          { x: L * 2.4 + slide, y: ly, z: -L * 1.9 },
+          { x: L * 2.4 + slide, y: ly, z: L * 1.9 },
+          { x: -L * 2.4 + slide, y: ly, z: L * 1.9 }
+        ], w, h, 'rgba(2, 132, 199, 0.065)', 'rgba(2, 132, 199, 0.24)', 1.0, 6);
 
         sheetVerts.forEach(([vx, vz]) => {
           nodes.push({
             x: vx + slide, y: ly, z: vz,
-            r: 11.5, color: '#94a3b8', lbl: 'C',
-            opt: { metallic: true, rimColor: '#e2e8f0' }
+            r: 10.6, color: '#1e293b', lbl: 'C',
+            opt: { metallic: true, rimColor: '#94a3b8' }
           });
         });
-        sheetEdges.forEach(([ea, eb]) => bonds.push([base + ea, base + eb, false, { color: '#cbd5e1', width: 3.8 }]));
+        sheetEdges.forEach(([ea, eb]) => bonds.push([base + ea, base + eb, false, { color: '#64748b', width: 3.6 }]));
       });
-      // Weak VDW dashed bridges between hexagonal layers
-      [0, 2, 4, 7, 11].forEach(k => bonds.push([k, sheetVerts.length + k, true, { color: 'rgba(255, 212, 121, 0.72)', width: 2.0 }]));
+      // Vertical dashed sky-blue VDW lines between aligned carbons across layers (matching textbook diagram!)
+      [0, 1, 2, 4, 6, 8, 11, 13, 14].forEach(k => {
+        if (k < sheetVerts.length) {
+          bonds.push([k, sheetVerts.length + k, true, { color: '#0284c7', width: 1.95 }]);
+        }
+      });
 
-      // 16 glowing golden delocalised electrons gliding along the honeycomb layers!
-      for (let i = 0; i < 16; i++) {
+      // 14 glowing golden delocalised electrons gliding along the fused hexagonal layers!
+      for (let i = 0; i < 14; i++) {
         const li = i % 2;
         const slide = state.structHammer && li === 0 ? 44 : 0;
         const speed = state.structVolt ? 3.8 : 2.1;
         const a = cam.t * speed + i * 0.92;
-        const ex = state.structVolt ? (((i * 29 + cam.t * 110) % 180) - 90 + slide) : (Math.cos(a) * L * 1.45 + slide);
-        const ez = Math.sin(a * 1.3 + i) * L * 0.95;
+        const ex = state.structVolt ? (((i * 29 + cam.t * 110) % 180) - 90 + slide) : (Math.cos(a) * L * 1.55 + slide);
+        const ez = Math.sin(a * 1.3 + i) * L * 1.15;
         nodes.push({
           x: ex, y: layers[li] - 11, z: ez,
-          r: 4.8, color: '#ffd479', lbl: '',
-          opt: { glow: 1.45, rimColor: '#fffbeb' }
+          r: 4.5, color: '#f59e0b', lbl: '',
+          opt: { glow: 1.35, rimColor: '#fef3c7' }
         });
       }
+      if (typeof pushLabel3D === 'function') {
+        pushLabel3D(items, w, h, { x: 0, y: -88, z: 22 }, zh ? '層內：每個 C 連 3 個 C + 1 粒離域 e⁻ (高熔點 · 可導電 ✓)' : 'Within layer: 3 C–C bonds + 1 delocalised e⁻ per C (Conducts ✓)', { color: '#b45309', border: '#f59e0b', font: '800 10.8px sans-serif' });
+        pushLabel3D(items, w, h, { x: 0, y: 88, z: 22 }, zh ? '層與層之間：微弱范德華力 → 層面易滑移（質軟滑膩）' : 'Between layers: Weak van der Waals\' forces → Layers slide (Soft)', { color: '#0369a1', border: '#0284c7', font: '800 10.8px sans-serif' });
+      }
     } else if (state.structKey === 'I2') {
-      const centers = [
-        [-80, -48, -30], [75, -45, 35], [-70, 52, 35], [80, 48, -30], [0, 0, 0]
-      ];
-      centers.forEach((c, i) => {
-        const spread = melted ? 1.55 : 1.0;
-        const fx = melted ? Math.sin(cam.t * 2.2 + i * 2) * 35 : Math.sin(cam.t * 14 + i) * vib;
-        const fy = melted ? Math.cos(cam.t * 1.9 + i * 1.7) * 30 : Math.cos(cam.t * 12 + i) * vib;
+      // Exact Aristo Ch. 9 Fig 9.12 regular 14-molecule cubic iodine lattice (28 I atoms in 14 I–I dumbbells!)
+      const frameBase = nodes.length;
+      const cubeNodes = [];
+      CUBE_14_SITES.forEach((c, i) => {
+        const spread = melted ? 1.48 : 1.0;
+        const fx = melted ? Math.sin(cam.t * 2.0 + i * 1.9) * 28 : Math.sin(cam.t * 14 + i) * vib * 0.45;
+        const fy = melted ? Math.cos(cam.t * 1.8 + i * 1.5) * 24 : Math.cos(cam.t * 12 + i) * vib * 0.45;
         const cx = c[0] * spread + fx;
         const cy = c[1] * spread + fy;
         const cz = c[2] * spread;
-        const ang = i * 0.8 + (melted ? cam.t * 1.6 : 0);
+        // Textbook alternating parallel dumbbell tilt across adjacent layers
+        const baseDir = (i < 8 ? (i % 2 === 0 ? [0.78, 0.42, 0.46] : [0.78, -0.42, -0.46]) : [0.68, 0.56, -0.47]);
+        const dLen = Math.hypot(baseDir[0], baseDir[1], baseDir[2]) || 1;
+        let dx = baseDir[0] / dLen, dy = baseDir[1] / dLen, dz = baseDir[2] / dLen;
+        if (melted) {
+          const rot = cam.t * 1.3 + i;
+          const cr = Math.cos(rot), sr = Math.sin(rot);
+          const ndx = dx * cr - dz * sr;
+          dz = dx * sr + dz * cr;
+          dx = ndx;
+        }
+        const halfBond = 13.5;
         const idx = nodes.length;
-        nodes.push({ x: cx - Math.cos(ang) * 20, y: cy - Math.sin(ang) * 20, z: cz, r: 17.5, color: '#a855f7', lbl: 'I', opt: { metallic: true, rimColor: '#f5d0fe' } });
-        nodes.push({ x: cx + Math.cos(ang) * 20, y: cy + Math.sin(ang) * 20, z: cz, r: 17.5, color: '#a855f7', lbl: 'I', opt: { metallic: true, rimColor: '#f5d0fe' } });
-        bonds.push([idx, idx + 1, false, { color: '#e9d5ff', width: 5.0 }]);
+        cubeNodes.push(idx);
+        if (i >= 8) molBubbles.push({ x: cx, y: cy, z: cz, r: 29, col: '#a855f7' });
+        nodes.push({ x: cx - dx * halfBond, y: cy - dy * halfBond, z: cz - dz * halfBond, r: 10.6, color: '#9333ea', lbl: 'I', opt: { metallic: true, rimColor: '#f3e8ff' } });
+        nodes.push({ x: cx + dx * halfBond, y: cy + dy * halfBond, z: cz + dz * halfBond, r: 10.6, color: '#9333ea', lbl: 'I', opt: { metallic: true, rimColor: '#f3e8ff' } });
+        bonds.push([idx, idx + 1, false, { color: '#e9d5ff', width: 4.2 }]);
       });
       if (!melted) {
-        bonds.push([1, 8, true], [8, 2, true], [9, 4, true], [9, 6, true]);
+        const cubeLineOpt = { color: 'rgba(100, 116, 139, 0.42)', width: 1.4 };
+        CUBE_12_EDGES.forEach(([a, b]) => bonds.push([frameBase + a * 2, frameBase + b * 2, false, cubeLineOpt]));
+        const vdwOpt = { color: 'rgba(168, 85, 247, 0.40)', width: 1.45 };
+        CUBE_FACE_CROSS.forEach(([a, b]) => bonds.push([cubeNodes[a], cubeNodes[b], true, vdwOpt]));
       }
     } else if (state.structKey === 'CO2') {
-      const centers = [
-        [-84, -48, -28], [82, -46, 32], [-76, 52, 30], [82, 50, -28], [0, 0, 0]
-      ];
-      centers.forEach((c, i) => {
-        const spread = melted ? 1.55 : 1.0;
-        const fx = melted ? Math.sin(cam.t * 2.5 + i * 2.1) * 38 : Math.sin(cam.t * 13 + i) * vib;
-        const fy = melted ? Math.cos(cam.t * 2.1 + i * 1.6) * 32 : Math.cos(cam.t * 11 + i) * vib;
+      // Exact Aristo Ch. 9 Fig 9.11 regular 14-molecule cubic dry-ice lattice (14 C + 28 O, oriented along body diagonals!)
+      const cubeNodes = [];
+      CUBE_14_SITES.forEach((c, i) => {
+        const spread = melted ? 1.50 : 1.0;
+        const fx = melted ? Math.sin(cam.t * 2.2 + i * 2.0) * 30 : Math.sin(cam.t * 13 + i) * vib * 0.45;
+        const fy = melted ? Math.cos(cam.t * 1.9 + i * 1.6) * 26 : Math.cos(cam.t * 11 + i) * vib * 0.45;
         const cx = c[0] * spread + fx;
         const cy = c[1] * spread + fy;
         const cz = c[2] * spread;
-        const ang = (i % 2 === 0 ? 0.25 : -0.35) + (melted ? cam.t * 1.9 + i : 0);
+        let [dx, dy, dz] = DIAG_DIRS[i % DIAG_DIRS.length];
+        if (melted) {
+          const rot = cam.t * 1.5 + i;
+          const cr = Math.cos(rot), sr = Math.sin(rot);
+          const ndx = dx * cr - dz * sr;
+          dz = dx * sr + dz * cr;
+          dx = ndx;
+        }
+        const coDist = 17.5;
         const idx = nodes.length;
-        nodes.push({ x: cx - Math.cos(ang) * 30, y: cy - Math.sin(ang) * 30, z: cz, r: 12.5, color: '#ef4444', lbl: 'O', opt: { rimColor: '#fecaca' } });
-        nodes.push({ x: cx, y: cy, z: cz, r: 13.5, color: '#94a3b8', lbl: 'C', opt: { metallic: true, rimColor: '#e2e8f0' } });
-        nodes.push({ x: cx + Math.cos(ang) * 30, y: cy + Math.sin(ang) * 30, z: cz, r: 12.5, color: '#ef4444', lbl: 'O', opt: { rimColor: '#fecaca' } });
-        bonds.push([idx, idx + 1, false, { color: '#e2e8f0', width: 3.4, order: 2 }]);
-        bonds.push([idx + 1, idx + 2, false, { color: '#e2e8f0', width: 3.4, order: 2 }]);
+        cubeNodes.push(idx + 1); // central C index
+        if (i >= 8) molBubbles.push({ x: cx, y: cy, z: cz, r: 32, col: '#0284c7' });
+        nodes.push({ x: cx - dx * coDist, y: cy - dy * coDist, z: cz - dz * coDist, r: 8.6, color: '#dc2626', lbl: 'O', opt: { rimColor: '#fecaca' } });
+        nodes.push({ x: cx, y: cy, z: cz, r: 9.8, color: '#1e293b', lbl: 'C', opt: { metallic: true, rimColor: '#94a3b8' } });
+        nodes.push({ x: cx + dx * coDist, y: cy + dy * coDist, z: cz + dz * coDist, r: 8.6, color: '#dc2626', lbl: 'O', opt: { rimColor: '#fecaca' } });
+        bonds.push([idx, idx + 1, false, { color: '#cbd5e1', width: 2.6, order: 2 }]);
+        bonds.push([idx + 1, idx + 2, false, { color: '#cbd5e1', width: 2.6, order: 2 }]);
       });
       if (!melted) {
-        bonds.push([2, 12, true], [12, 3, true], [14, 6, true], [14, 9, true]);
+        const cubeLineOpt = { color: 'rgba(100, 116, 139, 0.42)', width: 1.4 };
+        CUBE_12_EDGES.forEach(([a, b]) => bonds.push([cubeNodes[a], cubeNodes[b], false, cubeLineOpt]));
+        const vdwOpt = { color: 'rgba(2, 132, 199, 0.42)', width: 1.45 };
+        CUBE_FACE_CROSS.forEach(([a, b]) => bonds.push([cubeNodes[a], cubeNodes[b], true, vdwOpt]));
+      }
+    }
+
+    // Translucent 3D molecular aura bubbles around discrete molecules (CO₂ / I₂) + explanatory callouts!
+    molBubbles.forEach(mb => {
+      const pm = project({ x: mb.x, y: mb.y, z: mb.z }, w, h);
+      items.push({
+        z: pm.z + 16,
+        draw: () => {
+          if (typeof drawGlowOrb === 'function') drawGlowOrb(pm.x, pm.y, mb.r * pm.scale * 1.15, mb.col, 0.16);
+          ctx.save();
+          ctx.strokeStyle = mb.col === '#a855f7' ? 'rgba(168, 85, 247, 0.30)' : 'rgba(2, 132, 199, 0.30)';
+          ctx.lineWidth = Math.max(1.0, 1.3 * pm.scale);
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.arc(pm.x, pm.y, mb.r * pm.scale, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+    });
+
+    if (typeof pushLabel3D === 'function') {
+      if (state.structKey === 'CO2' || state.structKey === 'I2') {
+        pushLabel3D(
+          items, w, h,
+          { x: 0, y: -96, z: 24 },
+          zh ? '分子內：強共價鍵（熔化／昇華時完好不斷！）' : 'Inside molecule: Strong covalent bond (Stays INTACT!)',
+          { color: '#047857', border: '#10b981', font: '800 10.8px sans-serif' }
+        );
+        pushLabel3D(
+          items, w, h,
+          { x: 0, y: 100, z: 24 },
+          melted
+            ? (zh ? '✓ 受熱只需克服分子間弱范德華力 → 低熔點／沸點！' : '✓ Only weak van der Waals\' forces overcome → Low m.p. / b.p.!')
+            : (zh ? '分子與分子之間：微弱范德華力（受熱極易克服）' : 'Between molecules: Weak van der Waals\' forces (Easy to overcome)'),
+          { color: '#b45309', border: '#f59e0b', font: '800 10.8px sans-serif' }
+        );
+      } else if (state.structKey === 'Diamond') {
+        pushLabel3D(
+          items, w, h,
+          { x: 0, y: 100, z: 24 },
+          zh ? '每個 C 以強共價鍵連向 4 個 C · 無離域電子（極高熔點 · 不導電）' : 'Each C forms 4 strong C–C bonds · 0 delocalised e⁻ (Very high m.p.)',
+          { color: '#0f766e', border: '#14b8a6', font: '800 10.8px sans-serif' }
+        );
+      } else if (state.structKey === 'SiO2') {
+        pushLabel3D(
+          items, w, h,
+          { x: 0, y: 102, z: 24 },
+          zh ? '連續 3D 共價網絡（每個 Si 連 4 O、每個 O 連 2 Si · 無獨立分子！）' : 'Continuous 3D covalent network (Si: 4 O · O: 2 Si · NO discrete molecules!)',
+          { color: '#0369a1', border: '#0284c7', font: '800 10.8px sans-serif' }
+        );
+      } else if ((state.structKey === 'NaCl' || state.structKey === 'CsCl') && !state.structHammer) {
+        pushLabel3D(
+          items, w, h,
+          { x: 0, y: 102, z: 24 },
+          isFreeIonic
+            ? (zh ? '熔融／水溶液：離子不再固定，成為自由移動離子 (可導電 ✓)！' : 'Molten / Aqueous: Ions become MOBILE IONS (Conducts ✓)!')
+            : (zh ? '巨型離子晶格：正負離子規則交替排列（無獨立分子 · 固態離子固定）' : 'Giant Ionic Lattice: Alternating ions (NO molecules · Fixed in solid)'),
+          { color: isFreeIonic ? '#047857' : '#1d4ed8', border: isFreeIonic ? '#10b981' : '#3b82f6', font: '800 10.8px sans-serif' }
+        );
       }
     }
 
     const proj = nodes.map(n => project(n, w, h));
+    repulsionPairs.forEach(([ia, ib]) => {
+      const pa = proj[ia], pb = proj[ib];
+      if (!pa || !pb) return;
+      items.push({
+        z: (pa.z + pb.z) * 0.5 - 6,
+        draw: () => {
+          if (typeof drawGlowOrb === 'function') {
+            drawGlowOrb((pa.x + pb.x) * 0.5, (pa.y + pb.y) * 0.5, 22 * ((pa.scale + pb.scale) * 0.5), '#ef4444', 0.36);
+          }
+          draw3DRepulsionArrow(ctx, pa, pb, '#dc2626');
+        }
+      });
+    });
     bonds.forEach(([a, b, dashed, opt]) => {
       const pa = proj[a], pb = proj[b];
       if (!pa || !pb) return;
@@ -2069,90 +4157,223 @@
     ctx.fillText(`${state.lang === 'zh' ? s.nameZh : s.nameEn} · ${state.structTemp} °C (${phaseTxt})`, 14, h - 16, Math.max(180, w - 185));
 
     if (state.structVolt) {
-      ctx.fillStyle = conducts ? '#0f766e' : '#dc2626';
-      ctx.font = '800 13.5px sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText(
-        conducts
-          ? (state.lang === 'zh' ? '💡 燈泡亮起！可導電 ✓' : '💡 Bulb ON! Conducts ✓')
-          : (state.lang === 'zh' ? '⚫ 燈泡不亮 · 不導電 ✗' : '⚫ Bulb OFF · Non-conductor ✗'),
-        w - 16, 28
-      );
+      let carrierReason = '';
+      if (s.type === 'GM') {
+        carrierReason = zh ? '含自由移動的離域電子 (delocalised e⁻)' : 'Contains mobile delocalised electrons';
+      } else if (s.key === 'Graphite') {
+        carrierReason = zh ? '層內含離域電子 (每個 C 餘 1 e⁻)' : 'Contains delocalised e⁻ along layers';
+      } else if (s.type === 'GI') {
+        carrierReason = conducts
+          ? (zh ? '含自由移動的離子 (mobile ions)' : 'Contains mobile ions')
+          : (zh ? '固態離子固定於晶格位置，不能自由移動' : 'Ions fixed in position (no mobile ions)');
+      } else {
+        carrierReason = zh ? '無自由移動離子，亦無離域電子' : 'No mobile ions or delocalised electrons';
+      }
+      draw3DBulbIndicator(ctx, w - 14, 42, conducts, carrierReason, zh);
     }
   }
 
-  // Scene 4B: Ch. 9.8 Fig 9.23 3D Holographic Decision Prism Flowchart
+  // Scene 4B: Exact Aristo Ch. 9 Figure 9.23 5-Step Vertical Structure Deduction Flowchart (3D Holographic Board)
   function drawDeduceFlowScene(api) {
-    const { ctx, w, h, state: cam, project, drawSphere, drawBond, pushBox3D, drawStageBase3D, pushLabel3D } = api;
+    const { ctx, w, h, state: cam } = api;
     const t = cam.t;
     const zh = state.lang === 'zh';
     const c = DEDUCE_CASES[state.deduceKey];
-    const on = (id) => c.path.includes(id);
 
-    drawStageBase3D(w, h, 122, 220);
-    const items = [];
+    // Map each known case cleanly onto the exact 5-step Aristo Fig 9.23 flowchart
+    const mpNumMatch = String(c.mp || '').replace(/−/g, '-').match(/-?\d+(\.\d+)?/);
+    const mpVal = mpNumMatch ? Number(mpNumMatch[0]) : 500;
+    const q1 = (c.key === 'Hg' || c.key === 'HCl'); // Gas or liquid at room conditions?
+    const q2 = !q1 && mpVal < 300;                  // Low melting point?
+    const q3 = !q1 && !q2 && Boolean(c.solidCond);  // Conducts electricity in solid state?
+    const q4 = !q1 && !q2 && !q3 && (Boolean(c.meltCond) || Boolean(c.aqCond)); // Conducts molten or aqueous?
+    const q5 = !q1 && !q2 && !q3 && !q4 && mpVal >= 1000; // Very high melting point?
 
-    const pts = {
-      root: { x: 0, y: -102, z: -20 },
-      low: { x: -118, y: -32, z: 26 },
-      high: { x: 86, y: -32, z: -12 },
-      yes_s: { x: 18, y: 36, z: 36 },
-      no_s: { x: 138, y: 36, z: -26 },
-      SM: { x: -168, y: 98, z: 42 },
-      GM: { x: -58, y: 98, z: 54 },
-      GI: { x: 64, y: 98, z: -28 },
-      GC: { x: 172, y: 98, z: -6 }
-    };
+    const reachedStep = q1 ? 1 : (q2 ? 2 : (q3 ? 3 : (q4 ? 4 : 5)));
+    const isExceptionDetour = c.key === 'Hg' || c.key === 'Graphite';
 
-    const edges = [
-      ['root', 'low', on('low'), '#38bdf8', zh ? '低' : 'Low'],
-      ['root', 'high', on('high'), '#38bdf8', zh ? '高' : 'High'],
-      ['low', 'SM', on('low_no'), '#c084fc', zh ? '否' : 'No'],
-      ['low', 'GM', on('low_yes'), '#fb923c', zh ? '是(Hg)' : 'Yes(Hg)'],
-      ['high', 'yes_s', on('yes_s'), '#fb923c', zh ? '是' : 'Yes'],
-      ['high', 'no_s', on('no_s'), '#38bdf8', zh ? '否' : 'No'],
-      ['yes_s', 'GM', on('yes_s') && on('GM'), '#fb923c', zh ? '金屬' : 'Metal'],
-      ['yes_s', 'GC', on('yes_s') && on('GC'), '#5eead4', zh ? '石墨★' : 'Graphite'],
-      ['no_s', 'GI', on('yes_m'), '#60a5fa', zh ? '是' : 'Yes'],
-      ['no_s', 'GC', on('no_m'), '#5eead4', zh ? '否' : 'No']
-    ];
+    const holo = createHoloBoard3D(api);
+    activeHolo = holo;
 
-    edges.forEach(([a, b, act, col, lbl]) => {
-      const p1 = project(pts[a], w, h), p2 = project(pts[b], w, h);
-      items.push({ z: (p1.z + p2.z) * 0.5 + 4, draw: () => drawBond(p1, p2, { color: act ? col : 'rgba(148,163,184,0.22)', width: act ? 4.4 : 1.5, glow: act }) });
-      if (act) {
-        const f = (t * 0.85) % 1;
-        const po = project({ x: pts[a].x + (pts[b].x - pts[a].x) * f, y: pts[a].y + (pts[b].y - pts[a].y) * f, z: pts[a].z + (pts[b].z - pts[a].z) * f }, w, h);
-        items.push({ z: po.z - 2, draw: () => drawSphere(po.x, po.y, 6.8 * po.scale, '#ffd479', '', '', 1, { glow: 1.5, rimColor: '#fffbeb' }) });
-        pushLabel3D(items, w, h, { x: (pts[a].x + pts[b].x) / 2, y: (pts[a].y + pts[b].y) / 2 - 12, z: (pts[a].z + pts[b].z) / 2 }, lbl, { color: '#ffd479', font: '800 10.5px sans-serif', bg: 'rgba(8,14,28,0.72)' });
+    try {
+      const qX1 = 42, qX2 = 432, qH = 44;
+      const rX1 = 516, rX2 = 824, rH = 46;
+      const rowYs = [96, 166, 236, 306, 376];
+      const qMidX = (qX1 + qX2) * 0.5;
+
+      const drawFlowArrow = (x1, y1, x2, y2, active, col = '#0284c7', label = '', vz = -8) => {
+        const p1 = holoPt(x1, y1, vz);
+        const p2 = holoPt(x2, y2, vz);
+        ctx.save();
+        if (active) {
+          ctx.strokeStyle = 'rgba(2, 132, 199, 0.25)';
+          ctx.lineWidth = Math.max(4.5, 7 * p1.s);
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        }
+        ctx.strokeStyle = active ? col : 'rgba(100, 116, 139, 0.45)';
+        ctx.fillStyle = active ? col : 'rgba(100, 116, 139, 0.45)';
+        ctx.lineWidth = Math.max(1.4, (active ? 2.8 : 1.7) * p1.s);
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+        const hl = Math.max(6.5, (active ? 9.5 : 7.5) * p2.s);
+        ctx.beginPath();
+        ctx.moveTo(p2.x, p2.y);
+        ctx.lineTo(p2.x - hl * Math.cos(ang - 0.45), p2.y - hl * Math.sin(ang - 0.45));
+        ctx.lineTo(p2.x - hl * Math.cos(ang + 0.45), p2.y - hl * Math.sin(ang + 0.45));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        if (label) {
+          drawHoloText3D(ctx, label, (x1 + x2) * 0.5 + (x1 === x2 ? 22 : 0), (y1 + y2) * 0.5 - (y1 === y2 ? 11 : 0), {
+            vz: vz - 2,
+            font: active ? '800 11px sans-serif' : '700 10px sans-serif',
+            color: active ? col : '#64748b'
+          });
+        }
+        return { x1, y1, x2, y2, vz };
+      };
+
+      const questions = [
+        { zh: '1. 常溫下是氣體或液體？', en: '1. Gas or liquid at room conditions?' },
+        { zh: '2. 熔點偏低？', en: '2. Low melting point?' },
+        { zh: '3. 固態時能導電？', en: '3. Conducts electricity in solid state?' },
+        { zh: '4. 熔融或水溶液能導電？', en: '4. Conducts when molten or aqueous?' },
+        { zh: '5. 熔點極高？', en: '5. Very high melting point?' }
+      ];
+
+      // Draw vertical "No" connectors between the 5 question boxes
+      const activeSegs = [];
+      for (let i = 0; i < 4; i++) {
+        const isActiveNo = reachedStep > i + 1;
+        const seg = drawFlowArrow(qMidX, rowYs[i] + qH * 0.5, qMidX, rowYs[i + 1] - qH * 0.5, isActiveNo, '#0284c7', zh ? '否 No' : 'No', -7);
+        if (isActiveNo) activeSegs.push(seg);
       }
-    });
 
-    const addNode = (id, bw, bh, title, active, col) => {
-      const p = pts[id];
-      pushBox3D(items, w, h, p.x, p.y, p.z, bw, bh, 26, active ? col : '#cbd5e1', { alpha: active ? 0.84 : 0.62, stroke: active ? '#0f172a' : 'rgba(100,116,139,0.45)' });
-      pushLabel3D(items, w, h, { x: p.x, y: p.y - 2, z: p.z + 18 }, title, { color: active ? col : '#475569', border: active ? col : '#94a3b8', font: active ? '800 11px sans-serif' : '600 10px sans-serif' });
-    };
+      // Draw the 5 stepped 3D frosted crystal question boxes
+      for (let i = 0; i < 5; i++) {
+        const step = i + 1;
+        const isOnPath = step <= reachedStep;
+        const isDeciding = step === reachedStep;
+        const y1 = rowYs[i] - qH * 0.5;
+        const y2 = rowYs[i] + qH * 0.5;
+        drawHoloPlaque3D(ctx, qX1, y1, qX2, y2, {
+          vz: isDeciding ? 10 : (isOnPath ? 16 : 24),
+          thickness: isDeciding ? 12 : 9,
+          radius: 11,
+          accent: isDeciding ? 'rgba(217, 119, 6, 0.85)' : (isOnPath ? 'rgba(2, 132, 199, 0.72)' : 'rgba(148, 163, 184, 0.52)'),
+          tintTop: isDeciding ? 'rgba(255, 251, 235, 0.96)' : (isOnPath ? 'rgba(240, 249, 255, 0.94)' : 'rgba(255, 255, 255, 0.82)'),
+          tintBot: isDeciding ? 'rgba(254, 243, 199, 0.92)' : (isOnPath ? 'rgba(224, 242, 254, 0.88)' : 'rgba(241, 245, 249, 0.78)')
+        });
+        drawHoloText3D(ctx, zh ? questions[i].zh : questions[i].en, qMidX, rowYs[i], {
+          vz: isDeciding ? -8 : 2,
+          font: isDeciding ? '800 12.2px sans-serif' : (isOnPath ? '700 11.8px sans-serif' : '600 11.4px sans-serif'),
+          color: isDeciding ? '#92400e' : (isOnPath ? '#0c4a6e' : '#475569')
+        });
+      }
 
-    addNode('root', 112, 24, zh ? `1. 熔點 (${c.mp})` : `1. m.p. (${c.mp})`, true, '#0284c7');
-    addNode('low', 88, 22, zh ? '2a. 純態導電?' : '2a. Pure cond?', on('low'), '#0284c7');
-    addNode('high', 88, 22, zh ? '2b. 固態導電?' : '2b. Solid cond?', on('high'), '#0284c7');
-    addNode('yes_s', 78, 20, zh ? '3a. 延展性?' : '3a. Ductile?', on('yes_s'), '#ea580c');
-    addNode('no_s', 88, 20, zh ? '3b. 熔/水導電?' : '3b. Melt/aq?', on('no_s'), '#0284c7');
+      // Right column: Exact 4 structure outcome boxes aligned to Fig 9.23
+      const outcomes = [
+        { id: 'SM', y: (rowYs[0] + rowYs[1]) * 0.5, zh: '簡單分子結構', en: 'Simple molecular structure', col: '#9333ea', noteZh: '★ 例外：汞 (Hg) 液態但屬金屬', noteEn: '★ Exc: Mercury (Hg) is Giant Metallic!' },
+        { id: 'GM', y: rowYs[2], zh: '巨型金屬結構', en: 'Giant metallic structure', col: '#ea580c', noteZh: '★ 例外：石墨導電但屬巨型共價', noteEn: '★ Exc: Graphite is Giant Covalent!' },
+        { id: 'GI', y: rowYs[3], zh: '巨型離子結構', en: 'Giant ionic structure', col: '#2563eb', noteZh: '', noteEn: '' },
+        { id: 'GC', y: rowYs[4], zh: '巨型共價結構', en: 'Giant covalent structure', col: '#0d9488', noteZh: '', noteEn: '' }
+      ];
 
-    addNode('SM', 76, 28, c.result === 'SM' ? (zh ? '✓ SM 簡單分子' : '✓ SM Simple Mol.') : 'SM', c.result === 'SM', '#9333ea');
-    addNode('GM', 76, 28, c.result === 'GM' ? (zh ? '✓ GM 巨型金屬' : '✓ GM Giant Metal') : 'GM', c.result === 'GM', '#ea580c');
-    addNode('GI', 76, 28, c.result === 'GI' ? (zh ? '✓ GI 巨型離子' : '✓ GI Giant Ionic') : 'GI', c.result === 'GI', '#2563eb');
-    addNode('GC', 76, 28, c.result === 'GC' ? (zh ? '✓ GC 巨型共價' : '✓ GC Giant Cov.') : 'GC', c.result === 'GC', '#0d9488');
+      // Draw "Yes →" horizontal arrows from each question to its outcome box
+      const yesTargets = [
+        { fromIdx: 0, toY: outcomes[0].y - 11, hit: reachedStep === 1 },
+        { fromIdx: 1, toY: outcomes[0].y + 11, hit: reachedStep === 2 },
+        { fromIdx: 2, toY: outcomes[1].y, hit: reachedStep === 3 },
+        { fromIdx: 3, toY: outcomes[2].y, hit: reachedStep === 4 },
+        { fromIdx: 4, toY: outcomes[3].y, hit: reachedStep === 5 }
+      ];
+      yesTargets.forEach(yt => {
+        const seg = drawFlowArrow(qX2, rowYs[yt.fromIdx], rX1, yt.toY, yt.hit, yt.hit ? '#d97706' : '#64748b', zh ? '是 Yes' : 'Yes', -7);
+        if (yt.hit) activeSegs.push(seg);
+      });
 
-    items.sort((a, b) => b.z - a.z);
-    items.forEach(it => it.draw());
+      outcomes.forEach(o => {
+        const isRes = c.result === o.id;
+        const isDetourSrc = (c.key === 'Hg' && o.id === 'SM') || (c.key === 'Graphite' && o.id === 'GM');
+        const y1 = o.y - rH * 0.5;
+        const y2 = o.y + rH * 0.5;
+        drawHoloPlaque3D(ctx, rX1, y1, rX2, y2, {
+          vz: isRes ? 6 : 22,
+          thickness: isRes ? 14 : 9,
+          radius: 13,
+          accent: isRes ? o.col : (isDetourSrc ? '#dc2626' : 'rgba(148, 163, 184, 0.55)'),
+          tintTop: isRes ? '#ffffff' : 'rgba(255, 255, 255, 0.85)',
+          tintBot: isRes ? `${o.col}22` : 'rgba(248, 250, 252, 0.82)'
+        });
+        drawHoloText3D(ctx, (isRes ? '✓ ' : '') + (zh ? o.zh : o.en), (rX1 + rX2) * 0.5, o.y - (o.noteEn ? 7 : 0), {
+          vz: isRes ? -10 : 0,
+          font: isRes ? '800 13px sans-serif' : '700 12px sans-serif',
+          color: isRes ? o.col : '#334155'
+        });
+        if (o.noteEn) {
+          drawHoloText3D(ctx, zh ? o.noteZh : o.noteEn, (rX1 + rX2) * 0.5, o.y + 11, {
+            vz: isRes ? -8 : 0,
+            font: '700 9.6px sans-serif',
+            color: isDetourSrc ? '#dc2626' : '#64748b'
+          });
+        }
+      });
 
-    ctx.textAlign = 'center'; ctx.fillStyle = '#0f172a'; ctx.font = '800 14px sans-serif';
-    ctx.fillText(zh ? `🧭 3D Fig 9.23 結構推理決策樹 · ${c.nameZh} (${c.srcZh})` : `🧭 3D Fig 9.23 Deduction Tree · ${c.nameEn}`, w * 0.5, 26);
-    if (c.exc) {
-      ctx.fillStyle = '#dc2626'; ctx.font = '800 12px sans-serif';
-      ctx.fillText(`⚠️ ${zh ? c.excZh : c.excEn}`, w * 0.5, 48);
+      // Animated golden tracer orb travelling smoothly down the active decision path!
+      if (activeSegs.length > 0) {
+        const segFloat = ((t * 0.9) % activeSegs.length);
+        const si = Math.floor(segFloat);
+        const u = segFloat - si;
+        const s = activeSegs[si];
+        const ox = s.x1 + (s.x2 - s.x1) * u;
+        const oy = s.y1 + (s.y2 - s.y1) * u;
+        const op = holoPt(ox, oy, (s.vz || -7) - 4);
+        ctx.save();
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.28)';
+        ctx.beginPath(); ctx.arc(op.x, op.y, 11 * op.s, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f59e0b';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(op.x, op.y, 5.2 * op.s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Highlight bottom status strip inside 3D board for exception cases (Hg / Graphite / HCl / DSE2021)
+      if (isExceptionDetour || c.exc) {
+        drawHoloText3D(
+          ctx,
+          `⚠️ ${zh ? c.excZh : c.excEn}  →  ${zh ? c.resZh : c.resEn}`,
+          432, 418,
+          { vz: -8, font: '800 11.8px sans-serif', color: '#dc2626' }
+        );
+      } else {
+        drawHoloText3D(
+          ctx,
+          zh ? `Aristo Ch. 9 Fig 9.23 推理結果：${c.nameZh} → ${c.resZh}` : `Aristo Ch. 9 Fig 9.23 Result: ${c.nameEn} → ${c.resEn}`,
+          432, 418,
+          { vz: -6, font: '700 11.5px sans-serif', color: '#0369a1' }
+        );
+      }
+
+      // Top HUD Header
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = TEX_INK;
+      ctx.font = '800 14.5px sans-serif';
+      ctx.fillText(
+        zh ? `🧭 3D 課本 Fig 9.23 結構推理流程圖 · ${c.nameZh} (${c.srcZh})` : `🧭 3D Textbook Fig 9.23 Structure Deduction Flowchart · ${c.nameEn} (${c.srcZh})`,
+        w * 0.5, 24
+      );
+      ctx.fillStyle = '#0369a1';
+      ctx.font = '700 11.5px sans-serif';
+      ctx.fillText(
+        `m.p. ${c.mp}  |  b.p. ${c.bp}  |  ${zh ? '固態導電' : 'Solid'}: ${c.solidCond ? '✓' : '✗'}  |  ${zh ? '熔融/水溶' : 'Molten/Aq'}: ${c.meltCond ? '✓' : '✗'} / ${c.aqCond ? '✓' : '✗'}`,
+        w * 0.5, 42
+      );
+      ctx.restore();
+    } finally {
+      activeHolo = null;
     }
   }
 
@@ -2215,6 +4436,7 @@
       if (ISOTOPES[el.sym]) {
         state.isoKey = el.sym;
         state.isoPct = ISOTOPES[el.sym].iso[0].pct;
+        state.isoMassIdx = 0;
       }
     }
     renderAll();
@@ -2227,43 +4449,66 @@
     if (state.mode === 'atoms') {
       const el = state.selectedEl;
       const outer = el.shells[el.shells.length - 1];
-      const massNo = el.massNo || Math.round(el.ram);
-      const nExact = massNo - el.z;
+      const isoInfo = getActiveIsotopeInfo(el);
+      const massNo = isoInfo.massNo;
+      const nExact = isoInfo.nNeutrons;
       const grpTxt = getGroupText(el, zh);
-      stageTitle.textContent = zh ? `⚛️ 3D 原子模型 · ${el.sym} (${el.zh})` : `⚛️ 3D Bohr Atom · ${el.sym} (${el.en})`;
-      stageSub.textContent = zh ? '點擊上方週期表任意元素 · 拖曳 3D 模型旋轉觀察最外層電子 (金色)' : 'Click any element above · Drag to rotate 3D shells (gold = outermost e⁻)';
+      stageTitle.textContent = state.atomViewMode === 'diagram' && !state.nucleusZoom
+        ? (zh ? `📘 3D 課本標準原子電子圖 · ${el.sym} (${el.zh})` : `📘 3D Textbook Electron Diagram · ${el.sym} (${el.en})`)
+        : (zh ? `⚛️ 3D 原子與同位素模型 · ${massNo}${el.sym} (${el.zh})` : `⚛️ 3D Bohr Atom & Isotope Nucleus · ${massNo}${el.sym} (${el.en})`);
+      stageSub.textContent = state.atomViewMode === 'diagram' && !state.nucleusZoom
+        ? (zh ? 'Aristo Ch. 5 / Fig 7.2–7.5 課本畫法（3D 水晶全息層次）：圓心寫元素符號，電子按上／下／左／右成對排列' : 'Aristo Ch. 5 / Fig 7.2–7.5 textbook style in 3D holographic depth: element symbol at centre, electrons paired at N / S / E / W')
+        : (zh ? '點擊上方週期表任意元素 · 滾輪縮放或按「🔬 放大原子核」檢視 3D 質子 (p⁺) 與中子 (n⁰)' : 'Click any element above · Scroll or toggle 🔬 Zoom Nucleus to inspect 3D protons (p⁺) & neutrons (n⁰)');
       stageToolbar.innerHTML = `
+        <button class="chip ${state.atomViewMode === 'diagram' && !state.nucleusZoom ? 'bio active' : ''}" id="btnAtomDiagram">${state.atomViewMode === 'diagram' && !state.nucleusZoom ? (zh ? '⚛️ 返回 3D 原子模型' : '⚛️ Back to 3D Bohr Atom') : (zh ? '📘 3D 課本電子圖' : '📘 3D Textbook Diagram')}</button>
+        <button class="chip ${state.nucleusZoom ? 'warm active' : ''}" id="btnNucZoom">${state.nucleusZoom ? (zh ? '🔭 縮小回全原子' : '🔭 Reset Atom View') : (zh ? '🔬 放大原子核 (p⁺ / n⁰)' : '🔬 Zoom Nucleus (p⁺ / n⁰)')}</button>
+        <span style="opacity:.32;margin:0 2px;">|</span>
         <button class="chip ${el.sym === 'H' ? 'active' : ''}" data-qel="H">¹₁H (0 n⁰)</button>
+        <button class="chip ${el.sym === 'C' ? 'active' : ''}" data-qel="C">¹²C / ¹³C / ¹⁴C</button>
         <button class="chip ${el.sym === 'He' ? 'active' : ''}" data-qel="He">He (Duplet)</button>
         <button class="chip ${el.sym === 'Na' ? 'active' : ''}" data-qel="Na">Na (2,8,1)</button>
-        <button class="chip ${el.sym === 'Cl' ? 'active' : ''}" data-qel="Cl">³⁵Cl (18 n⁰)</button>
+        <button class="chip ${el.sym === 'Cl' ? 'active' : ''}" data-qel="Cl">³⁵Cl / ³⁷Cl</button>
         <button class="chip ${el.sym === 'Ca' ? 'active' : ''}" data-qel="Ca">Ca (2,8,8,2)</button>
       `;
+      stageToolbar.querySelector('#btnAtomDiagram').addEventListener('click', () => {
+        state.atomViewMode = (state.atomViewMode === 'diagram' && !state.nucleusZoom) ? '3d' : 'diagram';
+        if (state.atomViewMode === 'diagram') state.nucleusZoom = false;
+        renderAll();
+      });
+      stageToolbar.querySelector('#btnNucZoom').addEventListener('click', () => {
+        state.nucleusZoom = !state.nucleusZoom;
+        if (state.nucleusZoom) state.atomViewMode = '3d';
+        stage3D.focusPose(0.28, 0.55, state.nucleusZoom ? 1.82 : 1.0, true);
+        renderAll();
+      });
       stageToolbar.querySelectorAll('[data-qel]').forEach(b => b.addEventListener('click', () => {
         const sym = b.dataset.qel;
         state.selectedEl = BY_SYM[sym];
         if (ISOTOPES[sym]) {
           state.isoKey = sym;
           state.isoPct = ISOTOPES[sym].iso[0].pct;
+          state.isoMassIdx = 0;
         }
         renderAll();
       }));
 
-      // Sub workbench: Toggle between Ch. 5 Isotope RAM Lab & Ch. 6 Group Trends Explorer
+      // Sub workbench: Toggle between Ch. 5 Isotope RAM & Nucleus Lab & Ch. 6 Group Trends Explorer
       const isRam = state.atomsSub === 'ram';
       const isoObj = ISOTOPES[state.isoKey];
+      const isoEl = BY_SYM[isoObj.sym];
+      const baseN = Math.max(0, isoObj.iso[0].m - isoEl.z);
       const p1 = state.isoPct;
       const p2 = Number((100 - p1).toFixed(1));
       const ramCalc = isoObj.iso.length === 2
         ? (isoObj.iso[0].m * p1 + isoObj.iso[1].m * p2) / 100
-        : 24.30;
+        : isoObj.iso.reduce((sum, it) => sum + it.m * (it.pct / 100), 0);
       const gt = GROUP_TRENDS[state.groupKey];
 
       subWorkbench.innerHTML = `
         <div class="card" style="background:var(--card-sub);">
           <div class="card-head">
             <div class="chip-row">
-              <button class="chip ${isRam ? 'active' : ''}" id="btnSubRam">⚖️ ${zh ? 'Ch. 5 同位素 RAM 天平與亞原子粒子' : 'Ch. 5 Isotope RAM & Subatomic Particles'}</button>
+              <button class="chip ${isRam ? 'active' : ''}" id="btnSubRam">⚖️ ${zh ? 'Ch. 5 同位素 3D 原子核、天然同位素對照與 RAM' : 'Ch. 5 Isotopes (3D Nucleus, Comparison & RAM)'}</button>
               <button class="chip ${!isRam ? 'warm active' : ''}" id="btnSubGrp">🧭 ${zh ? 'Ch. 6 週期表四大族規律 (Group I/II/VII/0)' : 'Ch. 6 Group Trends (I / II / VII / 0)'}</button>
             </div>
           </div>
@@ -2277,43 +4522,81 @@
             ${isoObj.iso.length === 2 ? `
               <div class="slider-group">
                 <div class="slider-row">
-                  <span><sup>${isoObj.iso[0].m}</sup>${isoObj.sym} ${zh ? '豐度' : 'Abundance'}: <strong class="slider-val">${p1.toFixed(1)}%</strong> ｜ <sup>${isoObj.iso[1].m}</sup>${isoObj.sym}: <strong class="slider-val">${p2.toFixed(1)}%</strong></span>
-                  <span class="tag warm">RAM = ${ramCalc.toFixed(2)}</span>
+                  <span><sup>${isoObj.iso[0].m}</sup>${isoObj.sym} ${zh ? '豐度' : 'Abundance'}: <strong class="slider-val" id="isoPct1Val">${p1.toFixed(1)}%</strong> ｜ <sup>${isoObj.iso[1].m}</sup>${isoObj.sym}: <strong class="slider-val" id="isoPct2Val">${p2.toFixed(1)}%</strong></span>
+                  <span class="tag warm" id="isoRamTag">RAM = ${ramCalc.toFixed(2)}</span>
                 </div>
                 <input type="range" id="isoSlider" min="0" max="100" step="0.1" value="${p1}" />
               </div>
               <div class="causal-chain">
-                <span class="causal-step">RAM = (${isoObj.iso[0].m} × ${p1.toFixed(1)}%) + (${isoObj.iso[1].m} × ${p2.toFixed(1)}%)</span>
+                <span class="causal-step" id="isoRamFormula">RAM = (${isoObj.iso[0].m} × ${p1.toFixed(1)}%) + (${isoObj.iso[1].m} × ${p2.toFixed(1)}%)</span>
                 <span class="causal-arrow">=</span>
-                <span class="causal-step" style="color:var(--warm);">${ramCalc.toFixed(2)} ${zh ? '(無單位！以 ¹²C = 12.00 為基準)' : '(No units! ¹²C = 12.00 scale)'}</span>
+                <span class="causal-step" id="isoRamRes" style="color:var(--warm);">${ramCalc.toFixed(2)} ${zh ? '(無單位！以 ¹²C = 12.00 為基準)' : '(No units! ¹²C = 12.00 scale)'}</span>
                 <span class="card-sub" style="margin-left:auto;">${zh ? `HKDSE 週期表數值：${isoObj.real}` : `HKDSE RAM: ${isoObj.real}`}</span>
               </div>
             ` : `
               <div class="causal-chain">
-                <span class="causal-step">²⁴Mg (80%) + ²⁵Mg (10%) + ²⁶Mg (10%)</span>
+                <span class="causal-step">${isoObj.iso.map(it => `<sup>${it.m}</sup>${isoObj.sym} (${zh ? it.abZh : it.abEn})`).join(' + ')}</span>
                 <span class="causal-arrow">=</span>
-                <span class="causal-step" style="color:var(--warm);">24.30 ${zh ? '(無單位！)' : '(No units!)'}</span>
-                <span class="card-sub" style="margin-left:auto;">${zh ? 'Aristo Ch. 5 堂課 5.5 Q3' : 'Aristo Ch. 5 CP 5.5 Q3'}</span>
+                <span class="causal-step" style="color:var(--warm);">${ramCalc.toFixed(2)} ${zh ? '(無單位！)' : '(No units!)'}</span>
+                <span class="card-sub" style="margin-left:auto;">${zh ? `HKDSE 數值：${isoObj.real}` : `HKDSE RAM: ${isoObj.real}`}</span>
               </div>
             `}
-            <div style="margin-top:10px;overflow-x:auto;">
+            <div style="margin-top:12px;overflow-x:auto;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+                <strong style="font-size:12.8px;color:var(--ink);">🔬 ${zh ? `${isoObj.nameZh} 所有天然同位素對照表（點擊任何一行即時放大 3D 原子核對比中子數！）` : `Naturally Occurring Isotopes of ${isoObj.sym} (Click any row to zoom into 3D nucleus!)`}</strong>
+                <span class="tag bio" style="font-size:11px;">${zh ? '相同電子排布 ⇒ 相同化學性質 · 不同中子數 ⇒ 略異物理性質' : 'Same e⁻ ⇒ SAME chemical properties · Diff. n⁰ ⇒ diff. physical properties'}</span>
+              </div>
               <table class="chem-table">
                 <thead>
                   <tr>
-                    <th>${zh ? '亞原子粒子 (Ch. 5.2)' : 'Subatomic Particle'}</th>
-                    <th>${zh ? '符號' : 'Symbol'}</th>
-                    <th>${zh ? '位置' : 'Location'}</th>
-                    <th>${zh ? '相對質量' : 'Relative Mass'}</th>
-                    <th>${zh ? '相對電荷' : 'Relative Charge'}</th>
+                    <th>${zh ? '同位素符號' : 'Isotope'}</th>
+                    <th>${zh ? '質子 (p⁺)' : 'Protons (p⁺)'}</th>
+                    <th>${zh ? '電子 (e⁻)' : 'Electrons (e⁻)'}</th>
+                    <th>${zh ? '中子 (n⁰)' : 'Neutrons (n⁰)'}</th>
+                    <th>${zh ? '天然豐度' : 'Natural Abundance'}</th>
+                    <th>${zh ? '備註 / 3D 檢視' : 'Notes / 3D View'}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td><strong>${zh ? '質子 Proton' : 'Proton'}</strong></td><td class="mono">p⁺</td><td>${zh ? '原子核' : 'Nucleus'}</td><td class="mono">1</td><td class="mono" style="color:#ff7b7b;">+1</td></tr>
-                  <tr><td><strong>${zh ? '中子 Neutron' : 'Neutron'}</strong></td><td class="mono">n⁰</td><td>${zh ? '原子核' : 'Nucleus'}</td><td class="mono">1</td><td class="mono">0</td></tr>
-                  <tr><td><strong>${zh ? '電子 Electron' : 'Electron'}</strong></td><td class="mono">e⁻</td><td>${zh ? '核外電子層 (最大容量 2n²)' : 'Shells (max 2n²)'}</td><td class="mono">${zh ? '可忽略 (1/1837)' : 'Negligible (1/1837)'}</td><td class="mono" style="color:#60a5fa;">−1</td></tr>
+                  ${isoObj.iso.map((it, idx) => {
+                    const nCnt = Math.max(0, it.m - isoEl.z);
+                    const diffN = nCnt - baseN;
+                    const activeRow = state.selectedEl.sym === isoObj.sym && state.isoMassIdx === idx;
+                    return `
+                      <tr class="clickable ${activeRow ? 'active-row' : ''}" data-isoidx="${idx}">
+                        <td class="mono"><strong><sup>${it.m}</sup><sub>${isoEl.z}</sub>${isoObj.sym}</strong></td>
+                        <td class="mono" style="color:#dc2626;"><strong>${isoEl.z}</strong></td>
+                        <td class="mono" style="color:#2563eb;">${isoEl.z} (${isoEl.shells.join(',')})</td>
+                        <td class="mono"><strong>${nCnt}</strong> ${diffN > 0 ? `<span class="tag warm" style="font-size:10px;padding:1px 5px;">+${diffN} n⁰</span>` : ''}</td>
+                        <td class="mono">${zh ? it.abZh : it.abEn}</td>
+                        <td>${zh ? it.labelZh : it.labelEn} ${activeRow && state.nucleusZoom ? '👁️' : ''}</td>
+                      </tr>
+                    `;
+                  }).join('')}
                 </tbody>
               </table>
             </div>
+            <details class="dse-drawer workbench-extra">
+              <summary>📋 ${zh ? '亞原子粒子參考表 (p⁺, n⁰, e⁻)' : 'Subatomic Particles Reference (p⁺, n⁰, e⁻)'}</summary>
+              <div class="dse-drawer-body" style="overflow-x:auto;">
+                <table class="chem-table">
+                  <thead>
+                    <tr>
+                      <th>${zh ? '亞原子粒子' : 'Subatomic Particle'}</th>
+                      <th>${zh ? '符號' : 'Symbol'}</th>
+                      <th>${zh ? '位置' : 'Location'}</th>
+                      <th>${zh ? '相對質量' : 'Relative Mass'}</th>
+                      <th>${zh ? '相對電荷' : 'Relative Charge'}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>${zh ? '質子 Proton' : 'Proton'}</strong></td><td class="mono">p⁺</td><td>${zh ? '原子核' : 'Nucleus'}</td><td class="mono">1</td><td class="mono" style="color:#dc2626;">+1</td></tr>
+                    <tr><td><strong>${zh ? '中子 Neutron' : 'Neutron'}</strong></td><td class="mono">n⁰</td><td>${zh ? '原子核' : 'Nucleus'}</td><td class="mono">1</td><td class="mono">0</td></tr>
+                    <tr><td><strong>${zh ? '電子 Electron' : 'Electron'}</strong></td><td class="mono">e⁻</td><td>${zh ? '核外電子層 (2n²)' : 'Shells (max 2n²)'}</td><td class="mono">${zh ? '極微 (可忽略)' : 'Negligible'}</td><td class="mono" style="color:#2563eb;">−1</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
           ` : `
             <div class="chip-row" style="margin:6px 0 10px;">
               <button class="chip ${state.groupKey === 'I' ? 'active' : ''}" data-gk="I">Group I ${zh ? '鹼金屬' : 'Alkali'}</button>
@@ -2344,7 +4627,15 @@
       subWorkbench.querySelectorAll('[data-iso]').forEach(b => b.addEventListener('click', () => {
         state.isoKey = b.dataset.iso;
         state.isoPct = ISOTOPES[state.isoKey].iso[0].pct;
+        state.isoMassIdx = 0;
         if (BY_SYM[state.isoKey]) state.selectedEl = BY_SYM[state.isoKey];
+        renderAll();
+      }));
+      subWorkbench.querySelectorAll('[data-isoidx]').forEach(tr => tr.addEventListener('click', () => {
+        state.isoMassIdx = Number(tr.dataset.isoidx);
+        if (BY_SYM[state.isoKey]) state.selectedEl = BY_SYM[state.isoKey];
+        state.nucleusZoom = true;
+        stage3D.focusPose(0.28, 0.55, 1.82, true);
         renderAll();
       }));
       subWorkbench.querySelectorAll('[data-gk]').forEach(b => b.addEventListener('click', () => {
@@ -2352,7 +4643,22 @@
         renderAll();
       }));
       const sl = subWorkbench.querySelector('#isoSlider');
-      if (sl) sl.addEventListener('input', e => { state.isoPct = Number(e.target.value); renderStageAndSide(); });
+      if (sl) sl.addEventListener('input', e => {
+        state.isoPct = Number(e.target.value);
+        const curP1 = state.isoPct;
+        const curP2 = Number((100 - curP1).toFixed(1));
+        const curRam = (isoObj.iso[0].m * curP1 + isoObj.iso[1].m * curP2) / 100;
+        const e1 = subWorkbench.querySelector('#isoPct1Val');
+        const e2 = subWorkbench.querySelector('#isoPct2Val');
+        const eTag = subWorkbench.querySelector('#isoRamTag');
+        const eForm = subWorkbench.querySelector('#isoRamFormula');
+        const eRes = subWorkbench.querySelector('#isoRamRes');
+        if (e1) e1.textContent = `${curP1.toFixed(1)}%`;
+        if (e2) e2.textContent = `${curP2.toFixed(1)}%`;
+        if (eTag) eTag.textContent = `RAM = ${curRam.toFixed(2)}`;
+        if (eForm) eForm.textContent = `RAM = (${isoObj.iso[0].m} × ${curP1.toFixed(1)}%) + (${isoObj.iso[1].m} × ${curP2.toFixed(1)}%)`;
+        if (eRes) eRes.textContent = `${curRam.toFixed(2)} ${zh ? '(無單位！以 ¹²C = 12.00 為基準)' : '(No units! ¹²C = 12.00 scale)'}`;
+      });
 
       // Element-specific Ch. 5 / Ch. 6 special exam note
       let specialNote = '';
@@ -2405,20 +4711,21 @@
             <span class="causal-step">${grpTxt}</span>
           </div>
           ${specialNote}
-        </div>
-        <div class="card">
-          <div class="dse-box">
-            <div class="dse-box-title">💡 ${zh ? 'Ch. 6 週期表座標密碼與兩大例外' : 'Ch. 6 Periodic Coordinates & 2 Exceptions'}</div>
-            ${zh
-              ? '<strong>週期數 = 佔用電子層數</strong>；<strong>族數 (I–VII) = 最外層電子數</strong> ⇒ 同族元素化學性質<strong>相似 (similar)</strong>。<br>★ <strong>例外</strong>：(1) <strong>H</strong> 不屬任何族；(2) <strong>He (2)</strong> 屬第 0 族 (雙電子組態)！'
-              : '<strong>Period = occupied shells</strong>; <strong>Group (I–VII) = outermost e⁻</strong> ⇒ same group has <strong>similar</strong> chemical properties.<br>★ <strong>Exceptions</strong>: (1) <strong>H</strong> belongs to NO group; (2) <strong>He (2)</strong> is in Group 0 (duplet)!'}
-          </div>
-          <div class="dse-box trap" style="margin-top:10px;">
-            <div class="dse-box-title">⚠️ ${zh ? 'Ch. 5 必考陷阱 (同位素 vs 同族 & RAM)' : 'Ch. 5 Traps (Isotopes vs Group & RAM)'}</div>
-            ${zh
-              ? '1. <strong>同位素</strong>：電子數目相同 ⇒ 化學性質<strong>相同 (same)</strong>，物理性質略有不同。<br>2. <strong>同族元素</strong>：最外層電子數相同 ⇒ 化學性質<strong>相似 (similar)</strong>。<br>3. 相對原子質量 (RAM) 以 <strong>¹²C = 12.00</strong> 為基準，<strong>沒有單位</strong>！'
-              : '1. <strong>Isotopes</strong>: same e⁻ count ⇒ <strong>SAME</strong> chemical properties, slightly different physical properties.<br>2. <strong>Same Group</strong>: same outer e⁻ ⇒ <strong>SIMILAR</strong> chemical properties.<br>3. RAM (¹²C = 12.00 scale) has <strong>NO units</strong>!'}
-          </div>
+          <details class="dse-drawer">
+            <summary>📌 ${zh ? 'HKDSE 核心考點與常見陷阱' : 'HKDSE Key Rules & Common Traps'}</summary>
+            <div class="dse-drawer-body">
+              <div class="dse-box">
+                ${zh
+                  ? '• <strong>週期數 = 佔用電子層數</strong>；<strong>族數 (I–VII) = 最外層電子數</strong>。<br>• <strong>例外</strong>：(1) <strong>H</strong> 不屬任何一族；(2) <strong>He (2)</strong> 屬第 0 族 (滿雙電子組態)。'
+                  : '• <strong>Period = occupied shells</strong>; <strong>Group (I–VII) = outermost e⁻</strong>.<br>• <strong>Exceptions</strong>: (1) <strong>H</strong> belongs to NO group; (2) <strong>He (2)</strong> is in Group 0 (duplet).'}
+              </div>
+              <div class="dse-box trap" style="margin-top:8px;">
+                ${zh
+                  ? '• <strong>同位素</strong>：電子數相同 ⇒ 化學性質<strong>完全相同 (same)</strong>。<br>• <strong>同族元素</strong>：最外層電子數相同 ⇒ 化學性質<strong>相似 (similar)</strong>。<br>• <strong>RAM</strong> 以 <strong>¹²C = 12.00</strong> 為基準，<strong>沒有單位</strong>！'
+                  : '• <strong>Isotopes</strong>: same e⁻ ⇒ <strong>SAME</strong> chemical properties.<br>• <strong>Same Group</strong>: same outer e⁻ ⇒ <strong>SIMILAR</strong> chemical properties.<br>• <strong>RAM</strong> (¹²C = 12.00 scale) has <strong>NO units</strong>!'}
+              </div>
+            </div>
+          </details>
         </div>
       `;
     } else if (state.mode === 'ionic') {
@@ -2434,21 +4741,24 @@
 
       if (sub === 'transfer') {
         const pair = computeIonicPair(state.ionicMetal, state.ionicNonMetal);
-        stageTitle.textContent = zh ? `⚡ 離子鍵電子轉移模擬 · ${pair.formula}` : `⚡ Ionic Electron Transfer · ${pair.formula}`;
-        stageSub.textContent = zh ? '點擊上方週期表的「金屬 (左)」與「非金屬 (右)」配對，或使用預設按鈕（已修正：所有陰離子皆達完整八隅體！）' : 'Click any Metal & Non-metal above, or choose a preset (all anions complete a full 8-e⁻ octet!)';
+        stageTitle.textContent = zh ? `⚡ 課本離子鍵電子圖與電子轉移 · ${pair.formula}` : `⚡ Textbook Ionic Electron Diagram · ${pair.formula}`;
+        stageSub.textContent = zh ? 'Aristo Ch. 7 課本畫法：左邊逐個原子轉移電子 → 右邊 HKDSE 標準方括號電子圖（可切換最外層 / 全部電子層）' : 'Aristo Ch. 7 style: atom-by-atom electron transfer (left) → HKDSE exam bracket diagram (right)';
 
         subWorkbench.innerHTML = `
           ${state.ionicNotice ? `<div class="dse-box trap" style="margin-bottom:10px;">${state.ionicNotice}</div>` : ''}
           <div class="card" style="background:var(--card-sub);">
             <div class="chip-row" style="margin-bottom:10px;">
               <button class="chip" data-ip="Na,Cl">NaCl</button>
+              <button class="chip" data-ip="Li,O">Li₂O</button>
               <button class="chip" data-ip="Na,O">Na₂O</button>
+              <button class="chip" data-ip="Mg,F">MgF₂</button>
               <button class="chip" data-ip="Mg,O">MgO</button>
               <button class="chip" data-ip="Mg,Cl">MgCl₂</button>
               <button class="chip" data-ip="Al,O">Al₂O₃</button>
               <button class="chip" data-ip="Ca,F">CaF₂</button>
               <button class="chip" data-ip="Na,N">Na₃N</button>
-              <button class="chip ${state.ionicAnimOn ? 'bio active' : ''}" id="btnIonicPlay" style="margin-left:auto;">${state.ionicAnimOn ? (zh ? '⏸ 暫停轉移' : '⏸ Pause') : (zh ? '▶ 動畫轉移' : '▶ Animate')}</button>
+              <button class="chip ${state.ionicShellMode === 'all' ? 'warm active' : ''}" id="btnIonicShells" style="margin-left:auto;">${state.ionicShellMode === 'all' ? (zh ? '📘 全部電子層 (Fig 7.7)' : '📘 All Shells (Fig 7.7)') : (zh ? '📘 僅最外層 (考試標準)' : '📘 Outermost Only (Exam)')}</button>
+              <button class="chip ${state.ionicAnimOn ? 'bio active' : ''}" id="btnIonicPlay">${state.ionicAnimOn ? (zh ? '⏸ 暫停轉移' : '⏸ Pause') : (zh ? '▶ 動畫轉移' : '▶ Animate')}</button>
             </div>
             <div class="slider-row">
               <span>${zh ? '手動拖動觀察電子轉移進度' : 'Manual Electron Transfer Scrubber'}</span>
@@ -2461,10 +4771,19 @@
           const [ms, nms] = b.dataset.ip.split(',');
           state.ionicMetal = BY_SYM[ms];
           state.ionicNonMetal = BY_SYM[nms];
+          state.ionicAnimStartT = stage3D.state.t;
           state.ionicNotice = null;
           renderAll();
         }));
-        subWorkbench.querySelector('#btnIonicPlay').addEventListener('click', () => { state.ionicAnimOn = !state.ionicAnimOn; renderAll(); });
+        subWorkbench.querySelector('#btnIonicShells').addEventListener('click', () => {
+          state.ionicShellMode = state.ionicShellMode === 'outer' ? 'all' : 'outer';
+          renderAll();
+        });
+        subWorkbench.querySelector('#btnIonicPlay').addEventListener('click', () => {
+          state.ionicAnimOn = !state.ionicAnimOn;
+          if (state.ionicAnimOn) state.ionicAnimStartT = stage3D.state.t;
+          renderAll();
+        });
         subWorkbench.querySelector('#ionicProg').addEventListener('input', e => {
           state.ionicAnimOn = false;
           state.ionicTransferProgress = Number(e.target.value) / 100;
@@ -2488,14 +4807,16 @@
               <div class="metric-tile"><div class="metric-lbl">${zh ? '陽離子比' : 'Cation Ratio'}</div><div class="metric-num">${pair.nM} × ${pair.mIon}</div></div>
               <div class="metric-tile"><div class="metric-lbl">${zh ? '陰離子比' : 'Anion Ratio'}</div><div class="metric-num">${pair.nNM} × ${pair.nmIon}</div></div>
             </div>
-          </div>
-          <div class="card">
-            <div class="dse-box trap">
-              <div class="dse-box-title">⚠️ ${zh ? 'Ch. 7 畫電子圖 (Dot-and-Cross) 必考失分位' : 'Ch. 7 Dot-and-Cross Traps'}</div>
-              ${zh
-                ? `1. <strong>倍數必寫在方括號前方</strong>：如 <strong>2 [F]⁻、2 [Li]⁺</strong>，<strong>切勿</strong>寫作括號外下標 [F]⁻₂！（Ch. 7 p.78 & Q18）<br>2. <strong>電荷格式必為「數字在先、符號在後」</strong>：如 <strong>2+、2−、3−</strong>，切勿寫 +2 或 −3！（p.75）<br>3. <strong>離子化合物無獨立分子</strong>；且 <strong>NH₄Cl、NH₄NO₃</strong> 雖全由非金屬組成，卻屬<strong>離子化合物</strong>！（p.70 Note 4）<br>4. <strong>Be</strong> 屬第 II 族例外，與非金屬形成共價化合物 (如 BeCl₂)。`
-                : `1. <strong>Multiplier goes IN FRONT</strong> of the bracket: <strong>2 [F]⁻</strong>, <strong>NEVER</strong> as subscript [F]⁻₂! (Ch. 7 p.78)<br>2. <strong>Charge format: number BEFORE sign</strong>: <strong>2+, 2−, 3−</strong> (NEVER +2 or −3!).<br>3. Ionic compounds have <strong>NO molecules</strong>. Classic trap: <strong>NH₄Cl & NH₄NO₃</strong> contain ONLY non-metals yet are <strong>IONIC</strong>!<br>4. <strong>Be</strong> forms covalent compounds (e.g. BeCl₂).`}
-            </div>
+            <details class="dse-drawer">
+              <summary>⚠️ ${zh ? 'HKDSE 電子圖 (Dot-and-Cross) 必記規則' : 'HKDSE Dot-and-Cross Exam Rules'}</summary>
+              <div class="dse-drawer-body">
+                <div class="dse-box trap">
+                  ${zh
+                    ? `1. <strong>倍數寫在方括號前</strong>：如 <strong>2 [F]⁻</strong>（切勿寫作下標 [F]⁻₂）。<br>2. <strong>電荷格式為數字在先</strong>：如 <strong>2+、2−、3−</strong>（切勿寫 +2 或 −3）。<br>3. <strong>離子化合物無分子</strong>；<strong>NH₄Cl、NH₄NO₃</strong> 全由非金屬組成但屬<strong>離子化合物</strong>。<br>4. <strong>Be</strong> 與非金屬形成共價化合物（如 BeCl₂）。`
+                    : `1. <strong>Multiplier IN FRONT</strong> of bracket: <strong>2 [F]⁻</strong> (NEVER [F]⁻₂).<br>2. <strong>Charge: number before sign</strong>: <strong>2+, 2−, 3−</strong>.<br>3. Ionic compounds have <strong>NO molecules</strong>; <strong>NH₄Cl & NH₄NO₃</strong> are <strong>IONIC</strong>.<br>4. <strong>Be</strong> forms covalent compounds (e.g. BeCl₂).`}
+                </div>
+              </div>
+            </details>
           </div>
         `;
       } else if (sub === 'migration') {
@@ -2577,8 +4898,8 @@
                 : '1. <strong>Non-metal cations</strong>: H⁺ & <strong>NH₄⁺</strong>. Transition metals use Roman numerals (Iron(II) vs Iron(III)).<br>2. <strong>Suffixes</strong>: <strong>-ide</strong> (simple + exception <strong>OH⁻</strong> hydroxide); <strong>-ate</strong> (more O: SO₄²⁻, NO₃⁻); <strong>-ite</strong> (less O: SO₃²⁻, NO₂⁻).<br>3. <strong>Brackets</strong>: required when count &gt; 1 (<strong>Ca(OH)₂</strong>); omitted when count = 1 (<strong>MgSO₄</strong>).<br>4. <strong>NO Greek prefixes</strong>: MgF₂ is <strong>magnesium fluoride</strong> (NOT difluoride!).'}
             </div>
             <div class="dse-box good" style="margin-top:8px;">
-              <div class="dse-box-title">🎮 ${zh ? '延伸練習：S3-Chem 離子拼圖' : 'Practice: S3-Chem Ionic Puzzle'}</div>
-              ${zh ? '點擊右上角「🧰 S3-Chem 工具箱」即開 Ionic Compound Puzzle 進行闖關配平！' : 'Open the S3-Chem Toolbox above for Ionic Compound Puzzle!'}
+              <div class="dse-box-title">🎮 ${zh ? '延伸練習：離子化合物配平拼圖' : 'Practice: Ionic Compound Puzzle'}</div>
+              ${zh ? '點擊右上角「🧪 課題實驗與筆記」即開 Ionic Compound Puzzle 進行闖關配平！' : 'Open Topic Labs & Notes above to launch the Ionic Compound Puzzle!'}
             </div>
           </div>
         `;
@@ -2596,17 +4917,46 @@
 
       if (sub === 'covalent') {
         const m = COV_MOLS[state.covMolKey];
-        stageTitle.textContent = zh ? `🔗 共價鍵與配位共價鍵模擬 · ${m.formula}` : `🔗 Covalent & Dative Bonding · ${m.formula}`;
-        stageSub.textContent = zh ? '選擇 12 種課本分子/離子（含 HCl 及 BF₄⁻），對比電子圖、結構式與配位共價鍵' : 'Inspect 12 textbook species (incl. HCl & BF₄⁻): electron diagram, structural formula & dative bond';
+        stageTitle.textContent = zh ? `🔗 課本共價鍵與配位共價鍵電子圖 · ${m.formula}` : `🔗 Textbook Covalent & Dative Electron Diagram · ${m.formula}`;
+        stageSub.textContent = zh ? 'Aristo Ch. 8 課本重疊圓畫法：13 種分子與離子（含 HCl、CCl₄ 及 NH₄⁺ / H₃O⁺ / BF₄⁻ 配位鍵動畫）' : 'Aristo Ch. 8 overlapping-circle style: 13 textbook species (incl. HCl, CCl₄ & animated NH₄⁺ / H₃O⁺ / BF₄⁻)';
 
         subWorkbench.innerHTML = `
           <div class="card" style="background:var(--card-sub);">
             <div class="chip-row">
               ${Object.keys(COV_MOLS).map(k => `<button class="chip ${state.covMolKey === k ? (COV_MOLS[k].dative ? 'warm active' : 'active') : ''}" data-cm="${k}">${COV_MOLS[k].formula}${COV_MOLS[k].dative ? ' ★' : ''}</button>`).join('')}
             </div>
+            ${m.dative ? `
+              <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);">
+                <div class="slider-row">
+                  <span style="font-weight:700;color:var(--warm);">★ ${zh ? '配位共價鍵：孤電子對分享動畫進度 (NH₄⁺ / H₃O⁺ / BF₄⁻)' : 'Dative Bond: Lone-Pair Sharing Progress Scrubber'}</span>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="slider-val" id="datProgVal">${Math.round(state.dativeProgress * 100)}%</span>
+                    <button class="chip ${state.dativeAnimOn ? 'warm active' : ''}" id="btnDatPlay">${state.dativeAnimOn ? (zh ? '⏸ 暫停分享動畫' : '⏸ Pause') : (zh ? '▶ 動畫演示分享' : '▶ Animate')}</button>
+                  </div>
+                </div>
+                <input type="range" id="datProg" min="0" max="100" value="${Math.round(state.dativeProgress * 100)}" />
+              </div>
+            ` : ''}
           </div>
         `;
-        subWorkbench.querySelectorAll('[data-cm]').forEach(b => b.addEventListener('click', () => { state.covMolKey = b.dataset.cm; renderAll(); }));
+        subWorkbench.querySelectorAll('[data-cm]').forEach(b => b.addEventListener('click', () => {
+          state.covMolKey = b.dataset.cm;
+          state.dativeAnimStartT = stage3D.state.t;
+          renderAll();
+        }));
+        const btnDatPlay = subWorkbench.querySelector('#btnDatPlay');
+        if (btnDatPlay) btnDatPlay.addEventListener('click', () => {
+          state.dativeAnimOn = !state.dativeAnimOn;
+          if (state.dativeAnimOn) state.dativeAnimStartT = stage3D.state.t;
+          renderAll();
+        });
+        const datProg = subWorkbench.querySelector('#datProg');
+        if (datProg) datProg.addEventListener('input', e => {
+          state.dativeAnimOn = false;
+          state.dativeProgress = Number(e.target.value) / 100;
+          const lbl = subWorkbench.querySelector('#datProgVal');
+          if (lbl) lbl.textContent = `${e.target.value}%`;
+        });
 
         sidePanel.innerHTML = `
           <div class="card">
@@ -2621,33 +4971,62 @@
               <div class="metric-tile"><div class="metric-lbl">${zh ? '結構式 (不畫 LP)' : 'Structural Formula'}</div><div class="metric-num" style="font-size:13px;color:var(--warm);">${m.structFormula}</div></div>
               <div class="metric-tile"><div class="metric-lbl">${zh ? 'RMM / 式量 (無單位)' : 'RMM / Formula Mass'}</div><div class="metric-num" style="font-size:13px;color:var(--bio);">${m.rmm}</div></div>
             </div>
-          </div>
-          <div class="card">
-            <div class="dse-box good">
-              <div class="dse-box-title">📖 ${zh ? 'Ch. 8.1 共價鍵標準定義 (p.106)' : 'Ch. 8.1 Exact Definition (p.106)'}</div>
-              ${zh
-                ? '共價鍵是<strong>共用電子（帶負電）</strong>與兩個鍵合原子的<strong>原子核（帶正電）</strong>之間的<strong>靜電引力</strong>（屬<strong>方向性鍵 directional</strong>，只作用於兩個鍵合原子之間）。'
-                : 'Electrostatic attraction between the <strong>shared electrons (negatively charged)</strong> and the <strong>two nuclei (positively charged)</strong> of the bonded atoms. It is <strong>directional</strong>!'}
-            </div>
-            <div class="dse-box" style="margin-top:8px;">
-              <div class="dse-box-title">⭐ ${zh ? 'DSE 必考：配位共價鍵 (Dative Covalent Bond)' : 'HKDSE Must-Know: Dative Covalent Bond'}</div>
-              ${zh
-                ? '條件：(1) 供體有<strong>孤電子對</strong>（如 NH₃ 的 N、H₂O 的 O、F⁻）；(2) 受體有<strong>空最外層軌域</strong>（如 H⁺、BF₃）。<br>表示法：電子圖用兩個相同符號 (•• 或 ××)，結構式用箭頭 <strong>N → H、O → H、F → B</strong>。'
-                : 'Requirement: (1) Donor with a <strong>lone pair</strong> (NH₃, H₂O, F⁻); (2) Acceptor with an <strong>empty orbital</strong> (H⁺, BF₃). Shown as <strong>N → H, O → H, F → B</strong>.'}
-            </div>
+            <details class="dse-drawer">
+              <summary>📖 ${zh ? '共價鍵與配位共價鍵考評要點' : 'Covalent & Dative Bond Key Rules'}</summary>
+              <div class="dse-drawer-body">
+                <div class="dse-box good">
+                  ${zh
+                    ? '<strong>共價鍵定義</strong>：<strong>共用電子（負電）</strong>與兩個鍵合原子的<strong>原子核（正電）</strong>之間的方向性靜電引力。'
+                    : '<strong>Covalent bond</strong>: directional electrostatic attraction between the <strong>shared electrons (−)</strong> and the <strong>two nuclei (+)</strong> of the bonded atoms.'}
+                </div>
+                <div class="dse-box" style="margin-top:8px;">
+                  ${zh
+                    ? '<strong>配位共價鍵</strong>：(1) 供體擁有<strong>孤電子對</strong>（NH₃、H₂O、F⁻）；(2) 受體最外電子層有<strong>空位</strong>（未達穩定雙電子／八隅體，如 H⁺、BF₃）。結構式以箭頭表示：<strong>N → H、O → H、F → B</strong>。'
+                    : '<strong>Dative covalent bond</strong>: (1) Donor with a <strong>lone pair</strong> (NH₃, H₂O, F⁻); (2) Acceptor with a <strong>vacant site in its outermost shell</strong> (H⁺, BF₃). Shown as <strong>N → H, O → H, F → B</strong>.'}
+                </div>
+              </div>
+            </details>
           </div>
         `;
       } else if (sub === 'metallic') {
-        stageTitle.textContent = zh ? '🧲 金屬鍵：離域電子海與延展性模擬 (Ch. 7.1)' : '🧲 Metallic Bonding: Sea of Delocalised Electrons';
-        stageSub.textContent = zh ? '測試外力敲擊 (滑移不斷裂) 與接通電源 (離域電子定向移動)' : 'Test hammering (malleability) and voltage (delocalised electron drift)';
+        stageTitle.textContent = zh ? '🧲 由金屬原子構成金屬鍵：離域電子海模擬 (Ch. 7.1)' : '🧲 From Metal Atoms to Metallic Bond: Sea of Delocalised e⁻';
+        stageSub.textContent = zh ? '先觀察中性金屬原子如何釋出最外層電子形成金屬鍵，再測試外力敲擊（展性）與接通電源（導電）' : 'Watch neutral metal atoms release outer e⁻ to form a metallic bond, then test hammering & conductivity';
         subWorkbench.innerHTML = `
-          <div class="card" style="background:var(--card-sub);display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="chip ${state.metalHammer ? 'warm active' : ''}" id="btnMetHam">🔨 ${zh ? '外力敲擊測試 (延展性)' : 'Hammer Test (Malleability)'}</button>
-            <button class="chip ${state.metalVoltage ? 'bio active' : ''}" id="btnMetVolt">⚡ ${zh ? '接通電源 (導電測試)' : 'Apply Voltage (Conductivity)'}</button>
+          <div class="card" style="background:var(--card-sub);">
+            <div class="chip-row" style="margin-bottom:10px;">
+              <button class="chip ${state.metalFormAnim ? 'active' : ''}" id="btnMetForm">🌱 ${state.metalFormAnim ? (zh ? '⏸ 暫停成鍵動畫' : '⏸ Pause Bond Formation') : (zh ? '▶ 演示：由金屬原子形成金屬鍵' : '▶ Replay: Atoms → Metallic Bond')}</button>
+              <button class="chip ${state.metalHammer ? 'warm active' : ''}" id="btnMetHam">🔨 ${zh ? '外力敲擊測試 (展性與延性)' : 'Hammer Test (Malleability)'}</button>
+              <button class="chip ${state.metalVoltage ? 'bio active' : ''}" id="btnMetVolt">⚡ ${zh ? '接通電源 (導電測試)' : 'Apply Voltage (Conductivity)'}</button>
+            </div>
+            <div class="slider-row">
+              <span>${zh ? '手動觀察成鍵過程：0% 中性金屬原子 → 100% 金屬陽離子 + 離域電子海' : 'Bond Formation Scrubber: 0% Neutral Metal Atoms → 100% Metal Ions + Delocalised e⁻ Sea'}</span>
+              <span class="slider-val" id="metFormVal">${Math.round((state.metalFormProg ?? 1) * 100)}%</span>
+            </div>
+            <input type="range" id="metFormRange" min="0" max="100" value="${Math.round((state.metalFormProg ?? 1) * 100)}" />
           </div>
         `;
-        subWorkbench.querySelector('#btnMetHam').addEventListener('click', () => { state.metalHammer = !state.metalHammer; renderAll(); });
-        subWorkbench.querySelector('#btnMetVolt').addEventListener('click', () => { state.metalVoltage = !state.metalVoltage; renderAll(); });
+        subWorkbench.querySelector('#btnMetForm').addEventListener('click', () => {
+          state.metalFormAnim = !state.metalFormAnim;
+          if (!state.metalFormAnim) state.metalFormProg = 1;
+          else { state.metalHammer = false; state.metalVoltage = false; state.metalAnimStartT = stage3D.state.t; }
+          renderAll();
+        });
+        subWorkbench.querySelector('#metFormRange').addEventListener('input', e => {
+          state.metalFormAnim = false;
+          state.metalFormProg = Number(e.target.value) / 100;
+          const lbl = subWorkbench.querySelector('#metFormVal');
+          if (lbl) lbl.textContent = `${e.target.value}%`;
+        });
+        subWorkbench.querySelector('#btnMetHam').addEventListener('click', () => {
+          state.metalFormAnim = false; state.metalFormProg = 1;
+          state.metalHammer = !state.metalHammer;
+          renderAll();
+        });
+        subWorkbench.querySelector('#btnMetVolt').addEventListener('click', () => {
+          state.metalFormAnim = false; state.metalFormProg = 1;
+          state.metalVoltage = !state.metalVoltage;
+          renderAll();
+        });
 
         sidePanel.innerHTML = `
           <div class="card">
@@ -2681,24 +5060,27 @@
               <div class="dse-box-title">${item.isRmm ? '✓ ' + (zh ? '適用相對分子質量 (RMM) & 式量' : 'RMM & Formula Mass VALID') : '⚠️ ' + (zh ? '只適用「式量 (Formula mass)」！' : 'FORMULA MASS ONLY!')}</div>
               ${zh ? item.noteZh : item.noteEn}
             </div>
-            <div style="margin-top:10px;overflow-x:auto;">
-              <table class="chem-table">
-                <thead>
-                  <tr>
-                    <th>${zh ? '物質類別 (Table 8.6)' : 'Substance Type'}</th>
-                    <th>${zh ? '組成粒子 (Fig 8.10)' : 'Constituent Particles'}</th>
-                    <th>${zh ? '主要化學鍵' : 'Bonding'}</th>
-                    <th>${zh ? '方向性' : 'Directionality'}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td>${zh ? '金屬 (如 Cu, Na)' : 'Metals'}</td><td>${zh ? '原子 / 金屬離子＋離域 e⁻' : 'Atoms (ions + deloc. e⁻)'}</td><td>${zh ? '金屬鍵' : 'Metallic'}</td><td>${zh ? '非方向性' : 'Non-directional'}</td></tr>
-                  <tr><td>${zh ? '非金屬 (如 O₂, S₈；C 除外)' : 'Non-metals'}</td><td>${zh ? '分子 (C 為原子)' : 'Molecules (C: atoms)'}</td><td>${zh ? '共價鍵' : 'Covalent'}</td><td>${zh ? '方向性 ★' : 'Directional ★'}</td></tr>
-                  <tr><td>${zh ? '共價化合物 (如 H₂O, CO₂)' : 'Covalent compounds'}</td><td>${zh ? '分子 (Molecules)' : 'Molecules'}</td><td>${zh ? '共價鍵' : 'Covalent'}</td><td>${zh ? '方向性 ★' : 'Directional ★'}</td></tr>
-                  <tr><td>${zh ? '離子化合物 (如 NaCl, <strong>NH₄NO₃</strong>)' : 'Ionic (incl. <strong>NH₄NO₃</strong>)'}</td><td>${zh ? '離子 (Ions · 無分子!)' : 'Ions (NO molecules!)'}</td><td>${zh ? '離子鍵' : 'Ionic'}</td><td>${zh ? '非方向性' : 'Non-directional'}</td></tr>
-                </tbody>
-              </table>
-            </div>
+            <details class="dse-drawer workbench-extra">
+              <summary>📋 ${zh ? '物質組成粒子與化學鍵總結表' : 'Constituent Particles & Bonding Summary'}</summary>
+              <div class="dse-drawer-body" style="overflow-x:auto;">
+                <table class="chem-table">
+                  <thead>
+                    <tr>
+                      <th>${zh ? '物質類別' : 'Substance Type'}</th>
+                      <th>${zh ? '組成粒子' : 'Constituent Particles'}</th>
+                      <th>${zh ? '主要化學鍵' : 'Bonding'}</th>
+                      <th>${zh ? '方向性' : 'Directionality'}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>${zh ? '金屬 (如 Cu, Na)' : 'Metals'}</td><td>${zh ? '金屬離子＋離域 e⁻' : 'Metal ions + delocalised e⁻'}</td><td>${zh ? '金屬鍵' : 'Metallic'}</td><td>${zh ? '非方向性' : 'Non-directional'}</td></tr>
+                    <tr><td>${zh ? '非金屬 (如 O₂, S₈；C 除外)' : 'Non-metals'}</td><td>${zh ? '分子 (C 為原子)' : 'Molecules (C: atoms)'}</td><td>${zh ? '共價鍵' : 'Covalent'}</td><td>${zh ? '方向性 ★' : 'Directional ★'}</td></tr>
+                    <tr><td>${zh ? '共價化合物 (如 H₂O, CO₂)' : 'Covalent compounds'}</td><td>${zh ? '分子 (Molecules)' : 'Molecules'}</td><td>${zh ? '共價鍵' : 'Covalent'}</td><td>${zh ? '方向性 ★' : 'Directional ★'}</td></tr>
+                    <tr><td>${zh ? '離子化合物 (如 NaCl, <strong>NH₄NO₃</strong>)' : 'Ionic (incl. <strong>NH₄NO₃</strong>)'}</td><td>${zh ? '離子 (Ions · 無分子!)' : 'Ions (NO molecules!)'}</td><td>${zh ? '離子鍵' : 'Ionic'}</td><td>${zh ? '非方向性' : 'Non-directional'}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
           </div>
         `;
         subWorkbench.querySelectorAll('[data-rmm]').forEach(b => b.addEventListener('click', () => { state.rmmKey = b.dataset.rmm; renderAll(); }));
@@ -2795,7 +5177,8 @@
       } else {
         stageTitle.textContent = `💎 ${zh ? s.nameZh : s.nameEn}`;
         stageSub.textContent = zh ? '拖曳旋轉 3D 結構 · 切換 8 種課本物質（含 CsCl 8:8 與乾冰 CO₂），並檢視 Table 9.2 與十大陷阱' : 'Drag to rotate 3D structure · Explore 8 textbook models (incl. CsCl 8:8 & dry ice CO₂), Table 9.2 & traps';
-        stageToolbar.innerHTML = subTabsHtml + Object.keys(STRUCTURES).map(k => `<button class="chip ${state.structKey === k ? 'active' : ''}" data-sk="${k}">${k}</button>`).join('');
+        const fmtStructLbl = k => k.replace(/(\d+)/g, '<sub>$1</sub>');
+        stageToolbar.innerHTML = subTabsHtml + Object.keys(STRUCTURES).map(k => `<button class="chip ${state.structKey === k ? 'active' : ''}" data-sk="${k}">${fmtStructLbl(k)}</button>`).join('');
         stageToolbar.querySelectorAll('[data-sk]').forEach(b => b.addEventListener('click', () => {
           state.structKey = b.dataset.sk;
           state.structTemp = STRUCTURES[b.dataset.sk].defaultTemp !== undefined ? STRUCTURES[b.dataset.sk].defaultTemp : 25;
@@ -2822,28 +5205,28 @@
                 </thead>
                 <tbody>
                   <tr><td><strong>${zh ? '例子' : 'Examples'}</strong></td><td>Na, Cu, Fe, W, <strong>Hg ★</strong></td><td>NaCl, CsCl, MgO, NaH, NH₄NO₃</td><td>Diamond, <strong>Graphite ★</strong>, SiO₂, Si, SiC, BN</td><td>I₂, CO₂, H₂O, HCl, NH₃, S₈, P₄, <strong>${zh ? '聚合物' : 'Polymers'}</strong></td></tr>
-                  <tr><td><strong>${zh ? '維繫引力' : 'Forces'}</strong></td><td>${zh ? '強金屬鍵' : 'Strong metallic'}</td><td>${zh ? '強離子鍵' : 'Strong ionic'}</td><td>${zh ? '強共價鍵網絡（石墨層間 VDW）' : 'Strong covalent (VDW between graphite layers)'}</td><td>${zh ? '分子間弱范德華力' : 'Weak VDW between molecules'}</td></tr>
+                  <tr><td><strong>${zh ? '粒子與維繫引力' : 'Forces & Particles'}</strong></td><td>${zh ? '<strong>金屬陽離子</strong>與<strong>離域電子海</strong>之間的強金屬鍵' : 'Strong metallic bonds between <strong>metal cations</strong> & <strong>sea of delocalised e⁻</strong>'}</td><td>${zh ? '<strong>正負離子</strong>之間的強離子鍵' : 'Strong ionic bonds between <strong>oppositely charged ions</strong>'}</td><td>${zh ? '<strong>原子</strong>之間的強共價鍵網絡（石墨<strong>層與層之間</strong>為弱范德華力）' : 'Strong covalent bonds between <strong>atoms</strong> (weak VDW between <strong>layers</strong> in graphite)'}</td><td>${zh ? '分子內<strong>原子間</strong>為強共價鍵；<strong>分子之間</strong>為弱范德華力' : '<strong>Strong covalent bonds</strong> between atoms within molecules; <strong>weak VDW forces</strong> between molecules'}</td></tr>
                   <tr><td><strong>${zh ? '常溫狀態' : 'State (r.t.p.)'}</strong></td><td>${zh ? '固體（<strong>Hg 液體 ★</strong>）' : 'Solid (<strong>Hg liquid ★</strong>)'}</td><td>${zh ? '固體' : 'Solid'}</td><td>${zh ? '固體' : 'Solid'}</td><td>${zh ? '氣體 / 液體 / 固體' : 'Gas / liquid / solid'}</td></tr>
                   <tr><td><strong>${zh ? '熔點' : 'm.p.'}</strong></td><td>${zh ? '高（Hg −39°C 例外）' : 'High (Hg −39°C)'}</td><td>${zh ? '高' : 'High'}</td><td>${zh ? '極高' : 'Very high'}</td><td>${zh ? '低' : 'Low'}</td></tr>
-                  <tr><td><strong>${zh ? '硬度' : 'Hardness'}</strong></td><td>${zh ? '堅硬、具延展性' : 'Hard, malleable & ductile'}</td><td>${zh ? '堅硬但脆' : 'Hard & brittle'}</td><td>${zh ? '極硬（<strong>石墨軟且脆</strong>）' : 'Very hard (<strong>graphite soft & brittle</strong>)'}</td><td>${zh ? '固體通常易碎 (usually brittle)' : 'Solids usually brittle'}</td></tr>
-                  <tr><td><strong>${zh ? '溶於水' : 'In water'}</strong></td><td>${zh ? '不溶（部分反應）' : 'Insoluble'}</td><td>${zh ? '多數溶（BaSO₄/AgCl/CaCO₃ 不溶）' : 'Usually soluble (exc. BaSO₄/AgCl)'}</td><td>${zh ? '不溶' : 'Insoluble'}</td><td>${zh ? '多數不溶／微溶（I₂ 棕色；糖/HCl 溶）' : 'Usually insol./sl. sol.'}</td></tr>
-                  <tr><td><strong>${zh ? '溶於有機溶劑' : 'In org. solvents'}</strong></td><td>${zh ? '不溶' : 'Insoluble'}</td><td>${zh ? '<strong>全部不溶</strong>' : '<strong>All insoluble</strong>'}</td><td>${zh ? '不溶' : 'Insoluble'}</td><td>${zh ? '多數易溶（I₂ 庚烷紫色）' : 'Usually soluble (I₂ purple)'}</td></tr>
+                  <tr><td><strong>${zh ? '硬度' : 'Hardness'}</strong></td><td>${zh ? '堅硬、具展性及延性（<strong>第 I 族鹼金屬質軟 ★</strong>）' : 'Hard, malleable & ductile (<strong>Group I metals are soft ★</strong>)'}</td><td>${zh ? '堅硬但脆' : 'Hard & brittle'}</td><td>${zh ? '極硬（<strong>石墨軟且脆</strong>）' : 'Very hard (<strong>graphite soft & brittle</strong>)'}</td><td>${zh ? '固體通常易碎 (usually brittle)' : 'Solids usually brittle'}</td></tr>
+                  <tr><td><strong>${zh ? '溶於水' : 'In water'}</strong></td><td>${zh ? '不溶（部分反應）' : 'Insoluble'}</td><td>${zh ? '通常溶於水' : 'Usually soluble'}</td><td>${zh ? '不溶' : 'Insoluble'}</td><td>${zh ? '多數不溶／微溶（I₂ 棕色；糖/HCl 溶）' : 'Usually insol./sl. sol.'}</td></tr>
+                  <tr><td><strong>${zh ? '溶於有機溶劑' : 'In org. solvents'}</strong></td><td>${zh ? '不溶' : 'Insoluble'}</td><td>${zh ? '通常不溶' : 'Usually insoluble'}</td><td>${zh ? '不溶' : 'Insoluble'}</td><td>${zh ? '多數易溶（I₂ 庚烷紫色）' : 'Usually soluble (I₂ purple)'}</td></tr>
                   <tr><td><strong>${zh ? '導電性' : 'Conductivity'}</strong></td><td>${zh ? '固 / 液態皆導電（離域 e⁻）' : 'Solid & molten (delocalised e⁻)'}</td><td>${zh ? '固態 ✗；熔融 / 水溶 ✓（自由離子）' : 'Solid ✗; molten/aq ✓ (mobile ions)'}</td><td>${zh ? '不導電（<strong>石墨固態導電 ★</strong>）' : 'Non-conductor (<strong>graphite ✓ ★</strong>)'}</td><td>${zh ? '不導電（<strong>HCl/NH₃ 水溶液 ✓ ★</strong>）' : 'Non-conductor (<strong>HCl/NH₃ aq ✓ ★</strong>)'}</td></tr>
                 </tbody>
               </table>
 
               <div class="card-head" style="margin-top:14px;">
-                <h3 class="card-title">🪨 ${zh ? 'Table 9.3 碳同素異形體對照（含石墨烯 vs 石墨烷）' : 'Carbon Allotropes Comparison (incl. Graphene vs Graphane)'}</h3>
+                <h3 class="card-title">🪨 ${zh ? '碳同素異形體（金剛石、石墨、石墨烯）與石墨烷（化合物）對照' : 'Carbon Allotropes (Diamond, Graphite, Graphene) vs Graphane (Compound)'}</h3>
               </div>
               <table class="chem-table">
                 <thead>
                   <tr><th>${zh ? '物質' : 'Substance'}</th><th>${zh ? '每個 C 成鍵數' : 'Bonds / C'}</th><th>${zh ? '離域電子' : 'Delocalised e⁻'}</th><th>${zh ? '導電性' : 'Conducts?'}</th><th>${zh ? '關鍵特徵與用途' : 'Key Features & Uses'}</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td><strong>${zh ? 'Diamond 金剛石' : 'Diamond'}</strong></td><td>${zh ? '4 C (四面體)' : '4 C (tetrahedral)'}</td><td>0</td><td>✗</td><td>${zh ? '極硬、m.p. 3550°C；鑽頭、玻璃切割器' : 'Hardest, 3550°C; drill bits, cutters'}</td></tr>
-                  <tr><td><strong>${zh ? 'Graphite 石墨' : 'Graphite'}</strong></td><td>${zh ? '3 C (多層六角)' : '3 C (hexagonal layers)'}</td><td>1</td><td>✓</td><td>${zh ? '黑色、軟滑但脆、3730°C；電極（非電線！）' : 'Black, soft & brittle, 3730°C; electrodes (NOT wires!)'}</td></tr>
-                  <tr><td><strong>${zh ? 'Graphene 石墨烯' : 'Graphene'}</strong></td><td>${zh ? '3 C (<strong>單層</strong>六角)' : '3 C (<strong>single</strong> hex layer)'}</td><td>1</td><td>✓</td><td>${zh ? '單層巨型共價；極強、比鋼低密度、抗腐蝕' : 'Single layer giant covalent; very strong, low density'}</td></tr>
-                  <tr><td><strong>${zh ? 'Graphane 石墨烷' : 'Graphane'}</strong></td><td>3 C + 1 H</td><td>0</td><td>✗ (${zh ? '絕緣' : 'Insulator'})</td><td>${zh ? '石墨烯加氫產物，無離域電子 (p.171 Q11)' : 'Hydrogenated graphene, no delocalised e⁻ (p.171 Q11)'}</td></tr>
+                  <tr><td><strong>${zh ? 'Diamond 金剛石' : 'Diamond'}</strong></td><td>${zh ? '4 C (四面體)' : '4 C (tetrahedral)'}</td><td>0</td><td>✗</td><td>${zh ? '碳同素異形體；極硬、m.p. 3550°C；鑽頭、玻璃切割器' : 'Carbon allotrope; hardest, 3550°C; drill bits, cutters'}</td></tr>
+                  <tr><td><strong>${zh ? 'Graphite 石墨' : 'Graphite'}</strong></td><td>${zh ? '3 C (多層六角)' : '3 C (hexagonal layers)'}</td><td>1</td><td>✓</td><td>${zh ? '碳同素異形體；黑色、軟滑但脆、3730°C；電極（非電線！）' : 'Carbon allotrope; black, soft & brittle, 3730°C; electrodes (NOT wires!)'}</td></tr>
+                  <tr><td><strong>${zh ? 'Graphene 石墨烯' : 'Graphene'}</strong></td><td>${zh ? '3 C (<strong>單層</strong>六角)' : '3 C (<strong>single</strong> hex layer)'}</td><td>1</td><td>✓</td><td>${zh ? '碳同素異形體（純碳單層巨型共價）；極強、比鋼低密度、抗腐蝕' : 'Carbon allotrope (pure-C single layer giant covalent); very strong, low density'}</td></tr>
+                  <tr><td><strong>${zh ? 'Graphane 石墨烷' : 'Graphane'}</strong> <span class="tag warm" style="font-size:10px;padding:1px 6px;">${zh ? '化合物，非同素異形體' : 'Compound, NOT allotrope'}</span></td><td>3 C + 1 H</td><td>0</td><td>✗ (${zh ? '絕緣' : 'Insulator'})</td><td>${zh ? '石墨烯加氫產物 (CH)ₙ — 共價化合物（非碳同素異形體！），無離域電子 (p.171 Q11)' : 'Hydrogenated graphene (CH)ₙ — covalent compound (NOT a carbon allotrope), no delocalised e⁻ (p.171 Q11)'}</td></tr>
                 </tbody>
               </table>
             </div>
@@ -2859,11 +5242,11 @@
             </div>
           `;
         } else {
-          // Clickable 8-substance comparison table (with solubility columns!)
+          // Clickable 8-substance comparison table (neatly hidden during Tour Focus Mode so 3D lattice shines!)
           subWorkbench.innerHTML = `
-            <div class="card" style="background:var(--card-sub);overflow-x:auto;">
+            <div class="card workbench-extra" style="background:var(--card-sub);overflow-x:auto;">
               <div class="card-head">
-                <h3 class="card-title">📊 ${zh ? '8 種經典晶體結構性質總覽（點擊列即時切換 3D 模型）' : '8 Classic Structures Comparison (Click any row to inspect 3D)'}</h3>
+                <h3 class="card-title">📊 ${zh ? '8 種經典晶體結構快速切換（點擊列檢視 3D 模型）' : '8 Classic Structures Quick Switch (Click any row)'}</h3>
               </div>
               <table class="chem-table">
                 <thead>
@@ -2880,7 +5263,7 @@
                 <tbody>
                   ${Object.values(STRUCTURES).map(st => `
                     <tr class="clickable ${st.key === state.structKey ? 'active-row' : ''}" data-row="${st.key}">
-                      <td><strong>${st.key}</strong></td>
+                      <td><strong>${fmtStructLbl(st.key)}</strong></td>
                       <td>${zh ? st.nameZh.split('(')[1].replace(')', '') : st.nameEn.split('(')[1].replace(')', '')}</td>
                       <td class="mono">${st.mp} °C</td>
                       <td>${st.condS ? '✓' : '✗'} / ${st.condL ? '✓' : '✗'}</td>
@@ -2915,28 +5298,28 @@
                 <button class="chip ${state.structVolt ? 'bio active' : ''}" id="stVolt">⚡ ${zh ? '導電測試' : 'Conductivity'}</button>
                 <button class="chip ${state.structMolten ? 'active' : ''}" id="stMelt">🔥 ${s.sublimes ? (zh ? '常溫 25°C (昇華)' : '25°C (Sublime)') : (zh ? '熔融 / 水溶液' : 'Molten / Aq')}</button>
               </div>
-            </div>
-            <div class="card">
-              ${s.coordZh ? `<div class="dse-box"><div class="dse-box-title">🧊 ${zh ? '晶格與配位結構' : 'Lattice & Coordination'}</div>${zh ? s.coordZh : s.coordEn}</div>` : ''}
-              <div class="dse-box" style="margin-top:8px;">
-                <div class="dse-box-title">🔗 ${zh ? '微觀引力' : 'Forces Present'}</div>
-                ${zh ? s.forceZh : s.forceEn}
+              <div class="dse-box good" style="margin-top:12px;">
+                <div class="dse-box-title">🔗 ${zh ? '核心結構與導電性' : 'Bonding & Conductivity'}</div>
+                <div><strong>${zh ? '引力：' : 'Forces: '}</strong>${zh ? s.forceZh : s.forceEn}</div>
+                <div style="margin-top:4px;"><strong>${zh ? '導電：' : 'Conductivity: '}</strong>${zh ? s.condExplainZh : s.condExplainEn}</div>
               </div>
-              <div class="dse-box good" style="margin-top:8px;">
-                <div class="dse-box-title">🔨 ${zh ? '敲擊 / 加熱微觀解釋' : 'Mechanical / Heating'}</div>
-                ${zh ? s.hammerZh : s.hammerEn}
-              </div>
-              <div class="dse-box" style="margin-top:8px;">
-                <div class="dse-box-title">💧 ${zh ? '溶解度（水 vs 有機溶劑）' : 'Solubility (Water vs Organic)'}</div>
-                <strong>${zh ? '水：' : 'Water: '}</strong>${zh ? s.solWaterZh : s.solWaterEn}<br>
-                <strong>${zh ? '有機溶劑：' : 'Organic: '}</strong>${zh ? s.solOrgZh : s.solOrgEn}
-              </div>
-              <div class="dse-box" style="margin-top:8px;">
-                <div class="dse-box-title">⚡ ${zh ? '導電微觀解釋 (DSE 評分關鍵詞)' : 'Conductivity Keywords'}</div>
-                ${zh ? s.condExplainZh : s.condExplainEn}
-              </div>
-              ${s.useZh ? `<div class="dse-box good" style="margin-top:8px;"><div class="dse-box-title">🛠️ ${zh ? '日常用途 (Ch. 9.8)' : 'Everyday Uses (Ch. 9.8)'}</div>${zh ? s.useZh : s.useEn}</div>` : ''}
-              ${s.trapZh ? `<div class="dse-box trap" style="margin-top:8px;"><div class="dse-box-title">⚠️ ${zh ? 'Ch. 9 DSE 陷阱 / 課本備註' : 'Ch. 9 Trap / Note'}</div>${zh ? s.trapZh : s.trapEn}</div>` : ''}
+              <details class="dse-drawer">
+                <summary>📌 ${zh ? '展開詳細微觀解釋、溶解度與考評陷阱' : 'More Details: Lattice, Solubility & Traps'}</summary>
+                <div class="dse-drawer-body">
+                  ${s.coordZh ? `<div class="dse-box"><div class="dse-box-title">🧊 ${zh ? '晶格排列' : 'Lattice Arrangement'}</div>${zh ? s.coordZh : s.coordEn}</div>` : ''}
+                  <div class="dse-box good" style="margin-top:8px;">
+                    <div class="dse-box-title">🔨 ${zh ? '機械與受熱表現' : 'Mechanical & Heating'}</div>
+                    ${zh ? s.hammerZh : s.hammerEn}
+                  </div>
+                  <div class="dse-box" style="margin-top:8px;">
+                    <div class="dse-box-title">💧 ${zh ? '溶解度' : 'Solubility'}</div>
+                    <strong>${zh ? '水：' : 'Water: '}</strong>${zh ? s.solWaterZh : s.solWaterEn}<br>
+                    <strong>${zh ? '有機溶劑：' : 'Organic: '}</strong>${zh ? s.solOrgZh : s.solOrgEn}
+                  </div>
+                  ${s.useZh ? `<div class="dse-box good" style="margin-top:8px;"><div class="dse-box-title">🛠️ ${zh ? '常見用途' : 'Uses'}</div>${zh ? s.useZh : s.useEn}</div>` : ''}
+                  ${s.trapZh ? `<div class="dse-box trap" style="margin-top:8px;"><div class="dse-box-title">⚠️ ${zh ? 'HKDSE 陷阱' : 'HKDSE Trap'}</div>${zh ? s.trapZh : s.trapEn}</div>` : ''}
+                </div>
+              </details>
             </div>
           `;
           sidePanel.querySelector('#stTemp').addEventListener('input', e => {
@@ -3034,9 +5417,9 @@
 
       sidePanel.innerHTML = `
         <div class="card">
-          <h3 class="card-title">🏆 ${zh ? '進階自測資源' : 'More Practice'}</h3>
-          <p class="card-sub">${zh ? `完成本頁 ${CLICK_QUIZ.length + MCQ_QUIZ.length} 題精選導讀測驗後，可直接打開 S3-Chem 40 題完整題庫及 Atom Ninja 街機鞏固記憶！` : `After finishing the ${CLICK_QUIZ.length + MCQ_QUIZ.length} guided questions here, try the 40-question S3-Chem bank and Atom Ninja arcade!`}</p>
-          <button class="tour-cta" style="width:100%;justify-content:center;margin-top:8px;" id="openToolsFromQuiz">🧰 ${zh ? '開啟 S3-Chem 40 題庫與工具' : 'Open S3-Chem 40-Q Bank'}</button>
+          <h3 class="card-title">🏆 ${zh ? '分課題延伸練習與筆記' : 'More Topic Practice'}</h3>
+          <p class="card-sub">${zh ? `完成本頁 ${CLICK_QUIZ.length + MCQ_QUIZ.length} 題精選導讀測驗後，可直接打開「課題實驗與筆記」挑戰 Topic II 40 題完整題庫及 Atom Ninja 街機！` : `After finishing the ${CLICK_QUIZ.length + MCQ_QUIZ.length} guided questions here, open Topic Labs & Notes for the Topic II 40-Q bank and Atom Ninja arcade!`}</p>
+          <button class="tour-cta" style="width:100%;justify-content:center;margin-top:8px;" id="openToolsFromQuiz">🧪 ${zh ? '開啟課題實驗與 40 題庫' : 'Open Topic Labs & 40-Q Bank'}</button>
         </div>
       `;
       sidePanel.querySelector('#openToolsFromQuiz').addEventListener('click', () => toolbox.open());
@@ -3045,6 +5428,7 @@
 
   function resetQuiz(sub) {
     state.quizSub = sub;
+    state.ptCollapsed = (sub !== 'click');
     state.quizIdx = 0;
     state.quizScore = 0;
     state.quizAnswered = false;
@@ -3117,399 +5501,765 @@
     }
   }
 
+  // ---------- Interactive 8-Step Story Journey Roadmap & Friendly 3D Legend ----------
+  const STORY_STEPS = [
+    {
+      idx: 0, act: 1,
+      shortZh: '認識一粒原子', shortEn: '1 Atom',
+      bridgeZh: '故事第 1 章（起點）：認識原子核 (p⁺, n⁰) 與電子層排布 —— 為何最外層未滿的原子渴望成鍵？',
+      bridgeEn: 'Story Ch. 1 (Origin): Inside one atom (nucleus p⁺/n⁰ & shells) — why atoms with incomplete outer shells seek bonding!'
+    },
+    {
+      idx: 1, act: 2,
+      shortZh: '構成金屬鍵', shortEn: 'Metallic Bond',
+      bridgeZh: '故事第 2 章（成鍵之路一）：金屬原子群聚時釋出最外層電子 → 金屬陽離子與離域電子海形成非方向性「金屬鍵」！',
+      bridgeEn: 'Story Ch. 2 (Bond Path 1): Metal atoms release outer e⁻ → positive metal ions + sea of delocalised e⁻ form a metallic bond!'
+    },
+    {
+      idx: 2, act: 2,
+      shortZh: '離子鍵與化合物', shortEn: 'Ionic Bond',
+      bridgeZh: '故事第 3 章（成鍵之路二）：金屬把電子轉移給非金屬 → 形成正負離子，靠靜電引力構成「離子鍵與離子化合物」！',
+      bridgeEn: 'Story Ch. 3 (Bond Path 2): Metal atoms transfer e⁻ to non-metal atoms → oppositely charged ions form an ionic compound!'
+    },
+    {
+      idx: 3, act: 2,
+      shortZh: '共價鍵與化合物', shortEn: 'Covalent Bond',
+      bridgeZh: '故事第 4 章（成鍵之路三）：非金屬原子互相共用最外層電子 → 共用電子與兩原子核形成方向性「共價鍵與共價化合物」！',
+      bridgeEn: 'Story Ch. 4 (Bond Path 3): Non-metal atoms share outer e⁻ → shared electrons attract both nuclei to form covalent molecules!'
+    },
+    {
+      idx: 4, act: 3,
+      shortZh: '巨型金屬結構', shortEn: 'Giant Metallic',
+      bridgeZh: '故事第 5 章（建構物質一）：無方向性的金屬鍵將萬億金屬陽離子規則排列於離域電子海中 → 構成「巨型金屬結構」！',
+      bridgeEn: 'Story Ch. 5 (Structure 1): Metallic bonds pack metal cations regularly in a 3D delocalised e⁻ sea → Giant Metallic Structure!'
+    },
+    {
+      idx: 5, act: 3,
+      shortZh: '巨型離子結構', shortEn: 'Giant Ionic',
+      bridgeZh: '故事第 6 章（建構物質二）：正負離子以強離子鍵三維交替排列（並無獨立分子！）→ 構成高熔點、硬而脆的「巨型離子結構」！',
+      bridgeEn: 'Story Ch. 6 (Structure 2): Alternating cations & anions pack continuously (NO molecules!) → hard, brittle Giant Ionic Structure!'
+    },
+    {
+      idx: 6, act: 3,
+      shortZh: '巨型共價結構', shortEn: 'Giant Covalent',
+      bridgeZh: '故事第 7 章（建構物質三）：非金屬原子以強共價鍵無限延伸成三維網絡或稠合六角層 → 構成「巨型共價結構」（金剛石、SiO₂、石墨）！',
+      bridgeEn: 'Story Ch. 7 (Structure 3): Atoms link endlessly via strong covalent bonds into 3D networks/layers → Giant Covalent Structure!'
+    },
+    {
+      idx: 7, act: 3,
+      shortZh: '簡單分子結構', shortEn: 'Simple Molecular',
+      bridgeZh: '故事第 8 章（建構物質四）：分子內為強共價鍵（受熱不斷！），但獨立分子之間僅靠微弱范德華力聚集 → 低熔點的「簡單分子結構」！',
+      bridgeEn: 'Story Ch. 8 (Structure 4): Strong covalent bonds inside discrete molecules, but only weak van der Waals\' forces between molecules!'
+    }
+  ];
+
+  function detectActiveStoryStep() {
+    if (state.mode === 'atoms') return 0;
+    if (state.mode === 'covalent' && state.covSubMode === 'metallic') return 1;
+    if (state.mode === 'ionic') return 2;
+    if (state.mode === 'covalent') return 3;
+    if (state.mode === 'structures') {
+      if (state.structSub === 'deduce') {
+        const res = (DEDUCE_CASES[state.deduceKey] || {}).result;
+        if (res === 'GM') return 4;
+        if (res === 'GI') return 5;
+        if (res === 'GC') return 6;
+        return 7;
+      }
+      const st = STRUCTURES[state.structKey];
+      if (!st || st.type === 'GM') return 4;
+      if (st.type === 'GI') return 5;
+      if (st.type === 'GC') return 6;
+      return 7;
+    }
+    return -1;
+  }
+
+  function jumpToStoryStep(stepIdx) {
+    const dockEl = document.getElementById('tourDock');
+    if (dockEl && dockEl.classList.contains('open') && typeof tour !== 'undefined' && tour) {
+      tour.go(stepIdx);
+      return;
+    }
+    state.pulseSyms = [];
+    if (stepIdx === 0) {
+      state.mode = 'atoms'; state.atomViewMode = '3d'; state.nucleusZoom = false;
+      state.selectedEl = BY_SYM.Na; state.ptCollapsed = false;
+      stage3D.focusPose(0.30, 0.46, 1.05, true);
+    } else if (stepIdx === 1) {
+      state.mode = 'covalent'; state.covSubMode = 'metallic'; state.ptCollapsed = true;
+      state.metalHammer = false; state.metalVoltage = false; state.metalFormAnim = true; state.metalAnimStartT = stage3D.state.t;
+      stage3D.focusPose(0.28, 0.44, 1.05, true);
+    } else if (stepIdx === 2) {
+      state.mode = 'ionic'; state.ionicSub = 'transfer'; state.ptCollapsed = true;
+      state.ionicMetal = BY_SYM.Na; state.ionicNonMetal = BY_SYM.N; state.ionicAnimOn = true; state.ionicAnimStartT = stage3D.state.t;
+      stage3D.focusPose(0.22, 0.34, 1.0, true);
+    } else if (stepIdx === 3) {
+      state.mode = 'covalent'; state.covSubMode = 'covalent'; state.ptCollapsed = true;
+      state.covMolKey = 'H2O';
+      stage3D.focusPose(0.22, 0.34, 1.0, true);
+    } else if (stepIdx === 4) {
+      state.mode = 'structures'; state.structSub = 'models'; state.ptCollapsed = true;
+      state.structKey = 'Cu'; state.structTemp = 25; state.structHammer = false; state.structVolt = false; state.structMolten = false;
+      stage3D.focusPose(0.28, 0.44, 1.06, true);
+    } else if (stepIdx === 5) {
+      state.mode = 'structures'; state.structSub = 'models'; state.ptCollapsed = true;
+      state.structKey = 'NaCl'; state.structTemp = 25; state.structHammer = false; state.structVolt = false; state.structMolten = false;
+      stage3D.focusPose(0.28, 0.48, 1.04, true);
+    } else if (stepIdx === 6) {
+      state.mode = 'structures'; state.structSub = 'models'; state.ptCollapsed = true;
+      state.structKey = 'Diamond'; state.structTemp = 25; state.structHammer = false; state.structVolt = false; state.structMolten = false;
+      stage3D.focusPose(0.30, 0.52, 1.08, true);
+    } else if (stepIdx === 7) {
+      state.mode = 'structures'; state.structSub = 'models'; state.ptCollapsed = true;
+      state.structKey = 'CO2'; state.structTemp = -100; state.structHammer = false; state.structVolt = false; state.structMolten = false;
+      stage3D.focusPose(0.26, 0.42, 1.05, true);
+    }
+    renderAll();
+  }
+
+  function renderStoryJourneyUI() {
+    const zh = state.lang === 'zh';
+    const activeIdx = detectActiveStoryStep();
+    state.storyStep = activeIdx;
+
+    if (storyMapCard) {
+      const renderActSteps = (actNum) => {
+        const list = STORY_STEPS.filter(s => s.act === actNum);
+        return list.map((s, i) => `
+          ${i > 0 ? '<span class="story-step-arrow">→</span>' : ''}
+          <button type="button" class="story-step-btn ${s.idx === activeIdx ? 'active' : ''}" data-story="${s.idx}">
+            <span class="story-step-num">${s.idx + 1}</span>
+            <span>${zh ? s.shortZh : s.shortEn}</span>
+          </button>
+        `).join('');
+      };
+
+      storyMapCard.innerHTML = `
+        <div class="story-map-head">
+          <div class="story-map-title">
+            <span>📖 ${zh ? '微觀世界探索故事線：由 1 粒原子 → 3 大化學鍵 → 4 大晶體結構' : 'Story Journey: From 1 Atom → 3 Chemical Bonds → 4 Crystal Structures'}</span>
+            <span class="story-map-sub">${zh ? '（點擊任意章節即時跳轉，或按右方播放語音故事導讀）' : '(Click any chapter to explore, or play the narrated story tour)'}</span>
+          </div>
+          <button type="button" class="tour-cta" id="btnStoryTourStart" style="padding:5.5px 13px;font-size:12px;">
+            ▶ ${zh ? '開始故事導讀 (粵 / 普 / EN)' : 'Play Story Tour'}
+          </button>
+        </div>
+        <div class="story-acts-track">
+          <div class="story-act-group act-1">
+            <div class="story-act-lbl">⚛️ ${zh ? '第一幕 · 故事起點' : 'ACT I · ORIGIN'}</div>
+            <div class="story-steps-row">${renderActSteps(1)}</div>
+          </div>
+          <div class="story-act-group act-2">
+            <div class="story-act-lbl">⚡ ${zh ? '第二幕 · 原子如何成鍵與構成化合物' : 'ACT II · ATOMS FORM BONDS & COMPOUNDS'}</div>
+            <div class="story-steps-row">${renderActSteps(2)}</div>
+          </div>
+          <div class="story-act-group act-3">
+            <div class="story-act-lbl">💎 ${zh ? '第三幕 · 由化學鍵砌成四大物質結構' : 'ACT III · BONDS BUILD 4 STRUCTURES'}</div>
+            <div class="story-steps-row">${renderActSteps(3)}</div>
+          </div>
+        </div>
+      `;
+
+      storyMapCard.querySelectorAll('[data-story]').forEach(btn => {
+        btn.addEventListener('click', () => jumpToStoryStep(Number(btn.dataset.story)));
+      });
+      const startBtn = storyMapCard.querySelector('#btnStoryTourStart');
+      if (startBtn) {
+        startBtn.addEventListener('click', () => tour.open(activeIdx >= 0 ? activeIdx : 0));
+      }
+    }
+
+    if (storyBridgeBanner) {
+      if (activeIdx >= 0 && STORY_STEPS[activeIdx]) {
+        const st = STORY_STEPS[activeIdx];
+        storyBridgeBanner.innerHTML = `
+          <span class="story-bridge-tag">${zh ? `故事第 ${activeIdx + 1}/8 章` : `STORY ${activeIdx + 1}/8`}</span>
+          <span>${zh ? st.bridgeZh : st.bridgeEn}</span>
+        `;
+      } else {
+        storyBridgeBanner.innerHTML = '';
+      }
+    }
+  }
+
+  function renderStageLegendUI() {
+    if (!stageLegendBar) return;
+    const zh = state.lang === 'zh';
+    const dot = (c, t) => `<span class="legend-pill"><i class="legend-dot" style="background:${c};"></i>${t}</span>`;
+    let html = `<strong style="color:var(--ink3);font-size:11px;">🎨 ${zh ? '3D 畫面圖例：' : '3D Visual Key:'}</strong>`;
+
+    if (state.mode === 'atoms' || state.mode === 'quiz') {
+      if (state.mode === 'atoms' && state.atomViewMode === 'diagram' && !state.nucleusZoom) {
+        html += dot('#0095d9', zh ? '課本青藍色電子層' : 'Textbook Cyan Electron Shells')
+          + dot('#0f172a', zh ? '成對排列電子 (•)' : 'Paired Electrons (•)');
+      } else {
+        html += dot('#ef4444', zh ? '質子 Proton (p⁺)' : 'Proton (p⁺)')
+          + dot('#64748b', zh ? '中子 Neutron (n⁰)' : 'Neutron (n⁰)')
+          + dot('#2563eb', zh ? '內層電子 Inner e⁻' : 'Inner e⁻')
+          + dot('#f59e0b', zh ? '最外層電子 Outermost e⁻ (決定族數與成鍵)' : 'Outermost e⁻ (governs bonding)');
+      }
+    } else if (state.mode === 'ionic') {
+      if (state.ionicSub === 'transfer') {
+        html += dot('#0095d9', zh ? '電子層圓環' : 'Electron Shell')
+          + dot('#0f172a', zh ? '金屬電子 (•) 與非金屬電子 (×)' : 'Metal (•) & Non-metal (×) e⁻')
+          + dot('#e11d48', zh ? '3D 轉移中的電子軌跡' : '3D Transferring e⁻ Trajectory');
+      } else {
+        html += dot('#3b82f6', zh ? '陽離子 Cation (+)' : 'Cation (+)')
+          + dot('#10b981', zh ? '陰離子 Anion (−)' : 'Anion (−)');
+      }
+    } else if (state.mode === 'covalent') {
+      if (state.covSubMode === 'metallic') {
+        html += dot('#fb923c', zh ? '金屬陽離子 Positive Metal Ion (M⁺)' : 'Positive Metal Ion (M⁺)')
+          + dot('#38bdf8', zh ? '離域電子海 Sea of Delocalised e⁻' : 'Sea of Delocalised e⁻');
+      } else if (state.covSubMode === 'covalent') {
+        html += dot('#0095d9', zh ? '重疊最外電子層' : 'Overlapping Outermost Shells')
+          + dot('#38bdf8', zh ? '共用電子對重疊區' : 'Shared Bond-Pair Overlap')
+          + dot('#dc2626', zh ? '配位共價鍵單方孤電子對 (××)' : 'Dative Donor Lone Pair (××)');
+      } else {
+        html += dot('#10b981', zh ? '獨立共價分子 (適用 RMM)' : 'Discrete Molecule (RMM valid)')
+          + dot('#f59e0b', zh ? '連續離子晶格 (只用式量 Formula Mass)' : 'Ionic Lattice (Formula Mass only)');
+      }
+    } else if (state.mode === 'structures') {
+      if (state.structSub === 'deduce') {
+        html += dot('#0284c7', zh ? '推理測試節點' : 'Property Test Node')
+          + dot('#ffd479', zh ? '當前物質推理路徑' : 'Active Deduction Path');
+      } else {
+        const k = state.structKey;
+        if (k === 'NaCl') {
+          html += dot('#a78bfa', 'Na⁺') + dot('#4ade80', 'Cl⁻')
+            + `<span class="legend-pill">${zh ? '正負離子三維交替（無獨立分子）' : 'Alternating 3D Ions (No molecules)'}</span>`;
+        } else if (k === 'CsCl') {
+          html += dot('#475569', 'Cs⁺') + dot('#84cc16', 'Cl⁻')
+            + `<span class="legend-pill">${zh ? '每個 Cs⁺ 被 8 個 Cl⁻ 包圍' : 'Each Cs⁺ surrounded by 8 Cl⁻'}</span>`;
+        } else if (k === 'Cu') {
+          html += dot('#fb923c', 'Cu²⁺') + dot('#38bdf8', zh ? '離域電子海 Delocalised e⁻' : 'Delocalised e⁻ Sea');
+        } else if (k === 'Diamond') {
+          html += dot('#1e293b', zh ? 'C 原子 (四面體 4 強共價鍵 · 0 離域 e⁻)' : 'C Atom (4 Tetrahedral Bonds · 0 Delocalised e⁻)');
+        } else if (k === 'SiO2') {
+          html += dot('#eab308', zh ? 'Si 矽原子 (連 4 O)' : 'Si (bonded to 4 O)')
+            + dot('#dc2626', zh ? 'O 氧原子 (連 2 Si)' : 'O (bonded to 2 Si)');
+        } else if (k === 'Graphite') {
+          html += dot('#1e293b', zh ? '稠合六角碳層 (每 C 連 3 C)' : 'Fused Hexagonal C Layers')
+            + dot('#f59e0b', zh ? '層內離域電子 (導電 ✓)' : 'Delocalised e⁻ (Conducts ✓)')
+            + `<span class="legend-pill"><i class="legend-line dashed" style="border-top-color:#0284c7;"></i>${zh ? '層間弱范德華力' : 'Weak VDW between layers'}</span>`;
+        } else {
+          html += `<span class="legend-pill"><i class="legend-line"></i>${zh ? '分子內強共價鍵 (受熱不斷!)' : 'Strong Covalent Bond (stays intact!)'}</span>`
+            + `<span class="legend-pill"><i class="legend-line dashed"></i>${zh ? '分子間微弱范德華力 (受熱克服)' : 'Weak van der Waals\' Forces (overcome on warming)'}</span>`;
+        }
+      }
+    }
+    stageLegendBar.innerHTML = html;
+  }
+
   function renderAll() {
     updateI18N();
+    const zh = state.lang === 'zh';
     document.querySelectorAll('#modeTabs .mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+
+    // Sync Collapsible Periodic Table Card & Mini Badge
+    const ptCardEl = document.getElementById('ptCard');
+    if (ptCardEl) ptCardEl.classList.toggle('pt-collapsed', Boolean(state.ptCollapsed));
+    const btnTogglePT = document.getElementById('btnTogglePT');
+    if (btnTogglePT) {
+      btnTogglePT.textContent = state.ptCollapsed
+        ? (zh ? '▾ 展開週期表' : '▾ Show Table')
+        : (zh ? '▴ 收起週期表' : '▴ Hide Table');
+    }
+    const ptMiniStatus = document.getElementById('ptMiniStatus');
+    if (ptMiniStatus) {
+      if (state.mode === 'ionic') {
+        const pair = computeIonicPair(state.ionicMetal, state.ionicNonMetal);
+        ptMiniStatus.textContent = `${state.ionicMetal.sym} + ${state.ionicNonMetal.sym} → ${pair.formula}`;
+      } else {
+        ptMiniStatus.textContent = `${state.selectedEl.sym} · Z=${state.selectedEl.z} (${state.selectedEl.shells.join(', ')})`;
+      }
+    }
+
     const btn118 = document.getElementById('ptScope118');
     if (btn118) btn118.classList.toggle('active', state.ptScope === 118);
-    document.getElementById('ptScope20').classList.toggle('active', state.ptScope === 20);
-    document.getElementById('ptScope36').classList.toggle('active', state.ptScope === 36);
-    document.getElementById('ptModeCat').classList.toggle('active', state.ptColorMode === 'category');
-    document.getElementById('ptModeShell').classList.toggle('active', state.ptColorMode === 'shells');
-    document.getElementById('ptModeEneg').classList.toggle('active', state.ptColorMode === 'eneg');
-    renderPT();
+    const btn20 = document.getElementById('ptScope20');
+    if (btn20) btn20.classList.toggle('active', state.ptScope === 20);
+    const btn36 = document.getElementById('ptScope36');
+    if (btn36) btn36.classList.toggle('active', state.ptScope === 36);
+    const btnCat = document.getElementById('ptModeCat');
+    if (btnCat) btnCat.classList.toggle('active', state.ptColorMode === 'category');
+    const btnShell = document.getElementById('ptModeShell');
+    if (btnShell) btnShell.classList.toggle('active', state.ptColorMode === 'shells');
+    const btnEneg = document.getElementById('ptModeEneg');
+    if (btnEneg) btnEneg.classList.toggle('active', state.ptColorMode === 'eneg');
+
+    // Keep 3D camera controls (Auto-Rotate & Reset) active on ALL 3D scenes including 3D holographic textbook diagrams
+    const btnRotEl = document.getElementById('btnAutoRot');
+    const btnResEl = document.getElementById('btnResetCam');
+    if (btnRotEl) btnRotEl.style.display = '';
+    if (btnResEl) btnResEl.style.display = '';
+
+    if (!state.ptCollapsed) renderPT();
     renderStageAndSide();
+    renderStoryJourneyUI();
+    renderStageLegendUI();
     renderLiveCuePill();
   }
 
-  // ---------- 7-Chapter Guided Tour (English EMI UI + Cantonese VO + Auto-Track Timed Choreography) ----------
+  // ---------- 8-Chapter Story-Driven Guided Tour (1 Atom -> 3 Bonds -> 4 Structures | 3-Language VO) ----------
   const tour = createGuidedTour({
     dockEl: document.getElementById('tourDock'),
     getLang: () => state.lang,
-    preferCantoneseVO: true,
     onEnterChapter: (ch) => {
       state.pulseSyms = ch.pulse || [];
+      state.ptCollapsed = (ch.focus !== '#ptCard');
       if (ch.setup) ch.setup();
-      renderAll();
+      if (!(ch.cues && ch.cues.length)) renderAll();
     },
     onCueChange: (cue) => {
       state.liveCue = cue || null;
+      if (cue && cue.focus) {
+        const wantPt = cue.focus === '#ptCard' || (state.mode === 'quiz' && state.quizSub === 'click');
+        if (state.ptCollapsed === wantPt) {
+          state.ptCollapsed = !wantPt;
+          renderAll();
+          return;
+        }
+      }
       renderLiveCuePill();
     },
     chapters: [
       {
-        shortZh: '週期表主軸', shortEn: 'Periodic Backbone',
+        silentSec: 34,
+        shortZh: '認識一粒原子', shortEn: '1. One Atom',
         audioZh: '../shared/audio/mw1-1.mp3',
-        voZh: 'The Periodic Table 係按 atomic number 排列！Number of electron shells 等於 Period，outermost shell electrons 等於 Group。記住兩個例外：Hydrogen 唔屬任何 Group，而且 0 neutrons；Helium 屬 Group 0，因為佢係 full duplet！',
-        titleZh: '第 1 站：週期表主軸與兩大例外 (H, He)', titleEn: 'Step 1: Periodic Table & 2 Exceptions (H, He)',
-        focus: '#ptCard',
-        pulse: ['H', 'He', 'Na', 'Cl'],
+        audioYue: '../shared/audio/mw1-1.mp3',
+        audioCmn: '../shared/audio/mw1-cmn-1.mp3',
+        audioEn: '../shared/audio/mw1-en-1.mp3',
+        voYue: '萬物嘅故事由一粒 atom 開始！中間極細嘅 nucleus 有 protons 同 neutrons；同一個 element 嘅 isotopes 因為 electrons 數目一樣，所以 chemical properties 完全 identical，而 relative atomic mass 以 Carbon-12 做 standard，係冇 unit 㗎！外圍嘅 electron shells 決定位置，但大部分 atoms 最外層都未填滿，除咗 Helium 有 stable duplet 同其他 Group zero noble gases 有 stable octet。咁唔穩定嘅 atoms 點樣變穩定呢？',
+        voCmn: '萬物的故事由一粒 atom 開始！中心極小的 nucleus 有 protons 和 neutrons；同一個 element 的 isotopes 因為 electrons 數目完全相同，所以 chemical properties 完全 identical，而 relative atomic mass 以 Carbon-12 作為 standard，是沒有 unit 的！外圍的 electron shells 決定週期表位置，但大部分 atoms 最外層都未填滿，除了 Helium 的 stable duplet 和其他 Group zero noble gases 的 stable octet。那麼不穩定的 atoms 怎樣變穩定呢？',
+        voEn: "Our story begins inside a single atom! Its tiny nucleus holds protons and neutrons; isotopes of an element share the exact same number of electrons, giving identical chemical properties, while relative atomic mass on the Carbon-12 scale carries no units! Orbiting electron shells fix each element's Period and Group, yet apart from Helium's stable duplet and Group zero octets, most atoms have incomplete outermost shells. How do they team up to become stable?",
+        titleZh: '第 1 章：故事起點 — 一粒原子的結構與追求穩定', titleEn: 'Story 1: Inside One Atom & Its Quest for Stability',
+        focus: '#stageCard',
+        pulse: ['Cl', 'Na', 'He', 'H'],
         setup: () => {
-          state.mode = 'atoms'; state.atomsSub = 'groups'; state.groupKey = 'I';
-          state.ptScope = 118; state.ptColorMode = 'category'; state.selectedEl = BY_SYM.Na;
+          state.mode = 'atoms'; state.atomViewMode = '3d'; state.atomsSub = 'ram';
+          state.selectedEl = BY_SYM.Cl; state.isoKey = 'Cl'; state.isoMassIdx = 1; state.nucleusZoom = true; state.ptCollapsed = true;
         },
         cues: [
           {
-            at: 0, focus: '#ptCard', badgeEn: 'Full Periodic Table (Z=1–118)', badgeZh: '完整 118 元素週期表 (按 Z 排列)',
+            pct: 0, at: 0, focus: '#stageCard', badgeEn: '3D Nucleus (p⁺, n⁰) & Isotopes (No Units RAM)', badgeZh: '3D 原子核 (p⁺, n⁰)、同位素與無單位 RAM',
             run: () => {
-              state.mode = 'atoms'; state.atomsSub = 'ram'; state.ptScope = 118; state.ptColorMode = 'category';
-              state.pulseSyms = ['H', 'He', 'Na', 'Cl', 'Ar', 'K']; state.selectedEl = BY_SYM.Na;
-              renderAll();
-            }
-          },
-          {
-            at: 3.6, focus: '#stageCard', badgeEn: 'Shells = Period · Outer e⁻ = Group', badgeZh: '電子層＝週期 · 最外層 e⁻＝族',
-            run: () => {
-              state.ptColorMode = 'shells'; state.atomsSub = 'groups'; state.groupKey = 'I';
-              state.selectedEl = BY_SYM.Na; state.pulseSyms = ['Li', 'Na', 'K'];
-              renderAll();
-              stage3D.focusPose(0.32, 0.48, 1.08, true);
-            }
-          },
-          {
-            at: 9.6, focus: '#stageCard', badgeEn: 'Exception 1: ¹₁H (No Group, 0 n⁰)', badgeZh: '例外 1：Hydrogen 不屬任何族、0 中子',
-            run: () => {
-              state.ptColorMode = 'category'; state.atomsSub = 'ram';
-              state.selectedEl = BY_SYM.H; state.pulseSyms = ['H'];
-              renderAll();
-              stage3D.focusPose(0.24, 0.35, 1.24, true);
-            }
-          },
-          {
-            at: 13.4, focus: '#stageCard', badgeEn: 'Exception 2: He (Group 0, Full Duplet)', badgeZh: '例外 2：Helium 屬第 0 族 (滿雙電子)',
-            run: () => {
-              state.selectedEl = BY_SYM.He; state.pulseSyms = ['He'];
-              renderAll();
-              stage3D.focusPose(0.40, 0.92, 1.22, true);
-            }
-          }
-        ],
-        textZh: '重點：按原子序數 Z 排列 · 電子層數＝週期、最外層 e⁻＝族 · 例外：H 不屬任何族（¹₁H 含 0 中子）、He 屬第 0 族！',
-        textEn: 'Key: Ordered by atomic number (Z) · Electron shells = Period, outermost e⁻ = Group · Exceptions: H has NO group (¹₁H has 0 neutrons), He is Group 0 (full duplet)!',
-        kwZh: ['原子序數 Z', 'H 不屬任何族', '0 中子', 'He 屬第 0 族'],
-        kwEn: ['atomic number (Z)', 'NO group', '0 neutrons', 'full duplet'],
-        actions: [
-          { labelZh: '看 ¹₁H (0 中子例外)', labelEn: 'View ¹₁H (0 n⁰)', run: () => { state.selectedEl = BY_SYM.H; renderAll(); stage3D.focusPose(0.24, 0.35, 1.24, true); } },
-          { labelZh: '看 He (雙電子組態)', labelEn: 'View He (Duplet)', run: () => { state.selectedEl = BY_SYM.He; renderAll(); stage3D.focusPose(0.40, 0.92, 1.22, true); } },
-          { labelZh: '看 Group VII 鹵素規律', labelEn: 'Group VII Halogens', run: () => { state.atomsSub = 'groups'; state.groupKey = 'VII'; state.selectedEl = BY_SYM.Cl; renderAll(); } }
-        ]
-      },
-      {
-        shortZh: '同位素 RAM', shortEn: 'Isotopes & RAM',
-        audioZh: '../shared/audio/mw1-2.mp3',
-        voZh: 'Isotopes 嘅 number of electrons 一樣，所以 chemical properties 係完全 same；同一個 Group 嘅 elements 先至係 similar！仲有記住，relative atomic mass 以 ¹²C 做 standard，係無 units 㗎！',
-        titleZh: '第 2 站：同位素與相對原子質量 (RAM)', titleEn: 'Step 2: Isotopes & Relative Atomic Mass (RAM)',
-        focus: '#stageCard',
-        pulse: ['Cl', 'B', 'Br'],
-        setup: () => { state.mode = 'atoms'; state.atomsSub = 'ram'; state.selectedEl = BY_SYM.Cl; state.isoKey = 'Cl'; state.isoPct = 75.4; },
-        cues: [
-          {
-            at: 0, focus: '#stageCard', badgeEn: 'Isotopes → SAME e⁻ & Chemical Properties', badgeZh: '同位素電子數相同 → 化學性質完全相同',
-            run: () => {
-              state.mode = 'atoms'; state.atomsSub = 'ram'; state.selectedEl = BY_SYM.Cl; state.isoKey = 'Cl'; state.isoPct = 75.4;
+              state.mode = 'atoms'; state.atomViewMode = '3d'; state.atomsSub = 'ram';
+              state.selectedEl = BY_SYM.Cl; state.isoKey = 'Cl'; state.isoMassIdx = 1; state.nucleusZoom = true;
               state.pulseSyms = ['Cl'];
               renderAll();
-              stage3D.focusPose(0.30, 0.44, 1.12, true);
+              stage3D.focusPose(0.28, 0.52, 1.82, true);
             }
           },
           {
-            at: 4.5, focus: '#ptCard', badgeEn: 'Same Group → SIMILAR Properties', badgeZh: '同族元素 → 化學性質「相似 (similar)」',
+            pct: 0.56, at: 19.3, focus: '#ptCard', badgeEn: 'Electron Shells = Period · Outer e⁻ = Group', badgeZh: '電子層數＝週期 · 最外層電子＝族 (H、He 例外)',
             run: () => {
-              state.atomsSub = 'groups'; state.groupKey = 'VII'; state.pulseSyms = ['F', 'Cl', 'Br', 'I', 'At'];
+              state.nucleusZoom = false; state.ptCollapsed = false; state.ptScope = 36; state.ptColorMode = 'shells';
+              state.selectedEl = BY_SYM.He; state.pulseSyms = ['H', 'He', 'Ne', 'Ar'];
               renderAll();
+              stage3D.focusPose(0.32, 0.55, 1.16, true);
             }
           },
           {
-            at: 7.2, focus: '#subWorkbench', badgeEn: 'RAM (¹²C = 12.00 Scale · NO Units)', badgeZh: '相對原子質量 RAM (¹²C 基準 · 無單位)',
+            pct: 0.86, at: 29.6, focus: '#stageCard', badgeEn: 'Na (2,8,1) Textbook Electron Diagram → Needs Bonding!', badgeZh: 'Na (2,8,1) 課本電子圖：最外層未滿 → 渴望成鍵！',
             run: () => {
-              state.atomsSub = 'ram'; state.isoKey = 'Cl'; state.isoPct = 75.4; state.selectedEl = BY_SYM.Cl;
-              state.pulseSyms = ['Cl', 'C'];
+              state.ptCollapsed = true; state.nucleusZoom = false; state.atomViewMode = 'diagram';
+              state.selectedEl = BY_SYM.Na; state.pulseSyms = ['Na'];
               renderAll();
+              stage3D.focusPose(0.24, 0.36, 1.04, true);
             }
           }
         ],
-        textZh: '重點：同位素電子數相同 ⇒ 化學性質「相同 (same)」（同族才是 similar）· RAM 以 ¹²C = 12.00 為基準且無單位！',
-        textEn: 'Key: Isotopes share the same electron count ⇒ SAME chemical properties (same group = similar) · Relative atomic mass (¹²C = 12.00 scale) has NO units!',
-        kwZh: ['相同 (same)', 'similar', '¹²C = 12.00', '無單位'],
-        kwEn: ['SAME chemical properties', 'similar', '¹²C = 12.00', 'NO units'],
-        actions: [
-          { labelZh: '試算 Cl (75.4:24.6)', labelEn: 'Cl (75.4:24.6)', run: () => { state.atomsSub = 'ram'; state.isoKey = 'Cl'; state.isoPct = 75.4; state.selectedEl = BY_SYM.Cl; renderAll(); } },
-          { labelZh: '試算 Br (55:45)', labelEn: 'Br (55:45)', run: () => { state.atomsSub = 'ram'; state.isoKey = 'Br'; state.isoPct = 55.0; state.selectedEl = BY_SYM.Br; renderAll(); } },
-          { labelZh: '試算 B (19.7:80.3)', labelEn: 'B (19.7:80.3)', run: () => { state.atomsSub = 'ram'; state.isoKey = 'B'; state.isoPct = 19.7; state.selectedEl = BY_SYM.B; renderAll(); } }
-        ]
+        textZh: '原子核含 p⁺ 與 n⁰（同位素電子數相同 ⇒ 化學性質完全相同；RAM 以 ¹²C 為基準且無單位）· 最外層未滿的原子會透過成鍵達致穩定 duplet / octet！',
+        textEn: 'Nucleus holds p⁺ & n⁰ (isotopes have same e⁻ ⇒ SAME chemical properties; RAM on ¹²C scale has NO units) · Atoms with incomplete outer shells bond to achieve a stable duplet or octet!',
+        kwZh: ['化學性質完全相同', '無單位', 'duplet / octet', '成鍵'],
+        kwEn: ['SAME chemical properties', 'NO units', 'stable duplet or octet']
       },
       {
-        shortZh: '離子鍵轉移', shortEn: 'Ionic Transfer',
-        audioZh: '../shared/audio/mw1-3.mp3',
-        voZh: 'Metals lose electrons，non-metals gain electrons，靠 strong electrostatic attraction 形成 ionic bond！畫 electron diagram 記住 multiplier 寫喺 square brackets 前面；同埋 ammonium salts 雖然全係 non-metals，都係 ionic compounds！',
-        titleZh: '第 3 站：離子鍵 — 電子轉移、遷移與命名', titleEn: 'Step 3: Ionic Bonding, Migration & Naming',
+        silentSec: 30,
+        shortZh: '構成金屬鍵', shortEn: '2. Metallic Bond',
+        audioZh: '../shared/audio/mw1-2.mp3',
+        audioYue: '../shared/audio/mw1-2.mp3',
+        audioCmn: '../shared/audio/mw1-cmn-2.mp3',
+        audioEn: '../shared/audio/mw1-en-2.mp3',
+        voYue: '第一條路：當大班 metal atoms 聚埋一齊，無人搶佢哋電子，每個 metal atom 就會釋放 outermost shell electrons 出嚟自由游走！原本嘅原子變成 positive metal ions，被呢片 sea of delocalised electrons 包圍住。記住考評重點：positive metal ions 同 sea of delocalised electrons 之間無方向性嘅 electrostatic attraction，就叫做 metallic bond，千祈唔好寫錯做 metal atoms！',
+        voCmn: '第一條路：當大量 metal atoms 聚集在一起，每個 metal atom 就會釋放 outermost shell electrons 出來自由移動！原本的原子變成 positive metal ions，被這片 sea of delocalised electrons 包圍。記住考評重點：positive metal ions 與 sea of delocalised electrons 之間無方向性的 electrostatic attraction，就叫做 metallic bond，千萬不要寫錯成 metal atoms！',
+        voEn: 'Path one: when metal atoms gather together, each atom releases its outermost shell electrons to roam freely! The atoms become positive metal ions immersed in a shared sea of delocalised electrons. Remember the key definition: a metallic bond is the non-directional electrostatic attraction between positive metal ions and this sea of delocalised electrons — never write metal atoms!',
+        titleZh: '第 2 章：成鍵之路（一）— 由金屬原子構成金屬鍵', titleEn: 'Story 2: From Metal Atoms to a Metallic Bond',
         focus: '#stageCard',
-        pulse: ['Na', 'Cl', 'Mg', 'F'],
-        setup: () => { state.mode = 'ionic'; state.ionicSub = 'transfer'; state.ionicMetal = BY_SYM.Na; state.ionicNonMetal = BY_SYM.Cl; state.ionicAnimOn = true; },
+        pulse: ['Na', 'Mg', 'Al', 'Cu'],
+        setup: () => {
+          state.mode = 'covalent'; state.covSubMode = 'metallic'; state.ptCollapsed = true;
+          state.metalHammer = false; state.metalVoltage = false; state.metalFormAnim = true; state.metalAnimStartT = stage3D.state.t;
+        },
         cues: [
           {
-            at: 0, focus: '#stageCard', badgeEn: 'Electron Transfer → Ionic Bond (NaCl)', badgeZh: '金屬失 e⁻、非金屬得 e⁻ → 強離子鍵',
+            pct: 0, at: 0, focus: '#stageCard', badgeEn: 'Neutral Metal Atoms Release Outer e⁻', badgeZh: '中性金屬原子釋出最外層電子',
             run: () => {
-              state.mode = 'ionic'; state.ionicSub = 'transfer'; state.ionicMetal = BY_SYM.Na; state.ionicNonMetal = BY_SYM.Cl;
-              state.ionicAnimOn = true; state.pulseSyms = ['Na', 'Cl'];
+              state.mode = 'covalent'; state.covSubMode = 'metallic'; state.ptCollapsed = true;
+              state.metalHammer = false; state.metalVoltage = false; state.metalFormAnim = true;
+              state.metalAnimStartT = stage3D.state.t;
+              state.pulseSyms = ['Na', 'Mg', 'Al'];
               renderAll();
-              stage3D.focusPose(0.20, 0.22, 1.04, true);
+              stage3D.focusPose(0.28, 0.40, 1.06, true);
             }
           },
           {
-            at: 8.4, focus: '#stageCard', badgeEn: 'Multiplier BEFORE Brackets: 2 [F]⁻', badgeZh: '倍數寫在方括號前：2 [F]⁻ (MgF₂)',
+            pct: 0.52, at: 15.7, focus: '#stageCard', badgeEn: 'Positive Metal Ions + Sea of Delocalised e⁻', badgeZh: '金屬陽離子＋離域電子海＝金屬鍵（切勿寫金屬原子！）',
+            run: () => {
+              state.metalFormAnim = false; state.metalFormProg = 1; state.metalHammer = false; state.metalVoltage = false;
+              renderAll();
+              stage3D.focusPose(0.30, 0.56, 1.08, true);
+            }
+          }
+        ],
+        textZh: '金屬原子釋出最外層電子 → 變成「金屬陽離子 (positive metal ions)」，與「離域電子海 (sea of delocalised electrons)」產生無方向性靜電引力（切勿寫金屬原子）！',
+        textEn: 'Metal atoms release outermost e⁻ → forming positive metal ions held by non-directional electrostatic attraction to a sea of delocalised electrons (NEVER write "metal atoms")!',
+        kwZh: ['金屬陽離子', '離域電子海', '無方向性靜電引力', '切勿寫金屬原子'],
+        kwEn: ['positive metal ions', 'sea of delocalised electrons', 'NEVER write "metal atoms"']
+      },
+      {
+        silentSec: 30,
+        shortZh: '離子鍵與化合物', shortEn: '3. Ionic Bond',
+        audioZh: '../shared/audio/mw1-3.mp3',
+        audioYue: '../shared/audio/mw1-3.mp3',
+        audioCmn: '../shared/audio/mw1-cmn-3.mp3',
+        audioEn: '../shared/audio/mw1-en-3.mp3',
+        voYue: '第二條路：當 metal atoms 遇上 non-metal atoms！好似三個 sodium atoms 各轉移一粒 electron 畀一個 nitrogen atom，分別變成 stable cations 同 anion，靠正負電荷之間嘅 strong electrostatic attraction 形成 ionic bond，構成 ionic compound！畫 electron diagram 記住將數目寫喺 square brackets 前面；仲有 ammonium salts 雖然全由 non-metals 組成，但都屬於 ionic compounds！',
+        voCmn: '第二條路：當 metal atoms 遇上 non-metal atoms！例如三個 sodium atoms 各轉移一粒 electron 給一個 nitrogen atom，分別變成 stable cations 和 anion，靠相反電荷之間的 strong electrostatic attraction 形成 ionic bond，構成 ionic compound！畫 electron diagram 記住把數量寫在 square brackets 前面；還有 ammonium salts 雖然全由 non-metals 組成，但也屬於 ionic compounds！',
+        voEn: 'Path two: when metal atoms meet non-metal atoms! Watch three sodium atoms each transfer one electron to a nitrogen atom, forming stable cations and an anion held by strong electrostatic attraction — an ionic bond in an ionic compound! Always write multipliers in front of square brackets in electron diagrams, and remember that ammonium salts are ionic compounds even though made wholly of non-metals!',
+        titleZh: '第 3 章：成鍵之路（二）— 離子鍵與離子化合物', titleEn: 'Story 3: Metal Meets Non-Metal — Ionic Bond & Compounds',
+        focus: '#stageCard',
+        pulse: ['Na', 'N', 'Mg', 'F'],
+        setup: () => {
+          state.mode = 'ionic'; state.ionicSub = 'transfer'; state.ptCollapsed = true;
+          state.ionicMetal = BY_SYM.Na; state.ionicNonMetal = BY_SYM.N; state.ionicAnimOn = true; state.ionicAnimStartT = stage3D.state.t; state.ionicShellMode = 'outer';
+        },
+        cues: [
+          {
+            pct: 0, at: 0, focus: '#stageCard', badgeEn: '3 Na Transfer 3 e⁻ → N (3 [Na]⁺ [N]³⁻)', badgeZh: '3 個 Na 各轉移 1 e⁻ 給 N → 3 [Na]⁺ [N]³⁻',
+            run: () => {
+              state.mode = 'ionic'; state.ionicSub = 'transfer'; state.ionicMetal = BY_SYM.Na; state.ionicNonMetal = BY_SYM.N;
+              state.ionicShellMode = 'outer'; state.ionicAnimOn = true; state.ionicAnimStartT = stage3D.state.t; state.pulseSyms = ['Na', 'N'];
+              renderAll();
+              stage3D.focusPose(0.22, 0.34, 1.02, true);
+            }
+          },
+          {
+            pct: 0.60, at: 18.3, focus: '#stageCard', badgeEn: 'Exam Bracket Rule: [Mg]²⁺ 2 [F]⁻', badgeZh: '課本方括號規則：係數寫在括號前 [Mg]²⁺ 2 [F]⁻',
             run: () => {
               state.ionicSub = 'transfer'; state.ionicMetal = BY_SYM.Mg; state.ionicNonMetal = BY_SYM.F;
               state.ionicAnimOn = false; state.ionicTransferProgress = 1; state.pulseSyms = ['Mg', 'F'];
               renderAll();
-              stage3D.focusPose(0.14, 0.08, 1.08, false);
+              stage3D.focusPose(0.18, 0.28, 1.04, true);
             }
           },
           {
-            at: 12.6, focus: '#stageCard', badgeEn: 'Ammonium Salts (NH₄NO₃) = IONIC!', badgeZh: '銨鹽 NH₄NO₃ 全非金屬仍屬離子化合物！',
+            pct: 0.81, at: 24.6, focus: '#stageCard', badgeEn: 'Ammonium Salts (NH₄NO₃) = Ionic Compound!', badgeZh: '銨鹽 NH₄NO₃ 全由非金屬組成仍屬離子化合物！',
             run: () => {
               state.ionicSub = 'naming'; state.namingCatId = 'NH4'; state.namingAnId = 'NO3';
               state.pulseSyms = ['N', 'H', 'O'];
               renderAll();
-              stage3D.focusPose(0.26, 0.52, 1.12, true);
+              stage3D.focusPose(0.26, 0.50, 1.10, true);
             }
           }
         ],
-        textZh: '重點：電子轉移形成陽／陰離子靜電吸引 · 倍數寫在括號前（如 2 [F]⁻）· NH₄Cl / NH₄NO₃ 全非金屬仍屬離子化合物！',
-        textEn: 'Key: Electron transfer forms cations & anions held by ionic bonds · Put multipliers before square brackets (2 [F]⁻) · NH₄Cl / NH₄NO₃ are ionic despite all non-metals!',
-        kwZh: ['電子轉移', '2 [F]⁻', 'NH₄NO₃', '離子化合物'],
-        kwEn: ['Electron transfer', 'square brackets', '2 [F]⁻', 'NH₄NO₃', 'ionic'],
-        actions: [
-          { labelZh: '切換 Na₂O (完整八隅體)', labelEn: 'Try Na₂O', run: () => { state.ionicSub = 'transfer'; state.ionicMetal = BY_SYM.Na; state.ionicNonMetal = BY_SYM.O; state.ionicAnimOn = true; renderAll(); } },
-          { labelZh: '🧪 離子遷移實驗 (CuCr₂O₇)', labelEn: '🧪 Ion Migration', run: () => { state.ionicSub = 'migration'; state.migExpKey = 'CuCr2O7'; renderAll(); } },
-          { labelZh: '📝 多原子離子命名', labelEn: '📝 Naming Lab', run: () => { state.ionicSub = 'naming'; state.namingCatId = 'NH4'; state.namingAnId = 'NO3'; renderAll(); } }
-        ]
+        textZh: '金屬失電子成陽離子、非金屬得電子成陰離子 → 正負離子靜電吸引構成離子鍵與離子化合物 · 係數寫在方括號前 · 銨鹽 (NH₄NO₃) 亦屬離子化合物！',
+        textEn: 'Metals lose e⁻ (cations) & non-metals gain e⁻ (anions) → electrostatic attraction forms ionic bonds & ionic compounds · Multipliers go BEFORE brackets · Ammonium salts are ionic!',
+        kwZh: ['電子轉移', '離子鍵與離子化合物', '方括號前', 'NH₄NO₃'],
+        kwEn: ['electrostatic attraction', 'ionic compounds', 'BEFORE brackets', 'Ammonium salts']
       },
       {
-        shortZh: '共價與配位鍵', shortEn: 'Covalent & Dative',
+        silentSec: 35,
+        shortZh: '共價鍵與化合物', shortEn: '4. Covalent Bond',
         audioZh: '../shared/audio/mw1-4.mp3',
-        voZh: 'Covalent bond 係 shared electrons 同兩個 nuclei 之間嘅 directional electrostatic attraction。如果一對 shared electrons 全由一個 atom 提供，好似 NH₄⁺ 同 BF₄⁻，就係 dative covalent bond！仲有記住，ionic compounds 無 molecules，只可以用 formula mass，唔好寫 relative molecular mass！',
-        titleZh: '第 4 站：共價鍵、配位鍵與式量', titleEn: 'Step 4: Covalent, Dative Bonding & Formula Mass',
+        audioYue: '../shared/audio/mw1-4.mp3',
+        audioCmn: '../shared/audio/mw1-cmn-4.mp3',
+        audioEn: '../shared/audio/mw1-en-4.mp3',
+        voYue: '第三條路：當 non-metal atoms 相遇，大家唔肯失電子，就會 share outermost electrons！Shared electrons 同兩個 bonded nuclei 之間有方向性嘅 electrostatic attraction，就係 covalent bond，構成由分子組成嘅 covalent compound。如果成對 shared pair 都由同一個 donor atom 單方面提供，好似 ammonium ion，就叫做 dative covalent bond！記住分子先可以用 relative molecular mass，離子化合物只可以用 formula mass！',
+        voCmn: '第三條路：當 non-metal atoms 相遇，彼此都不願失去電子，就會 share outermost electrons！Shared electrons 與兩個 bonded nuclei 之間具方向性的 electrostatic attraction，就是 covalent bond，構成由分子組成的 covalent compound。如果整對 shared pair 都由同一個 donor atom 單方面提供，例如 ammonium ion，就叫做 dative covalent bond！記住分子才可用 relative molecular mass，離子化合物只能用 formula mass！',
+        voEn: 'Path three: when non-metal atoms meet, neither wants to lose electrons, so they share outermost electrons! The directional electrostatic attraction between the shared electrons and the two bonded nuclei is a covalent bond, forming molecules of a covalent compound. When one donor atom supplies both shared electrons, as in the ammonium ion, a dative covalent bond forms! Use relative molecular mass for molecules, but formula mass only for ionic compounds!',
+        titleZh: '第 4 章：成鍵之路（三）— 共價鍵、配位鍵與共價化合物', titleEn: 'Story 4: Non-Metals Share — Covalent & Dative Bonds',
         focus: '#stageCard',
-        pulse: ['N', 'H', 'B', 'F'],
-        setup: () => { state.mode = 'covalent'; state.covSubMode = 'covalent'; state.covMolKey = 'Cl2'; },
+        pulse: ['H', 'O', 'N', 'C'],
+        setup: () => {
+          state.mode = 'covalent'; state.covSubMode = 'covalent'; state.covMolKey = 'H2O'; state.ptCollapsed = true;
+        },
         cues: [
           {
-            at: 0, focus: '#stageCard', badgeEn: 'Shared e⁻ ↔ Two Nuclei (Covalent Bond)', badgeZh: '共用電子對與兩原子核之方向性靜電吸引',
+            pct: 0, at: 0, focus: '#stageCard', badgeEn: 'Shared e⁻ ↔ Two Nuclei (H₂O Covalent Molecule)', badgeZh: '共用電子與兩原子核之方向性引力 (H₂O 分子)',
             run: () => {
-              state.mode = 'covalent'; state.covSubMode = 'covalent'; state.covMolKey = 'Cl2';
-              state.pulseSyms = ['Cl'];
+              state.mode = 'covalent'; state.covSubMode = 'covalent'; state.covMolKey = 'H2O';
+              state.pulseSyms = ['H', 'O'];
               renderAll();
-              stage3D.focusPose(0.24, 0.32, 1.12, true);
+              stage3D.focusPose(0.22, 0.34, 1.04, true);
             }
           },
           {
-            at: 6.8, focus: '#stageCard', badgeEn: 'Dative Covalent Bond: NH₄⁺ (N → H)', badgeZh: '配位共價鍵：NH₄⁺ (N 單方提供孤對)',
+            pct: 0.54, at: 19.0, focus: '#stageCard', badgeEn: 'Dative Covalent Bond: NH₃ + [H]⁺ → [NH₄]⁺ (N → H)', badgeZh: '配位共價鍵：單一供體提供整對孤電子對 (N → H)',
             run: () => {
-              state.covSubMode = 'covalent'; state.covMolKey = 'NH4'; state.pulseSyms = ['N', 'H'];
+              state.covSubMode = 'covalent'; state.covMolKey = 'NH4'; state.dativeAnimOn = true; state.dativeAnimStartT = stage3D.state.t;
+              state.pulseSyms = ['N', 'H'];
               renderAll();
-              stage3D.focusPose(0.26, 0.56, 1.06, true);
+              stage3D.focusPose(0.24, 0.50, 1.04, true);
             }
           },
           {
-            at: 11.2, focus: '#stageCard', badgeEn: 'Dative Covalent Bond: BF₄⁻ (F → B)', badgeZh: '配位共價鍵：BF₄⁻ (F⁻ 提供孤對給 B)',
+            pct: 0.83, at: 29.2, focus: '#stageCard', badgeEn: 'Molecules → RMM · Ionic Lattice → Formula Mass Only', badgeZh: '分子適用 RMM · 離子化合物無分子只用式量！',
             run: () => {
-              state.covSubMode = 'covalent'; state.covMolKey = 'BF4'; state.pulseSyms = ['B', 'F'];
-              renderAll();
-              stage3D.focusPose(0.28, -0.45, 1.02, true);
-            }
-          },
-          {
-            at: 15.0, focus: '#stageCard', badgeEn: 'Ionic Lattice → Formula Mass (NOT RMM)', badgeZh: '離子晶格無分子 → 只用 Formula Mass',
-            run: () => {
-              state.covSubMode = 'rmm'; state.rmmKey = 'MgCl2'; state.pulseSyms = ['Mg', 'Cl'];
+              state.covSubMode = 'rmm'; state.rmmKey = 'MgCl2';
+              state.pulseSyms = ['Mg', 'Cl'];
               renderAll();
               stage3D.focusPose(0.28, 0.42, 1.04, true);
             }
           }
         ],
-        textZh: '重點：共價鍵＝共用電子與兩原子核之方向性靜電吸引 · 配位鍵（NH₄⁺、H₃O⁺、BF₄⁻）由單方提供整對電子 · 離子物只用「式量」！',
-        textEn: 'Key: Covalent bond = directional attraction between shared e⁻ and two nuclei · Dative covalent bond (NH₄⁺, H₃O⁺, BF₄⁻) = 1 atom donates both e⁻ · Ionic uses Formula Mass (NOT RMM)!',
-        kwZh: ['兩原子核', '配位鍵', 'BF₄⁻', '式量'],
-        kwEn: ['two nuclei', 'Dative covalent bond', 'Formula Mass'],
-        actions: [
-          { labelZh: '觀察 NH₃', labelEn: 'View NH₃', run: () => { state.covSubMode = 'covalent'; state.covMolKey = 'NH3'; renderAll(); } },
-          { labelZh: '觀察 BF₄⁻ 配位鍵', labelEn: 'View BF₄⁻', run: () => { state.covSubMode = 'covalent'; state.covMolKey = 'BF4'; renderAll(); } },
-          { labelZh: '⚖️ RMM vs 式量檢驗台', labelEn: '⚖️ RMM vs Formula Mass', run: () => { state.covSubMode = 'rmm'; state.rmmKey = 'MgCl2'; renderAll(); } }
-        ]
+        textZh: '非金屬共用電子 → 共用電子與兩原子核之間具方向性靜電引力（共價鍵）· 單方提供整對孤電子對＝配位共價鍵 (NH₄⁺, BF₄⁻) · 離子化合物只可用「式量」！',
+        textEn: 'Non-metals share e⁻ → directional attraction between shared e⁻ and two nuclei (covalent bond) · One donor supplies both e⁻ = dative bond (NH₄⁺, BF₄⁻) · Ionic uses Formula Mass only!',
+        kwZh: ['共用電子與兩原子核', '方向性靜電引力', '配位共價鍵', '式量'],
+        kwEn: ['shared e⁻ and two nuclei', 'dative bond', 'Formula Mass']
       },
       {
-        shortZh: '金屬離域電子', shortEn: 'Metallic Sea',
+        silentSec: 35,
+        shortZh: '巨型金屬結構', shortEn: '5. Giant Metallic',
         audioZh: '../shared/audio/mw1-5.mp3',
-        voZh: 'Metallic bond 係 metal ions 同 sea of delocalised electrons 之間嘅 electrostatic attraction，千祈唔好寫錯做 metal atoms！敲擊嗰陣 layers of metal ions 可以滑動而唔會斷鍵，所以 metals 係 malleable，而且靠 delocalised electrons conduct electricity！',
-        titleZh: '第 5 站：金屬鍵 — 離域電子海與延展性', titleEn: 'Step 5: Metallic Bonding & Delocalised Electrons',
+        audioYue: '../shared/audio/mw1-5.mp3',
+        audioCmn: '../shared/audio/mw1-cmn-5.mp3',
+        audioEn: '../shared/audio/mw1-en-5.mp3',
+        voYue: '識得三種 bonds 之後，睇下萬億粒微粒點樣砌成宏觀物質！首先，metallic bonds 向四方八面將 positive metal ions 規則排列喺 sea of delocalised electrons 入面，砌成 giant metallic structure。熔化要斷強鍵所以 high melting point，唯獨 Mercury 常溫係 liquid，而 Group one metals 質地較軟。敲擊時 layers of metal ions 滑移而唔斷鍵，所以 malleable 同 ductile，仲靠 delocalised electrons 喺固態同熔融態導電！',
+        voCmn: '認識三種 bonds 之後，看看億萬微粒怎樣建構宏觀物質！首先，metallic bonds 向四面八方把 positive metal ions 規則排列在 sea of delocalised electrons 中，構成 giant metallic structure。熔化要斷開強鍵所以 high melting point，唯獨 Mercury 常溫是 liquid，而 Group one metals 質地較軟。敲擊時 layers of metal ions 滑移而不斷鍵，所以 malleable 和 ductile，並靠 delocalised electrons 在固態與熔融態導電！',
+        voEn: "Now let's see how chemical bonds build macroscopic matter! First, non-directional metallic bonds pack positive metal ions regularly inside a sea of delocalised electrons to form a giant metallic structure. Strong metallic bonds give high melting points — except liquid Mercury, while Group one metals are soft. Under hammering, layers of metal ions slide without breaking the bond, making metals malleable and ductile, and mobile delocalised electrons conduct electricity!",
+        titleZh: '第 5 章：建構物質（一）— 巨型金屬結構與性質', titleEn: 'Story 5: Building Matter (I) — Giant Metallic Structure',
         focus: '#stageCard',
-        pulse: ['Na', 'Mg', 'Al', 'Cu'],
-        setup: () => { state.mode = 'covalent'; state.covSubMode = 'metallic'; state.metalHammer = false; state.metalVoltage = false; },
+        pulse: ['Cu', 'Na', 'Hg'],
+        setup: () => {
+          state.mode = 'structures'; state.structSub = 'models'; state.structKey = 'Cu'; state.ptCollapsed = true;
+          state.structTemp = 25; state.structHammer = false; state.structVolt = false; state.structMolten = false;
+        },
         cues: [
           {
-            at: 0, focus: '#stageCard', badgeEn: 'Metal Ions + Sea of Delocalised e⁻', badgeZh: '金屬陽離子＋離域電子海（勿寫金屬原子）',
+            pct: 0, at: 0, focus: '#stageCard', badgeEn: '3D Giant Metallic Lattice (High m.p.; Exc: Liquid Hg)', badgeZh: '3D 巨型金屬結構（高熔點；例外：常溫液態 Hg、Group I 軟）',
             run: () => {
-              state.mode = 'covalent'; state.covSubMode = 'metallic'; state.metalHammer = false; state.metalVoltage = false;
-              state.pulseSyms = ['Na', 'Mg', 'Al', 'Cu'];
+              state.mode = 'structures'; state.structSub = 'models'; state.structKey = 'Cu';
+              state.structTemp = 25; state.structHammer = false; state.structVolt = false;
+              state.pulseSyms = ['Cu', 'Hg', 'Na'];
               renderAll();
               stage3D.focusPose(0.28, 0.44, 1.06, true);
             }
           },
           {
-            at: 8.2, focus: '#stageCard', badgeEn: '🔨 Sliding Layers → Malleable', badgeZh: '🔨 敲擊滑移而不斷鍵 → 展性 (Malleable)',
+            pct: 0.65, at: 23.0, focus: '#stageCard', badgeEn: '🔨 Ion Layers Slide Unbroken → Malleable & Ductile', badgeZh: '🔨 金屬離子層滑移不斷鍵 → 具展性與延性',
             run: () => {
-              state.metalHammer = true; state.metalVoltage = false;
+              state.structSub = 'models'; state.structKey = 'Cu'; state.structHammer = true; state.structVolt = false;
               renderAll();
-              stage3D.focusPose(0.20, 0.26, 1.08, true);
+              stage3D.focusPose(0.22, 0.28, 1.08, true);
             }
           },
           {
-            at: 13.6, focus: '#stageCard', badgeEn: '⚡ Delocalised e⁻ Flow → Conducts', badgeZh: '⚡ 離域電子定向移動 → 優良導電體',
+            pct: 0.83, at: 29.4, focus: '#stageCard', badgeEn: '💡 Mobile Delocalised e⁻ → Conducts Electricity', badgeZh: '💡 自由移動離域電子 → 固態及熔融態皆導電',
             run: () => {
-              state.metalHammer = false; state.metalVoltage = true;
+              state.structHammer = false; state.structVolt = true;
               renderAll();
-              stage3D.focusPose(0.22, 0.14, 1.02, true);
+              stage3D.focusPose(0.24, 0.16, 1.04, true);
             }
           }
         ],
-        textZh: '重點：金屬鍵＝金屬陽離子與離域電子海之靜電吸引（勿寫金屬原子！）· 敲擊時離子層滑移不斷鍵（展性），離域電子自由導電！',
-        textEn: 'Key: Metallic bond = metal ions + sea of delocalised electrons (NEVER "metal atoms"!) · Layers slide without breaking bonds (malleable) & delocalised e⁻ conduct electricity!',
-        kwZh: ['金屬陽離子', '離域電子海', '勿寫金屬原子', '展性'],
-        kwEn: ['metal ions', 'sea of delocalised electrons', 'malleable'],
-        actions: [
-          { labelZh: '🔨 敲擊滑移', labelEn: '🔨 Hammer', run: () => { state.metalHammer = true; state.metalVoltage = false; renderAll(); } },
-          { labelZh: '⚡ 通電導電', labelEn: '⚡ Voltage', run: () => { state.metalHammer = false; state.metalVoltage = true; renderAll(); } }
-        ]
+        textZh: '強金屬鍵建構「巨型金屬結構」→ 高熔點（例外：Hg 常溫液態；第 I 族質軟）· 敲擊時金屬離子層滑移不斷鍵（展性與延性）· 靠離域電子導電！',
+        textEn: 'Strong metallic bonds build a Giant Metallic Structure → high m.p. (exc. liquid Hg; Group I soft) · Sliding ion layers preserve bond (malleable & ductile) · Delocalised e⁻ conduct!',
+        kwZh: ['巨型金屬結構', 'Hg 常溫液態', '離子層滑移不斷鍵', '離域電子'],
+        kwEn: ['Giant Metallic Structure', 'liquid Hg', 'malleable & ductile', 'Delocalised e⁻']
       },
       {
-        shortZh: '四大結構對決', shortEn: '4 Structures',
+        silentSec: 34,
+        shortZh: '巨型離子結構', shortEn: '6. Giant Ionic',
         audioZh: '../shared/audio/mw1-6.mp3',
-        voZh: 'Physical properties 睇 structure！Giant structures 要斷 strong bonds 所以 high melting point；simple molecular structures 只係克服 weak van der Waals\' forces 所以 low melting point。必記三個例外：Mercury 係 liquid metal、Graphite 有 delocalised electrons 會導電、HCl 溶水先會 produce mobile ions 導電！',
-        titleZh: '第 6 站：四大晶體結構與必考例外', titleEn: 'Step 6: 4 Crystal Structures & Key Exceptions',
+        audioYue: '../shared/audio/mw1-6.mp3',
+        audioCmn: '../shared/audio/mw1-cmn-6.mp3',
+        audioEn: '../shared/audio/mw1-en-6.mp3',
+        voYue: '跟住睇 ionic compounds 點樣排！佢哋並冇獨立分子，而係靠強大 ionic bonds 將正負離子三維交替排列，構成 giant ionic structure，所以有 high melting point，而且通常溶於水。點解食鹽硬但係 brittle 易碎？因為受敲擊令離子層移位之後，同號電荷嘅 ions 對齊互相排斥，晶體即刻裂開！仲要記住：固態時 ions fixed in position 唔導電，要熔融或者溶於水先有 mobile ions 導電！',
+        voCmn: '接著看 ionic compounds 怎樣排列！它們沒有獨立分子，而是靠強大的 ionic bonds 把正負離子三維交替排列，構成 giant ionic structure，因此有 high melting point，且通常溶於水。為什麼食鹽堅硬卻 brittle 易碎？因為受敲擊使離子層移位後，相同電荷的 ions 對齊互相排斥，晶體便立刻碎裂！還要記住：固態時 ions fixed in position 不導電，必須熔融或溶於水才有 mobile ions 導電！',
+        voEn: 'Next, how do ionic compounds assemble? Instead of separate molecules, strong ionic bonds pack alternating cations and anions into a continuous giant ionic structure, giving high melting points and usual water solubility. Why are ionic crystals hard yet brittle? Hammering shifts a layer so like-charged ions align and repel, shattering the lattice! In the solid state, ions are fixed in position and cannot conduct — melting or dissolving frees mobile ions to conduct!',
+        titleZh: '第 6 章：建構物質（二）— 巨型離子結構、脆性與自由離子', titleEn: 'Story 6: Building Matter (II) — Giant Ionic Structure',
         focus: '#stageCard',
-        pulse: ['C', 'Si', 'Hg', 'Cl'],
-        setup: () => { state.mode = 'structures'; state.structSub = 'models'; state.structKey = 'Diamond'; state.structHammer = false; state.structVolt = false; state.structTemp = 25; },
+        pulse: ['Na', 'Cl', 'Cs'],
+        setup: () => {
+          state.mode = 'structures'; state.structSub = 'models'; state.structKey = 'CsCl'; state.ptCollapsed = true;
+          state.structTemp = 25; state.structHammer = false; state.structVolt = false; state.structMolten = false;
+        },
         cues: [
           {
-            at: 0, focus: '#stageCard', badgeEn: 'Giant Structure: Strong Bonds → High m.p.', badgeZh: '巨型結構斷強鍵 → 高熔點 (Diamond)',
+            pct: 0, at: 0, focus: '#stageCard', badgeEn: 'Alternating 3D Ions · NO Molecules (High m.p.)', badgeZh: '正負離子連續交替（無獨立分子 · 高熔點）',
+            run: () => {
+              state.mode = 'structures'; state.structSub = 'models'; state.structKey = 'CsCl';
+              state.structTemp = 25; state.structHammer = false; state.structVolt = false; state.structMolten = false;
+              renderAll();
+              stage3D.focusPose(0.28, 0.50, 1.05, true);
+            }
+          },
+          {
+            pct: 0.46, at: 15.4, focus: '#stageCard', badgeEn: '⚡ Hammer Shift → Like Charges Repel → Brittle!', badgeZh: '⚡ 敲擊移位 → 同號離子對齊相斥 → 硬而脆！',
+            run: () => {
+              state.structKey = 'NaCl'; state.structHammer = true; state.structVolt = true; state.structMolten = false;
+              renderAll();
+              stage3D.focusPose(0.22, 0.24, 1.06, true);
+            }
+          },
+          {
+            pct: 0.78, at: 26.1, focus: '#stageCard', badgeEn: '🔥 Solid Fixed (OFF) vs Molten/Aq Mobile Ions (ON 💡)', badgeZh: '🔥 固態離子固定不導電 vs 熔融／水溶自由離子導電 💡',
+            run: () => {
+              state.structKey = 'NaCl'; state.structHammer = false; state.structVolt = true; state.structMolten = true;
+              renderAll();
+              stage3D.focusPose(0.26, 0.42, 1.04, true);
+            }
+          }
+        ],
+        textZh: '正負離子三維交替構成「巨型離子結構」（無分子、高熔點、通常溶於水）· 移位時同號離子相斥致碎（硬而脆）· 固態離子固定不導電，熔融或水溶液具自由移動離子導電！',
+        textEn: 'Alternating ions build a Giant Ionic Structure (NO molecules, high m.p.) · Shifted layers align like charges that repel (brittle) · Solid ions are fixed (non-conductor); molten/aq has mobile ions!',
+        kwZh: ['巨型離子結構', '同號離子相斥', '硬而脆', '自由移動離子'],
+        kwEn: ['Giant Ionic Structure', 'like charges', 'brittle', 'mobile ions']
+      },
+      {
+        silentSec: 37,
+        shortZh: '巨型共價結構', shortEn: '7. Giant Covalent',
+        audioZh: '../shared/audio/mw1-7.mp3',
+        audioYue: '../shared/audio/mw1-7.mp3',
+        audioCmn: '../shared/audio/mw1-cmn-7.mp3',
+        audioEn: '../shared/audio/mw1-en-7.mp3',
+        voYue: "如果 non-metal atoms 唔停喺細分子，而係用強 covalent bonds 無限延伸連接，就會砌成 giant covalent structure！好似 Diamond 同 silicon dioxide，所有原子鎖死喺三維網絡，有極高 melting point、極硬而且唔導電。但 Graphite 係必考例外：每個 carbon 只連住三個 carbons 形成稠合六角層，剩低一粒 delocalised electron 沿層導電；而層與層之間只有 weak van der Waals' forces，可以滑動，所以又軟又滑！",
+        voCmn: "如果 non-metal atoms 不停留在小分子，而是用強 covalent bonds 無限延伸連接，就會構成 giant covalent structure！例如 Diamond 和 silicon dioxide，所有原子鎖定在三維網絡中，具有極高 melting point、極硬而且不導電。但 Graphite 是必考例外：每個 carbon 只連接三個 carbons 形成稠合六角層，剩下一粒 delocalised electron 沿層導電；而層與層之間只有 weak van der Waals' forces，能夠滑動，所以質軟滑膩！",
+        voEn: "What if non-metal atoms link endlessly by strong covalent bonds instead of stopping at small molecules? They build a giant covalent structure! In Diamond and silicon dioxide, atoms lock into a rigid three-dimensional covalent network — giving very high melting points, extreme hardness, and zero electrical conductivity. Graphite is the famous exception: each carbon bonds to three others in fused hexagonal layers, leaving one delocalised electron per carbon to conduct electricity, while weak van der Waals' forces between layers let them slide!",
+        titleZh: '第 7 章：建構物質（三）— 巨型共價結構與石墨例外', titleEn: 'Story 7: Building Matter (III) — Giant Covalent & Graphite',
+        focus: '#stageCard',
+        pulse: ['C', 'Si', 'O'],
+        setup: () => {
+          state.mode = 'structures'; state.structSub = 'models'; state.structKey = 'Diamond'; state.ptCollapsed = true;
+          state.structTemp = 25; state.structHammer = false; state.structVolt = true; state.structMolten = false;
+        },
+        cues: [
+          {
+            pct: 0, at: 0, focus: '#stageCard', badgeEn: 'Diamond: 4 Tetrahedral C–C Bonds (Hardest, Very High m.p.)', badgeZh: '金剛石：四面體強共價網絡（極高熔點 · 最硬 · 不導電）',
             run: () => {
               state.mode = 'structures'; state.structSub = 'models'; state.structKey = 'Diamond';
-              state.structHammer = false; state.structVolt = false; state.structTemp = 25; state.pulseSyms = ['C', 'Si'];
+              state.structTemp = 25; state.structHammer = false; state.structVolt = true;
               renderAll();
-              stage3D.focusPose(0.32, 0.52, 1.12, true);
+              stage3D.focusPose(0.32, 0.52, 1.10, true);
             }
           },
           {
-            at: 5.8, focus: '#stageCard', badgeEn: 'Simple Molecular: Weak VDW → Low m.p.', badgeZh: '簡單分子克服弱 VDW 力 → 低熔點 (CO₂)',
+            pct: 0.36, at: 13.4, focus: '#stageCard', badgeEn: 'Quartz (SiO₂): Continuous Si–O Network (No Molecules!)', badgeZh: '石英 SiO₂：連續共價網絡（並無獨立 SiO₂ 分子！）',
             run: () => {
-              state.structSub = 'models'; state.structKey = 'CO2'; state.structTemp = 25;
-              state.structHammer = false; state.structVolt = false; state.pulseSyms = ['C', 'O', 'I'];
+              state.structKey = 'SiO2'; state.structVolt = false;
               renderAll();
-              stage3D.focusPose(0.26, 0.40, 1.06, true);
+              stage3D.focusPose(0.30, -0.42, 1.06, true);
             }
           },
           {
-            at: 11.4, focus: '#stageCard', badgeEn: 'Exception 1: Mercury (Hg) = Liquid Metal', badgeZh: '例外 1：Mercury (Hg) 常溫液態金屬',
+            pct: 0.55, at: 20.4, focus: '#stageCard', badgeEn: 'Graphite Exception: Delocalised e⁻ (💡) + Weak Interlayer VDW', badgeZh: '石墨必考例外：層內離域電子導電 💡 ＋ 層間弱范德華力滑移',
             run: () => {
-              state.structSub = 'deduce'; state.deduceKey = 'Hg'; state.pulseSyms = ['Hg'];
+              state.structKey = 'Graphite'; state.structVolt = true; state.structHammer = true;
               renderAll();
-              stage3D.focusPose(0.18, 0.14, 1.02, true);
-            }
-          },
-          {
-            at: 13.4, focus: '#stageCard', badgeEn: 'Exception 2: Graphite Conducts (Delocalised e⁻)', badgeZh: '例外 2：Graphite 含離域電子可導電',
-            run: () => {
-              state.structSub = 'models'; state.structKey = 'Graphite'; state.structVolt = true; state.structHammer = true;
-              state.structTemp = 25; state.pulseSyms = ['C'];
-              renderAll();
-              stage3D.focusPose(0.42, 0.55, 1.08, true);
-            }
-          },
-          {
-            at: 16.2, focus: '#stageCard', badgeEn: 'Exception 3: HCl(aq) → Mobile Ions', badgeZh: '例外 3：HCl 溶水生成自由離子才導電',
-            run: () => {
-              state.structSub = 'deduce'; state.deduceKey = 'HCl'; state.pulseSyms = ['H', 'Cl'];
-              renderAll();
-              stage3D.focusPose(0.20, -0.14, 1.02, true);
+              stage3D.focusPose(0.40, 0.55, 1.08, true);
             }
           }
         ],
-        textZh: '重點：巨型結構斷強鍵（高熔點）vs 簡單分子斷弱分子間引力（低熔點）· 必破例外：Hg 液態金屬、石墨導電、HCl 溶水電離導電！',
-        textEn: 'Key: Giant structures break strong bonds (high m.p.) vs Simple molecular overcomes weak VDW forces (low m.p.) · Exceptions: liquid Hg, conducting graphite, HCl(aq) mobile ions!',
-        kwZh: ['巨型結構', '弱分子間引力', 'Hg 液態金屬', '石墨導電', 'HCl'],
-        kwEn: ['Giant structures', 'weak VDW forces', 'liquid Hg', 'graphite', 'HCl(aq)'],
-        actions: [
-          { labelZh: '🧊 CsCl (8:8)', labelEn: '🧊 CsCl (8:8)', run: () => { state.structSub = 'models'; state.structKey = 'CsCl'; state.structHammer = false; state.structVolt = true; state.structTemp = 25; renderAll(); } },
-          { labelZh: '❄️ 乾冰 CO₂ 昇華', labelEn: '❄️ Dry Ice CO₂', run: () => { state.structSub = 'models'; state.structKey = 'CO2'; state.structTemp = 25; state.structHammer = false; renderAll(); } },
-          { labelZh: '🧭 Fig 9.23 推理樹', labelEn: '🧭 Fig 9.23 Tree', run: () => { state.structSub = 'deduce'; state.deduceKey = 'DSE2021'; renderAll(); } }
-        ]
+        textZh: '原子以強共價鍵無限延伸成「巨型共價結構」（金剛石、SiO₂ 極硬、極高熔點、不溶且不導電）· 例外：石墨每 C 連 3 C 餘 1 離域電子導電，層間弱范德華力易滑移！',
+        textEn: 'Endless strong covalent bonds build a Giant Covalent Structure (Diamond & SiO₂: very high m.p., very hard, non-conductors) · Graphite conducts via delocalised e⁻ & slides via interlayer VDW!',
+        kwZh: ['巨型共價結構', '極高熔點', '石墨', '離域電子', '層間弱范德華力'],
+        kwEn: ['Giant Covalent Structure', 'very high m.p.', 'Graphite', 'delocalised e⁻', 'interlayer VDW']
       },
       {
-        shortZh: 'DSE 自測與工具', shortEn: 'Quiz & Tools',
-        audioZh: '../shared/audio/mw1-7.mp3',
-        voZh: 'Microscopic World I 全部 key points 溫晒喇！即刻挑戰下面 36 題 DSE quiz，或者開右上角 S3-Chem Toolbox 做 interactive labs 鞏固概念！',
-        titleZh: '第 7 站：HKDSE 實戰自測 (36 題)', titleEn: 'Step 7: HKDSE Self-Test (36Q)',
-        focus: '#subWorkbench',
-        pulse: [],
-        setup: () => { state.mode = 'quiz'; state.quizSub = 'click'; },
+        silentSec: 41,
+        shortZh: '簡單分子結構', shortEn: '8. Simple Molecular',
+        audioZh: '../shared/audio/mw1-8.mp3',
+        audioYue: '../shared/audio/mw1-8.mp3',
+        audioCmn: '../shared/audio/mw1-cmn-8.mp3',
+        audioEn: '../shared/audio/mw1-en-8.mp3',
+        voYue: "最後一站：如果 covalent bonds 只將幾個原子結合成獨立分子，好似 carbon dioxide 乾冰同 iodine，分子與分子之間只靠微弱嘅 van der Waals' forces 聚埋，就叫做 simple molecular structure！加熱熔化或者昇華嗰陣，分子內嘅 strong covalent bonds 完全唔會斷，只需要克服分子之間嘅 weak van der Waals' forces，所以 low melting point！分子物質一般唔導電，唯獨 hydrogen chloride 等溶於水會反應生成 mobile ions。由一粒 atom 到四大結構嘅故事完成喇，即刻挑戰下面嘅 HKDSE quiz 啦！",
+        voCmn: "最後一站：如果 covalent bonds 只把幾個原子結合成獨立分子，例如 carbon dioxide 乾冰和 iodine，分子與分子之間僅靠微弱的 van der Waals' forces 聚集，就叫做 simple molecular structure！加熱熔化或昇華時，分子內的 strong covalent bonds 完全不會斷裂，只需克服分子之間的 weak van der Waals' forces，所以是 low melting point！分子物質一般不導電，唯獨 hydrogen chloride 等溶於水會反應生成 mobile ions。從一粒 atom 到四大結構的故事完成了，立即挑戰下面的 HKDSE quiz 吧！",
+        voEn: "Our final stop: when covalent bonds join just a few atoms into discrete molecules like carbon dioxide or iodine, only weak van der Waals' forces hold the molecules together in a simple molecular structure! During melting or sublimation, the strong covalent bonds inside each molecule never break — you only overcome the weak van der Waals' forces between molecules, giving low melting points! They are non-conductors, except gases like hydrogen chloride that react with water to form mobile ions. You've completed the journey from one atom to all four structures — now test yourself in the HKDSE quiz!",
+        titleZh: '第 8 章：建構物質（四）— 簡單分子結構與故事總結實戰', titleEn: 'Story 8: Building Matter (IV) — Simple Molecular & Grand Finale',
+        focus: '#stageCard',
+        pulse: ['C', 'O', 'I', 'Cl'],
+        setup: () => {
+          state.mode = 'structures'; state.structSub = 'models'; state.structKey = 'CO2'; state.ptCollapsed = true;
+          state.structTemp = -100; state.structHammer = false; state.structVolt = false; state.structMolten = false;
+        },
         cues: [
           {
-            at: 0, focus: '#subWorkbench', badgeEn: 'Challenge 36 HKDSE Quiz Questions', badgeZh: '挑戰 36 題 HKDSE 實戰自測',
+            pct: 0, at: 0, focus: '#stageCard', badgeEn: 'Discrete CO₂ Molecules Held by Weak VDW Forces', badgeZh: '獨立 CO₂ 分子：分子內強共價鍵 vs 分子間弱范德華力',
             run: () => {
-              state.mode = 'quiz'; state.quizSub = 'click'; state.pulseSyms = [];
+              state.mode = 'structures'; state.structSub = 'models'; state.structKey = 'CO2';
+              state.structTemp = -100; state.structHammer = false; state.structVolt = false;
               renderAll();
+              stage3D.focusPose(0.26, 0.40, 1.05, true);
             }
           },
           {
-            at: 6.0, focus: '#btnTools', badgeEn: 'Open S3-Chem Toolbox (Top Right)', badgeZh: '開啟右上角 S3-Chem 互動工具箱',
+            pct: 0.41, at: 17.0, focus: '#stageCard', badgeEn: 'Warming Overcomes Weak VDW Only — Covalent Bonds Intact!', badgeZh: '加熱只克服弱范德華力 — 分子內強共價鍵完好不斷！',
             run: () => {
+              state.structSub = 'models'; state.structKey = 'CO2'; state.structTemp = 25; state.structVolt = false;
               renderAll();
+              stage3D.focusPose(0.22, 0.56, 1.02, true);
+            }
+          },
+          {
+            pct: 0.70, at: 29.1, focus: '#stageCard', badgeEn: 'Fig 9.23 Exception: HCl(aq) → Mobile Ions · Ready for Quiz!', badgeZh: 'Fig 9.23 例外：HCl(aq) 反應生自由離子 · 完成導讀挑戰自測！',
+            run: () => {
+              state.structSub = 'deduce'; state.deduceKey = 'HCl';
+              renderAll();
+              stage3D.focusPose(0.20, 0.36, 1.02, true);
             }
           }
         ],
-        textZh: '重點溫習完成！立即挑戰 36 題 DSE 自測（10 題點選＋26 題選擇題），或開啟右上角 S3-Chem 工具箱實戰！',
-        textEn: 'All Microscopic World I key points covered! Challenge the 36 HKDSE quiz questions below or launch interactive labs in the S3-Chem Toolbox!',
-        kwZh: ['36 題 DSE 自測', 'S3-Chem 工具箱'],
-        kwEn: ['36 HKDSE quiz questions', 'S3-Chem Toolbox'],
-        actions: [
-          { labelZh: '🎯 開始 DSE 選擇題', labelEn: '🎯 Start MCQs', run: () => { resetQuiz('mcq'); tour.close(); } },
-          { labelZh: '🧰 開啟 S3-Chem 工具箱', labelEn: '🧰 Open Toolbox', run: () => { toolbox.open(); } }
-        ]
+        textZh: '獨立分子間只靠「微弱范德華力」維繫 → 低熔點（熔化時分子內強共價鍵完好不斷！）· 一般不導電，惟 HCl / NH₃ 溶於水會反應生成自由離子導電！',
+        textEn: 'Discrete molecules held by weak van der Waals\' forces → low m.p. (strong covalent bonds inside molecules NEVER break on melting!) · HCl(aq) / NH₃(aq) react with water to form mobile ions!',
+        kwZh: ['微弱范德華力', '分子內強共價鍵完好不斷', '低熔點', 'HCl'],
+        kwEn: ['weak van der Waals\' forces', 'NEVER break on melting', 'low m.p.', 'HCl(aq)']
       }
     ]
   });
 
-  // S3-Chem Toolbox Drawer
+  // Topic II Microscopic World I Labs & Notes Modal
   const toolbox = mountToolboxModal(
     document.getElementById('toolboxModal'),
-    ['periodicTable', 'atomNinja', 'isotopeWs', 'ionicPuzzle', 'covalentPuzzle', 'microSandbox', 'flameTest', 'mw1Quiz', 'noteMW1'],
+    ['periodicTable', 'atomNinja', 'isotopeWs', 'ionicPuzzle', 'covalentPuzzle', 'microSandbox', 'mw1Quiz', 'noteMW1'],
     () => state.lang
   );
 
-  // Wire Top Controls
+  // Wire Top Controls & Collapsible Periodic Table
   document.querySelectorAll('#modeTabs .mode-tab').forEach(b => b.addEventListener('click', () => {
-    state.mode = b.dataset.mode;
+    const nextMode = b.dataset.mode;
+    state.mode = nextMode;
     state.pulseSyms = [];
+    // Auto-collapse Periodic Table on microscopic animation tabs so 3D stage commands full focus!
+    if (nextMode === 'ionic' || nextMode === 'covalent' || nextMode === 'structures') {
+      state.ptCollapsed = true;
+    } else if (nextMode === 'atoms' || (nextMode === 'quiz' && state.quizSub === 'click')) {
+      state.ptCollapsed = false;
+    }
     renderAll();
   }));
+  const btnTogglePT = document.getElementById('btnTogglePT');
+  if (btnTogglePT) {
+    btnTogglePT.addEventListener('click', () => {
+      state.ptCollapsed = !state.ptCollapsed;
+      renderAll();
+    });
+  }
   const btn118 = document.getElementById('ptScope118');
   if (btn118) btn118.addEventListener('click', () => { state.ptScope = 118; renderAll(); });
-  document.getElementById('ptScope20').addEventListener('click', () => { state.ptScope = 20; renderAll(); });
-  document.getElementById('ptScope36').addEventListener('click', () => { state.ptScope = 36; renderAll(); });
-  document.getElementById('ptModeCat').addEventListener('click', () => { state.ptColorMode = 'category'; renderAll(); });
-  document.getElementById('ptModeShell').addEventListener('click', () => { state.ptColorMode = 'shells'; renderAll(); });
-  document.getElementById('ptModeEneg').addEventListener('click', () => { state.ptColorMode = 'eneg'; renderAll(); });
+  const btn20 = document.getElementById('ptScope20');
+  if (btn20) btn20.addEventListener('click', () => { state.ptScope = 20; renderAll(); });
+  const btn36 = document.getElementById('ptScope36');
+  if (btn36) btn36.addEventListener('click', () => { state.ptScope = 36; renderAll(); });
+  const btnCat = document.getElementById('ptModeCat');
+  if (btnCat) btnCat.addEventListener('click', () => { state.ptColorMode = 'category'; renderAll(); });
+  const btnShell = document.getElementById('ptModeShell');
+  if (btnShell) btnShell.addEventListener('click', () => { state.ptColorMode = 'shells'; renderAll(); });
+  const btnEneg = document.getElementById('ptModeEneg');
+  if (btnEneg) btnEneg.addEventListener('click', () => { state.ptColorMode = 'eneg'; renderAll(); });
   document.getElementById('btnTour').addEventListener('click', () => tour.open(0));
   document.getElementById('btnTools').addEventListener('click', () => toolbox.open());
   document.getElementById('btnAutoRot').addEventListener('click', () => { stage3D.state.autoRotate = !stage3D.state.autoRotate; });

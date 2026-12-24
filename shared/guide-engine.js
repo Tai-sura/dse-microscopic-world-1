@@ -985,6 +985,7 @@
     let chIdx = 0;
     let playing = false;
     let voEnabled = false;
+    let voLang = null; // null follows UI lang ('yue' for zh, 'en' for en); user can pick 'yue' | 'cmn' | 'en'
     let elapsed = 0;
     let duration = 18;
     let timerId = null;
@@ -994,6 +995,11 @@
     let usingAudio = false;
     let focusEl = null;
     const audioAvailability = new Map();
+
+    function activeVoLang() {
+      if (voLang === 'yue' || voLang === 'cmn' || voLang === 'en') return voLang;
+      return getLang() === 'zh' ? 'yue' : 'en';
+    }
 
     function clearFocusHighlight() {
       if (focusEl) {
@@ -1038,9 +1044,34 @@
     }
 
     function getChapterDuration(ch) {
+      if (ch.silentSec && Number.isFinite(ch.silentSec)) return ch.silentSec;
       const cues = ch.cues || [];
       const maxAt = cues.reduce((m, c) => Math.max(m, c.at || 0), 0);
       return Math.max(16, maxAt + 5);
+    }
+
+    function getCueTime(cue, dur) {
+      if (usingAudio && cue.pct !== undefined && Number.isFinite(cue.pct)) {
+        return cue.pct * dur;
+      }
+      if (cue.at !== undefined && Number.isFinite(cue.at)) {
+        return cue.at;
+      }
+      return (cue.pct || 0) * dur;
+    }
+
+    function getAudioUrl(ch) {
+      const lang = activeVoLang();
+      if (lang === 'en') return ch.audioEn || ch.audioYue || ch.audioZh || '';
+      if (lang === 'cmn') return ch.audioCmn || ch.audioYue || ch.audioZh || '';
+      return ch.audioYue || ch.audioZh || '';
+    }
+
+    function getVoScript(ch) {
+      const lang = activeVoLang();
+      if (lang === 'en') return { text: ch.voEn || ch.textEn || ch.textZh || '', locale: 'en-GB' };
+      if (lang === 'cmn') return { text: ch.voCmn || ch.voYue || ch.voZh || ch.textZh || '', locale: 'zh-TW' };
+      return { text: ch.voYue || ch.voZh || ch.textZh || '', locale: 'zh-HK' };
     }
 
     function highlightKeywords(text, kws) {
@@ -1057,7 +1088,8 @@
     function fireDueCues(ch, t) {
       const cues = ch.cues || [];
       cues.forEach((cue, i) => {
-        if (t >= (cue.at || 0) && !firedCueIdx.has(i)) {
+        const triggerAt = getCueTime(cue, duration);
+        if (t >= triggerAt && !firedCueIdx.has(i)) {
           firedCueIdx.add(i);
           if (typeof cue.run === 'function') cue.run();
           if (typeof onCueChange === 'function') onCueChange(cue);
@@ -1083,12 +1115,11 @@
     function speakFallback(ch) {
       if (!voEnabled || !window.speechSynthesis) return;
       stopSpeech();
-      const zh = getLang() === 'zh';
-      const txt = zh ? (ch.voZh || ch.textZh) : (ch.textEn || ch.textZh);
-      if (!txt) return;
+      const { text, locale } = getVoScript(ch);
+      if (!text) return;
       try {
-        const u = new SpeechSynthesisUtterance(txt);
-        u.lang = zh ? 'zh-HK' : 'en-GB';
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = locale;
         u.rate = 0.96;
         window.speechSynthesis.speak(u);
       } catch (_) {}
@@ -1120,7 +1151,7 @@
     async function checkAudioExists(url) {
       if (!url) return false;
       if (audioAvailability.has(url)) return audioAvailability.get(url);
-      // Skip automatic HEAD probing on static hosts without audio to avoid 404 console noise
+      // Skip automatic HEAD probing when VO is muted to avoid 404 console noise
       if (!voEnabled) return false;
       try {
         const res = await fetch(url, { method: 'HEAD' });
@@ -1144,12 +1175,13 @@
       updateProgressUI();
       fireDueCues(ch, elapsed);
 
-      if (voEnabled && ch.audioZh && getLang() === 'zh') {
-        const exists = await checkAudioExists(ch.audioZh);
+      const audioUrl = voEnabled ? getAudioUrl(ch) : '';
+      if (voEnabled && audioUrl) {
+        const exists = await checkAudioExists(audioUrl);
         if (!playing || !isOpen || chapters[chIdx] !== ch) return;
         if (exists) {
           stopAudio();
-          audioEl = new Audio(ch.audioZh);
+          audioEl = new Audio(audioUrl);
           audioEl.currentTime = elapsed;
           usingAudio = true;
           audioEl.addEventListener('loadedmetadata', () => {
@@ -1195,8 +1227,12 @@
       playing = false;
 
       if (typeof onEnterChapter === 'function') onEnterChapter(ch);
-      if (typeof onCueChange === 'function') onCueChange(ch.cues && ch.cues[0] ? ch.cues[0] : null);
-      if (ch.focus) applyFocusHighlight(ch.focus);
+      if (ch.cues && ch.cues.length) {
+        fireDueCues(ch, 0);
+      } else if (typeof onCueChange === 'function') {
+        onCueChange(null);
+      }
+      if (ch.focus && !firedCueIdx.size) applyFocusHighlight(ch.focus);
       render();
       if (autoPlay) startPlayback();
     }
@@ -1210,6 +1246,7 @@
       }
       const ch = chapters[chIdx];
       const zh = getLang() === 'zh';
+      const curVo = activeVoLang();
       const title = zh ? ch.titleZh : ch.titleEn;
       const text = highlightKeywords(zh ? ch.textZh : ch.textEn, zh ? ch.kwZh : ch.kwEn);
       const pct = duration > 0 ? clamp((elapsed / duration) * 100, 0, 100) : 0;
@@ -1217,13 +1254,22 @@
       dockEl.innerHTML = `
         <div class="tour-head">
           <div class="tour-steps">
-            ${chapters.map((c, i) => `
+            ${chapters.map((c, i) => {
+              const lbl = zh ? c.shortZh : c.shortEn;
+              const pillText = /^\d+\./.test(String(lbl || '')) ? lbl : `${i + 1}. ${lbl}`;
+              return `
               <button type="button" class="tour-step-pill ${i === chIdx ? 'active' : ''}" data-tch="${i}">
-                ${i + 1}. ${escapeHtml(zh ? c.shortZh : c.shortEn)}
+                ${escapeHtml(pillText)}
               </button>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
           <div class="tour-head-actions">
+            <div class="lang-seg tour-vo-seg" role="group" aria-label="Voice Language">
+              <button type="button" class="${curVo === 'yue' ? 'active' : ''}" data-tvo="yue">粵</button>
+              <button type="button" class="${curVo === 'cmn' ? 'active' : ''}" data-tvo="cmn">普</button>
+              <button type="button" class="${curVo === 'en' ? 'active' : ''}" data-tvo="en">EN</button>
+            </div>
             <button type="button" class="pill-btn ${voEnabled ? 'active' : ''}" id="tourBtnVo" title="${zh ? '語音朗讀' : 'Voice'}">
               ${voEnabled ? '🔊' : '🔇'} ${zh ? '語音' : 'VO'}
             </button>
@@ -1243,7 +1289,7 @@
             <div class="tour-cues">
               ${(ch.cues || []).map((cue, ci) => `
                 <button type="button" class="chip" data-tcue="${ci}">
-                  ${Math.round(cue.at || 0)}s · ${escapeHtml(zh ? cue.badgeZh : cue.badgeEn)}
+                  ${Math.round(getCueTime(cue, duration))}s · ${escapeHtml(zh ? cue.badgeZh : cue.badgeEn)}
                 </button>
               `).join('')}
             </div>
@@ -1267,12 +1313,20 @@
       dockEl.querySelectorAll('[data-tch]').forEach((b) => {
         b.addEventListener('click', () => enterChapter(Number(b.dataset.tch), true));
       });
+      dockEl.querySelectorAll('[data-tvo]').forEach((b) => {
+        b.addEventListener('click', () => {
+          voLang = b.dataset.tvo;
+          stopAudio();
+          render();
+          if (voEnabled && playing) startPlayback();
+        });
+      });
       dockEl.querySelectorAll('[data-tcue]').forEach((b) => {
         b.addEventListener('click', () => {
           const ci = Number(b.dataset.tcue);
           const cue = (ch.cues || [])[ci];
           if (!cue) return;
-          elapsed = cue.at || 0;
+          elapsed = getCueTime(cue, duration);
           firedCueIdx.clear();
           for (let k = 0; k < ci; k++) firedCueIdx.add(k);
           firedCueIdx.add(ci);
@@ -1309,6 +1363,11 @@
       enterChapter(idx === undefined ? 0 : idx, false);
     }
 
+    function go(idx) {
+      if (!isOpen) isOpen = true;
+      enterChapter(idx === undefined ? 0 : idx, true);
+    }
+
     function close() {
       isOpen = false;
       playing = false;
@@ -1319,7 +1378,7 @@
       render();
     }
 
-    return { open, close, render };
+    return { open, close, go, render };
   }
 
   // ---------- 4. S3-Chem & HKDSE Reference Toolbox Modal ----------
@@ -1412,10 +1471,10 @@
       }).join('');
 
       backdropEl.innerHTML = `
-        <div class="modal-dialog" role="dialog" aria-modal="true" aria-label="S3-Chem Toolbox">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-label="Topic Labs & Notes">
           <div class="modal-head">
             <div>
-              <h3>🧰 ${zh ? 'S3-Chem & HKDSE 微觀世界 I 工具箱' : 'S3-Chem & HKDSE Toolbox'}</h3>
+              <h3>🧪 ${zh ? '課題實驗與筆記 (Topic Labs & Notes)' : 'Topic Labs & Notes'}</h3>
               <p>${zh ? '快速跳轉互動模組與常考速查表' : 'Quick jump to interactive labs & exam reference tables'}</p>
             </div>
             <button type="button" class="pill-btn" id="tbCloseBtn" aria-label="Close">✕ ${zh ? '關閉' : 'Close'}</button>
