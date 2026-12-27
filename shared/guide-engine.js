@@ -131,8 +131,8 @@
       const z2 = y * cachedSinX + z1 * cachedCosX;
       const fov = 620;
       const denom = Math.max(120, fov + z2);
-      const baseScale = Math.min(w / 620, h / 420);
-      const scale = (fov / denom) * state.zoom * clamp(baseScale, 0.62, 1.25);
+      const fitScale = clamp(Math.min(w / 620, h / 420), 0.62, 1.25);
+      const scale = (fov / denom) * state.zoom * fitScale;
       return {
         x: w * 0.5 + x1 * scale,
         y: h * 0.5 + y2 * scale,
@@ -452,6 +452,87 @@
       ctx.restore();
     }
 
+    function drawArrow3D(p1, p2, color, label) {
+      if (!p1 || !p2) return;
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+
+      const col = color || '#f59e0b';
+      const ux = dx / len;
+      const uy = dy / len;
+      const nx = -uy;
+      const ny = ux;
+      const headLen = clamp(len * 0.34, 10, 15);
+      const headHalfW = headLen * 0.46;
+      const shaftEndX = p2.x - ux * (headLen * 0.72);
+      const shaftEndY = p2.y - uy * (headLen * 0.72);
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Dark backing stroke for crisp contrast against light studio background
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.38)';
+      ctx.lineWidth = 6.2;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(shaftEndX, shaftEndY);
+      ctx.stroke();
+
+      // Main bright arrow shaft
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3.8;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(shaftEndX, shaftEndY);
+      ctx.stroke();
+
+      // Filled triangular arrowhead at p2
+      ctx.fillStyle = col;
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.42)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(p2.x, p2.y);
+      ctx.lineTo(p2.x - ux * headLen + nx * headHalfW, p2.y - uy * headLen + ny * headHalfW);
+      ctx.lineTo(p2.x - ux * headLen - nx * headHalfW, p2.y - uy * headLen - ny * headHalfW);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Optional pill label offset away from arrowhead
+      if (label) {
+        const text = String(label);
+        const font = '800 11px "Inter", "Noto Sans HK", sans-serif';
+        ctx.font = font;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const tw = ctx.measureText(text).width;
+        const boxW = tw + 14;
+        const boxH = 20;
+        const lx = p1.x + (nx >= 0 ? -1 : 1) * (Math.abs(ux) > 0.6 ? 0 : (boxW * 0.5 + 8));
+        const ly = Math.abs(ux) > 0.6 ? p1.y - 16 : (p1.y + p2.y) * 0.5 - 4;
+        const rx = lx - boxW * 0.5;
+        const ry = ly - boxH * 0.5;
+
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.16)';
+        ctx.shadowBlur = 6;
+        roundRectPath(ctx, rx, ry, boxW, boxH, 999);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(text, lx, ly + 0.5);
+      }
+
+      ctx.restore();
+    }
+
     function pushPoly3D(items, pts3d, w, h, fill, stroke, lw, zBias) {
       if (!pts3d || pts3d.length < 3) return;
       const proj = pts3d.map((p) => project(p, w, h));
@@ -736,6 +817,7 @@
       ctx,
       w: width,
       h: height,
+      fitScale: 1,
       state,
       project,
       drawStageBase3D,
@@ -744,6 +826,7 @@
       drawCometTrail,
       drawCross3D,
       drawBond,
+      drawArrow3D,
       pushCylinder3D,
       pushBox3D,
       pushPoly3D,
@@ -778,6 +861,7 @@
       drawBackground(width, height);
       api.w = width;
       api.h = height;
+      api.fitScale = clamp(Math.min(width / 620, height / 420), 0.62, 1.25);
       drawFn(api);
       ctx.restore();
 
