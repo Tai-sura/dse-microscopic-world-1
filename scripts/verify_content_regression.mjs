@@ -30,7 +30,14 @@ const BANNED_STRINGS = [
   'github.com',
   'squarespace',
   'drive.google.com',
+  'docs.google.com',
   '1hxpspuxxwadkco1fq8d0p',
+  '1f7qf1u1vknuf-uvmkrqcqmfiijtq66ms',
+  'hkdse_chemistry_',
+  'query_hkeaa_chem_db',
+  '<iframe',
+  'share-btn',
+  'embed-modal',
 ];
 
 function collectDefaultFiles() {
@@ -49,7 +56,7 @@ function collectDefaultFiles() {
       }
     }
   };
-  for (const dir of ['microscopic-world-1', 'shared', 'src']) {
+  for (const dir of ['microscopic-world-1', 'microscopic-world-1-v4', 'shared', 'src']) {
     walk(dir);
   }
   return files;
