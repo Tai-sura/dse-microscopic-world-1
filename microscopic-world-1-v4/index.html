@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>HKDSE Chemistry · Microscopic World I (V4 3D PBR Studio)</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../vendor/three/three.module.js",
+        "three/addons/": "../vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app-shell" class="app-shell" data-sheet="closed" data-pt="closed" data-tour="closed">
+    <!-- Single-row compact topbar (zero vertical wrapping across all 6 viewports) -->
+    <header class="topbar" role="banner">
+      <div class="brand" aria-label="Uni+ Chem V4">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-title">MW1 <small>V4</small></span>
+      </div>
+
+      <nav class="mode-strip" aria-label="Chemistry 3D modes">
+        <button type="button" class="nav-pill" data-mode="atoms" id="mode-atoms"></button>
+        <button type="button" class="nav-pill" data-mode="trends" id="mode-trends"></button>
+        <button type="button" class="nav-pill" data-mode="ionic" id="mode-ionic"></button>
+        <button type="button" class="nav-pill" data-mode="covalent" id="mode-covalent"></button>
+        <button type="button" class="nav-pill" data-mode="metallic" id="mode-metallic"></button>
+        <button type="button" class="nav-pill" data-mode="structures" id="mode-structures"></button>
+        <button type="button" class="nav-pill" data-mode="deduce" id="mode-deduce"></button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="tool-btn" id="btn-pt" aria-expanded="false"></button>
+        <button type="button" class="tool-btn" id="btn-tour" aria-expanded="false"></button>
+        <button type="button" class="tool-btn" id="btn-quiz" aria-expanded="false"></button>
+        <button type="button" class="tool-btn" id="btn-teacher" aria-pressed="false"></button>
+        <button type="button" class="tool-btn" id="btn-theme" aria-label="Toggle theme"></button>
+        <button type="button" class="tool-btn" id="btn-lang" aria-label="Toggle language"></button>
+      </div>
+    </header>
+
+    <!-- Primary WebGL2 PBR Stage -->
+    <main class="stage-wrap" id="stage-wrap">
+      <canvas id="chem-canvas" aria-label="Interactive 3D Chemistry Viewport"></canvas>
+      <div id="labels-layer" class="labels-layer" aria-hidden="true"></div>
+
+      <!-- Minimal floating POE + Quick Camera HUD (never covers bottom-right 76px safe zone) -->
+      <div class="stage-hud-top">
+        <div class="poe-strip" id="poe-strip" role="group" aria-label="POE Teaching Presets"></div>
+        <div class="hud-quick">
+          <button type="button" class="hud-btn" id="btn-labels" aria-pressed="true"></button>
+          <button type="button" class="hud-btn" id="btn-pause" aria-pressed="false"></button>
+          <button type="button" class="hud-btn" id="btn-reset"></button>
+        </div>
+      </div>
+
+      <!-- Live model pick toast -->
+      <div id="pick-toast" class="pick-toast" hidden></div>
+
+      <!-- Compact species/electrode colour legend (hidden when tour is open) -->
+      <div id="stage-legend" class="stage-legend" aria-label="Colour legend"></div>
+
+      <!-- Phone landscape floating bottom-left drawer toggle (keeps canvas >= 85% & clears WA safe zone) -->
+      <button type="button" class="land-sheet-fab" id="btn-land-fab" aria-expanded="false"></button>
+
+      <!-- Silent Guided Tour Dock (clears 76px bottom-right WhatsApp safe zone on mobile!) -->
+      <section id="tour-dock" class="tour-dock" hidden aria-label="Guided Tour">
+        <div class="tour-head">
+          <span id="tour-chapter-title" class="tour-title"></span>
+          <span class="tour-silent-badge" id="tour-silent-badge">SILENT DRAFT</span>
+        </div>
+        <p id="tour-subtitle" class="tour-sub"></p>
+        <div class="tour-progress"><div id="tour-progress-fill" class="tour-progress-fill"></div></div>
+        <div class="tour-controls">
+          <button type="button" class="dock-btn" id="tour-prev" aria-label="Previous chapter">◀</button>
+          <button type="button" class="dock-btn dock-primary" id="tour-play" aria-label="Play or pause tour">暫停</button>
+          <button type="button" class="dock-btn" id="tour-next" aria-label="Next chapter">▶</button>
+          <button type="button" class="dock-btn dock-close" id="tour-close" aria-label="Close tour">✕</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Desktop Sidebar / Mobile Bottom Theatre Sheet -->
+    <aside class="sidebar" id="sidebar" aria-label="Chemistry Controls and Notes">
+      <div class="sheet-bar">
+        <button type="button" class="sheet-toggle" id="btn-sheet-toggle" aria-expanded="false">
+          <span class="sheet-grip" aria-hidden="true"></span>
+          <span id="sheet-summary-text"></span>
+        </button>
+      </div>
+      <div class="sidebar-body" id="sidebar-body"></div>
+    </aside>
+
+    <!-- Collapsible 118-Element Periodic Table Drawer -->
+    <div id="pt-drawer" class="pt-drawer" hidden role="dialog" aria-modal="true" aria-label="HKDSE Periodic Table">
+      <div class="pt-modal-head">
+        <h2 id="pt-heading"></h2>
+        <div class="pt-legend">
+          <span class="badge-ext" id="pt-ext-note"></span>
+          <button type="button" class="dock-btn dock-close" id="btn-pt-close" aria-label="Close Periodic Table">✕</button>
+        </div>
+      </div>
+      <div id="pt-quiz-banner" class="pt-quiz-banner" hidden></div>
+      <div class="pt-scroll">
+        <div id="pt-grid" class="pt-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
