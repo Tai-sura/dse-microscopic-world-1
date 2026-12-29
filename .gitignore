@@ -1,0 +1,30 @@
+# Secrets & local env
+.env
+.env.*
+*.pem
+*.key
+
+# Node / Python tooling
+node_modules/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Temporary QA, render & audio artifacts
+qa-out/
+.cache/
+*.mp3.tmp
+*.wav.tmp
+tmp/
+*.log
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Never commit copyrighted HKEAA raw archives/reports into this public repository
+local-hkeaa-reports/
+hkdse_chemistry_*.json
+02_Year_by_Year_Detailed_Archive_*.md
+03_Verbatim_HKEAA_Archive_*.md

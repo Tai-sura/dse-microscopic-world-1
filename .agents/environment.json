@@ -1,0 +1,3 @@
+{
+  "install": "node -v && PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright python3 -c \"import av, playwright, PIL; print('Playwright/PyAV/PIL OK')\" && test -d /home/antigravity/.local/share/canton-voice-agent/scripts && echo 'canton-voice-agent OK' && test -d /home/antigravity/.local/share/hkdse-chem-reports && echo 'hkdse-chem-reports cache OK'"
+}
