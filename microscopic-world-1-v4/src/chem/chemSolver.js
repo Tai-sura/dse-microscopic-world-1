@@ -132,8 +132,8 @@ export function getMigrationState(expKey, { ethanol = false, reversed = false } 
     reversed,
     mediumZh: exp.mediumZh,
     mediumEn: exp.mediumEn,
-    obsZh: revNoteZh ? `${revNoteZh} ${exp.obsZh}` : exp.obsZh,
-    obsEn: revNoteEn ? `${revNoteEn} ${exp.obsEn}` : exp.obsEn,
+    obsZh: revNoteZh ? (exp.key === 'FeK3FeCN6' ? revNoteZh : `${revNoteZh} ${exp.obsZh}`) : exp.obsZh,
+    obsEn: revNoteEn ? (exp.key === 'FeK3FeCN6' ? revNoteEn : `${revNoteEn} ${exp.obsEn}`) : exp.obsEn,
   };
 }
 

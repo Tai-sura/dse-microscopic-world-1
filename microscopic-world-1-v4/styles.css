@@ -989,6 +989,13 @@ button, select, input {
     -webkit-mask-image: none;
   }
 
+  .poe-strip {
+    max-width: none;
+    padding-right: 2px;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
   .land-sheet-fab {
     display: inline-flex;
     align-items: center;

@@ -275,7 +275,7 @@ export function buildIonicScene(engine, opts = {}) {
         m.userData.pickInfo = {
           kind: 'atom',
           title: `${a.sym} (${def.sym})`,
-          detail: lang === 'zh' ? `${def.nameZh} · 正確多原子離子幾何` : `${def.nameEn} · exact 3D ion geometry`,
+          detail: `${lang === 'zh' ? `${def.nameZh} · 正確多原子離子幾何` : `${def.nameEn} · exact 3D ion geometry`}${(lang === 'zh' ? def.noteZh : def.noteEn) ? ` · ${lang === 'zh' ? def.noteZh : def.noteEn}` : ''}`,
         };
         holder.add(m);
         const symTag = makeSpriteLabel(a.sym, {
@@ -294,13 +294,18 @@ export function buildIonicScene(engine, opts = {}) {
     const anionGroup = buildIonMesh(polyDef, 1.35);
     group.add(anionGroup);
 
+    const anRepAtom = polyDef.atoms.find((a) => a.sym !== 'O' && a.sym !== 'H') || polyDef.atoms[0];
+    const anHex = anRepAtom ? anRepAtom.col : '#f97316';
+
     let cationGroup;
+    let catHex = '#3b82f6';
     if (cat.key === 'NH4') {
       cationGroup = buildIonMesh(POLYATOMIC_IONS.NH4, -1.95);
     } else {
       cationGroup = new THREE.Group();
       cationGroup.position.set(-1.95, 0.1, 0);
       const col = cat.key === 'Cu2' ? 0x38bdf8 : cat.key === 'Fe2' ? 0x4ade80 : cat.key === 'Al' ? 0xcbd5e1 : 0xa78bfa;
+      catHex = `#${col.toString(16).padStart(6, '0')}`;
       const sphere = new THREE.Mesh(
         new THREE.SphereGeometry(0.62, 36, 26),
         new THREE.MeshPhysicalMaterial({ color: col, metalness: 0.65, roughness: 0.22, clearcoat: 0.8 }),
@@ -313,13 +318,20 @@ export function buildIonicScene(engine, opts = {}) {
     // Subtle electrostatic dashed attraction line (NO solid covalent stick between ions!)
     group.add(buildDashedLine(new THREE.Vector3(-1.15, 0.1, 0), new THREE.Vector3(0.0, 0.1, 0), 0x38bdf8, 0.16, 0.12, 0.72));
 
+    const pairNote = (formulaRes.nC > 1 || formulaRes.nA > 1)
+      ? (lang === 'zh' ? ' · 1:1 示意' : ' · 1:1 pair')
+      : '';
     engine.setContent(group, { pedestalY: -2.05 });
-    engine.labels.add(cationGroup, `${cat.disp}`, { anchor: [0, 0.58, 0], note: lang === 'zh' ? cat.nameZh : cat.nameEn, accent: '#38bdf8' });
-    engine.labels.add(anionGroup, `${polyDef.sym}`, { anchor: [0, 0.68, 0], note: `${lang === 'zh' ? polyDef.nameZh : polyDef.nameEn} (${polyDef.atoms.length} ${lang === 'zh' ? '原子' : 'atoms'})`, accent: '#f97316' });
+    engine.labels.add(cationGroup, `${cat.disp}`, { anchor: [0, 0.58, 0], note: lang === 'zh' ? cat.nameZh : cat.nameEn, accent: catHex });
+    engine.labels.add(anionGroup, `${polyDef.sym}`, {
+      anchor: [0, 0.68, 0],
+      note: `${lang === 'zh' ? polyDef.nameZh : polyDef.nameEn} (${polyDef.atoms.length} ${lang === 'zh' ? '原子' : 'atoms'})${pairNote}`,
+      accent: anHex,
+    });
     engine.flyTo([0.3, 2.1, 10.8], [0.15, 0.1, 0]);
     const namingLegend = [
-      { color: '#38bdf8', label: cat.disp },
-      { color: '#f97316', label: polyDef.sym },
+      { color: catHex, label: cat.disp },
+      { color: anHex, label: polyDef.sym },
     ];
     return {
       update: ({ simTime }) => {

@@ -439,6 +439,13 @@ export function buildStructureScene(engine, opts = {}) {
             const m = new THREE.Mesh(isCs ? csGeo : clGeo, isCs ? csMat.clone() : clMat.clone());
             m.position.set((ix - 0.5) * stepX * ex, iy * stepY * ex, iz * ex);
             m.castShadow = true;
+            m.userData.pickInfo = {
+              kind: 'ion',
+              title: isCs ? 'Cs⁺ (110 滑移面)' : 'Cl⁻ (110 滑移面)',
+              detail: lang === 'zh'
+                ? '沿 (110) 混合面滑移 1 格距後，同號離子對齊產生強靜電排斥令晶體脆裂！'
+                : 'After 1-step (110) shear, like charges align and repel, causing brittle cleavage!',
+            };
             if (iy >= 1) topHalf.add(m);
             else botHalf.add(m);
           }

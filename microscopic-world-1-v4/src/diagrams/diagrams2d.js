@@ -72,9 +72,9 @@ export function renderCovalentVennSVG(mol, lang = 'zh') {
     parts.push(`<text x="${ax - 12}" y="${cy + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="var(--fg)">${esc(v.a)}</text>`);
     parts.push(`<text x="${bx + 12}" y="${cy + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="var(--fg)">${esc(v.b)}</text>`);
     // Shared pairs in overlap
-    const syStart = cy - (v.shared - 1) * 11;
+    const syStart = cy - (v.shared - 1) * 9;
     for (let i = 0; i < v.shared; i++) {
-      const sy = syStart + i * 22;
+      const sy = syStart + i * 18;
       const leftKind = (v.dativeFromB && i === v.shared - 1) ? 'cross' : 'dot';
       parts.push(drawElectronPair(155, sy, leftKind, leftKind === 'dot' ? 'var(--accent-cyan)' : 'var(--accent-warn)'));
       parts.push(drawElectronPair(165, sy, 'cross', 'var(--accent-warn)'));
@@ -98,7 +98,7 @@ export function renderCovalentVennSVG(mol, lang = 'zh') {
       parts.push(drawElectronPair(lx + 4, ly + 3, 'cross', 'var(--accent-warn)'));
     }
     if (v.dativeFromB) {
-      parts.push(`<text x="160" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-warn)">${lang === 'zh' ? '第 3 對由 O→C 配位提供 (××)' : '3rd pair donated O→C (××)'}</text>`);
+      parts.push(`<text x="160" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-warn)">${lang === 'zh' ? `第 3 對由 ${esc(v.b)}→${esc(v.a)} 配位提供 (××)` : `3rd pair donated ${esc(v.b)}→${esc(v.a)} (××)`}</text>`);
     }
   } else {
     const cx = 163, cy = 80, r = 30;
@@ -205,10 +205,10 @@ export function renderDeductionFlowSVG(caseObj, lang = 'zh') {
 
     <!-- Branches from Node 1 -->
     <path d="M125,38 L78,66" stroke="${hit('solidCond_yes') ? '#38bdf8' : '#64748b'}" stroke-width="${hit('solidCond_yes') ? 2.6 : 1.3}" marker-end="${hit('solidCond_yes') ? 'url(#arr-cyan)' : ''}"/>
-    <text x="86" y="52" font-size="9.5" fill="var(--accent-cyan)">${lang === 'zh' ? '是' : 'YES'}</text>
+    <text x="72" y="50" font-size="9.5" fill="var(--accent-cyan)">${lang === 'zh' ? '是' : 'YES'}</text>
 
     <path d="M235,38 L268,66" stroke="${hit('solidCond_no') ? '#38bdf8' : '#64748b'}" stroke-width="${hit('solidCond_no') ? 2.6 : 1.3}" marker-end="${hit('solidCond_no') ? 'url(#arr-cyan)' : ''}"/>
-    <text x="256" y="52" font-size="9.5" fill="var(--fg-muted)">${lang === 'zh' ? '否' : 'NO'}</text>
+    <text x="266" y="50" font-size="9.5" fill="var(--fg-muted)">${lang === 'zh' ? '否' : 'NO'}</text>
 
     <!-- Node 2L: Metal? -->
     <rect x="18" y="68" width="116" height="30" rx="8" fill="${metalActive ? 'var(--accent-soft)' : 'var(--bg-card)'}" stroke="${metalActive ? 'var(--accent-cyan)' : 'var(--border-strong)'}" stroke-width="1.6"/>

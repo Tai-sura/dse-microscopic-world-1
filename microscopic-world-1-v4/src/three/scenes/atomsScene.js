@@ -46,9 +46,22 @@ export function buildAtomScene(engine, opts = {}) {
   // Period/Group Trends Comparison Line-up Mode
   if (trendGroup && GROUP_TRENDS[trendGroup]) {
     const tr = GROUP_TRENDS[trendGroup];
-    const syms = tr.syms.filter((s) => BY_SYM[s]).slice(0, 6);
-    const spacing = 1.85;
-    const startX = -((syms.length - 1) * spacing) / 2;
+    const syms = tr.syms.filter((s) => BY_SYM[s]);
+    const radii = syms.map((s) => {
+      const el = BY_SYM[s];
+      return THREE.MathUtils.clamp(0.24 + (el.atomicRadiusPm || 110) * 0.0020, 0.28, 0.84);
+    });
+    const gapPad = syms.length > 6 ? 0.36 : 0.42;
+    const xCenters = [];
+    for (let i = 0; i < syms.length; i++) {
+      if (i === 0) xCenters.push(0);
+      else xCenters.push(xCenters[i - 1] + radii[i - 1] + radii[i] + gapPad);
+    }
+    const minEdge = xCenters.length ? xCenters[0] - radii[0] : 0;
+    const maxEdge = xCenters.length ? xCenters[xCenters.length - 1] + radii[radii.length - 1] : 0;
+    const totalSpan = Math.max(4, maxEdge - minEdge);
+    const centerShift = (minEdge + maxEdge) / 2;
+
     const ringMat = new THREE.MeshStandardMaterial({
       color: theme === 'dark' ? 0x38bdf8 : 0x0284c7,
       roughness: 0.2,
@@ -60,8 +73,8 @@ export function buildAtomScene(engine, opts = {}) {
     syms.forEach((s, idx) => {
       const el = BY_SYM[s];
       const holder = new THREE.Group();
-      holder.position.set(startX + idx * spacing, 0, 0);
-      const rScale = 0.36 + (el.atomicRadiusPm || 110) * 0.0028;
+      holder.position.set(xCenters[idx] - centerShift, 0, 0);
+      const rScale = radii[idx];
       const coreMat = new THREE.MeshPhysicalMaterial({
         color: el.cat === 'halogen' ? 0x22c55e : el.cat === 'noble' ? 0xa78bfa : el.cat === 'alkali' ? 0xf97316 : el.cat === 'alkaline' ? 0xeab308 : 0x38bdf8,
         roughness: 0.18,
@@ -81,7 +94,7 @@ export function buildAtomScene(engine, opts = {}) {
       holder.add(sphere);
 
       const nOuter = el.shells[el.shells.length - 1];
-      const outerTorus = new THREE.Mesh(new THREE.TorusGeometry(rScale + 0.18, 0.018, 12, 48), ringMat);
+      const outerTorus = new THREE.Mesh(new THREE.TorusGeometry(rScale + 0.15, 0.016, 12, 48), ringMat);
       outerTorus.rotation.x = Math.PI / 2.6;
       holder.add(outerTorus);
 
@@ -89,18 +102,22 @@ export function buildAtomScene(engine, opts = {}) {
         color: theme === 'dark' ? '#f8fafc' : '#0f172a',
         bg: theme === 'dark' ? 'rgba(15,23,42,0.82)' : 'rgba(255,255,255,0.88)',
         border: theme === 'dark' ? 'rgba(56,189,248,0.6)' : 'rgba(2,132,199,0.55)',
-        scale: 0.42,
+        scale: syms.length > 6 ? 0.34 : 0.38,
       });
-      sprite.position.set(0, rScale + 0.56, 0);
+      sprite.position.set(0, rScale + 0.50, 0);
       holder.add(sprite);
       elObjects.push({ holder, outerTorus, idx });
       group.add(holder);
     });
 
-    const spanW = syms.length * spacing + 1.2;
-    const distZ = Math.max(15.2, spanW * 1.38);
+    const aspect = Math.max(0.55, engine.camera.aspect || 1.2);
+    const halfFovRad = THREE.MathUtils.degToRad((engine.camera.fov || 36) / 2);
+    const halfHorizTan = Math.tan(halfFovRad) * aspect;
+    const halfNeed = totalSpan * 0.5 + 0.78;
+    const distZ = Math.min(28.5, Math.max(13.5, (halfNeed / halfHorizTan) * 1.14));
+    const camY = 2.4 + Math.max(0, distZ - 13.5) * 0.12;
     engine.setContent(group, { pedestalY: -1.8, showPedestal: true });
-    engine.flyTo([0, 2.8, distZ], [0, 0.1, 0]);
+    engine.flyTo([0, camY, distZ], [0, 0.15, 0]);
     return {
       update: ({ simTime }) => {
         for (const item of elObjects) {

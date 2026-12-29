@@ -10,6 +10,7 @@ import {
   NAMING_ANIONS,
   NAMING_CATIONS,
   POE_PRESETS,
+  POLYATOMIC_IONS,
   RMM_CASES,
   STRUCTURES,
 } from './chem/bondingData.js';
@@ -145,7 +146,7 @@ engine.setOnFrame((frame) => {
   }
 });
 
-// Guided Tour Controller (Silent Audio-Master fallback — NO paid TTS synthesis!)
+// Guided Tour Controller (Audio-Master fetch -> blob:, MiniMax speech-2.8-hd -20.5 LUFS MP3)
 const tour = new TourController({
   onChapterChange: (idx, ch) => {
     state.learning.tourChapter = idx;
@@ -153,6 +154,10 @@ const tour = new TourController({
     Object.assign(state.scientific, ch.applyState);
     rebuildScene();
     renderAllUI();
+  },
+  onStateChange: (status) => {
+    state.learning.tourPlaying = status === 'PLAYING' || status === 'LOADING';
+    renderTopbarAndHUD();
   },
   onTick: (elapsed, dur) => {
     tourFill.style.width = `${Math.min(100, (elapsed / dur) * 100).toFixed(1)}%`;
@@ -342,10 +347,26 @@ function renderTopbarAndHUD() {
   tourDock.hidden = !state.learning.tourActive;
   if (state.learning.tourActive) {
     const ch = TOUR_CHAPTERS[state.learning.tourChapter];
-    tourTitle.textContent = ch.display;
+    tourTitle.textContent = t(ch.display, ch.displayEn || ch.display);
     tourSub.textContent = zh() ? ch.subtitles.zh : ch.subtitles.en;
-    tourPlayBtn.textContent = state.learning.tourPlaying ? t('暫停', 'Pause') : t('繼續', 'Play');
-    document.getElementById('tour-silent-badge').textContent = t('無聲草稿 · 未合成 TTS', 'SILENT DRAFT');
+    if (tour.status === 'COMPLETED') {
+      tourPlayBtn.textContent = t('↺ 重播', '↺ Replay');
+    } else {
+      tourPlayBtn.textContent = state.learning.tourPlaying ? t('暫停', 'Pause') : t('繼續', 'Play');
+    }
+    tourPlayBtn.setAttribute('aria-label', tour.status === 'COMPLETED' ? t('重播導賞', 'Replay tour') : (state.learning.tourPlaying ? t('暫停導賞', 'Pause tour') : t('繼續導賞', 'Resume tour')));
+    const badgeEl = document.getElementById('tour-silent-badge');
+    if (tour.status === 'LOADING') {
+      badgeEl.textContent = t('載入粵語語音…', 'LOADING AUDIO…');
+    } else if (tour.status === 'COMPLETED') {
+      badgeEl.textContent = t('已播畢', 'COMPLETED');
+    } else if (tour.audioFailed) {
+      badgeEl.textContent = t('離線字幕模式', 'SUBTITLE ONLY');
+    } else if (ch.audioUrl) {
+      badgeEl.textContent = t('粵語語音 · -20.5 LUFS', 'CANTONESE · -20.5 LUFS');
+    } else {
+      badgeEl.textContent = t('無聲草稿', 'SILENT DRAFT');
+    }
   }
   scrollActiveModePill();
 }
@@ -540,7 +561,7 @@ function renderSidebar() {
 
     html += `
       <div class="panel-card">
-        <h3>${esc(el.sym)} · ${esc(t(el.zh, el.en))} <span class="meta-badge">Z = ${el.z}</span></h3>
+        <h3>${esc(activeSceneHandle?.meta?.ionTag || el.sym)} · ${esc(t(el.zh, el.en))} <span class="meta-badge">Z = ${el.z}</span></h3>
         <div class="kpi-grid">
           <div class="kpi-cell"><small>${t('質量數 A', 'Mass No. A')}</small><b>${massNo}</b></div>
           <div class="kpi-cell"><small>${t('相對原子質量 Aᵣ (無單位)', 'RAM Aᵣ (unitless)')}</small><b>${ramDisplayHtml}</b></div>
@@ -604,16 +625,17 @@ function renderSidebar() {
 
     if (sc.ionicSub === 'transfer') {
       const pair = computeIonicPair(sc.metalSym, sc.nonMetalSym);
+      const radCmp = pair ? (pair.mIonRadiusPm < pair.nmIonRadiusPm ? '&lt;' : (pair.mIonRadiusPm > pair.nmIonRadiusPm ? '&gt;' : '=')) : '';
       html += `
         <div class="panel-card">
           <div class="ctrl-row">
-            <label>${t('金屬', 'Metal')}</label>
+            <label for="sel-metal">${t('金屬', 'Metal')}</label>
             <select id="sel-metal" class="ctrl-select">
               ${['Li', 'Na', 'K', 'Mg', 'Ca', 'Al'].map((s) => `<option value="${s}" ${sc.metalSym === s ? 'selected' : ''}>${s} (${t(BY_SYM[s].zh, BY_SYM[s].en)})</option>`).join('')}
             </select>
           </div>
           <div class="ctrl-row">
-            <label>${t('非金屬', 'Non-metal')}</label>
+            <label for="sel-nonmetal">${t('非金屬', 'Non-metal')}</label>
             <select id="sel-nonmetal" class="ctrl-select">
               ${['N', 'O', 'F', 'S', 'Cl'].map((s) => `<option value="${s}" ${sc.nonMetalSym === s ? 'selected' : ''}>${s} (${t(BY_SYM[s].zh, BY_SYM[s].en)})</option>`).join('')}
             </select>
@@ -625,27 +647,31 @@ function renderSidebar() {
         <div class="panel-card">
           ${renderIonicDotCrossSVG(pair, state.preferences.lang)}
           ${pair ? `<div class="layer-box" style="margin-top:8px">
-            <div class="tag-row"><span class="meta-badge">${esc(pair.formula)}</span><span class="meta-badge good">r(${pair.m.sym}${pair.mChargeDisp}) ${pair.mIonRadiusPm} pm &lt; r(${pair.nm.sym}${pair.nmChargeDisp}) ${pair.nmIonRadiusPm} pm</span></div>
+            <div class="tag-row"><span class="meta-badge">${esc(pair.formula)}</span><span class="meta-badge ${pair.cationSmallerThanAnion ? 'good' : 'warn'}">r(${esc(pair.m.sym)}${esc(pair.mChargeDisp)}) ${pair.mIonRadiusPm} pm ${radCmp} r(${esc(pair.nm.sym)}${esc(pair.nmChargeDisp)}) ${pair.nmIonRadiusPm} pm</span></div>
+            ${!pair.cationSmallerThanAnion ? `<div style="font-size:11.5px;line-height:1.45;margin-top:4px;opacity:.9">${t(`${esc(pair.m.sym)}${esc(pair.mChargeDisp)} 有 ${pair.mIonShells.length} 個電子層，多於 ${esc(pair.nm.sym)}${esc(pair.nmChargeDisp)} 的 ${pair.nmIonShells.length} 個電子層，故陽離子半徑反而較大。`, `${esc(pair.m.sym)}${esc(pair.mChargeDisp)} has ${pair.mIonShells.length} occupied shells vs ${pair.nmIonShells.length} in ${esc(pair.nm.sym)}${esc(pair.nmChargeDisp)}, so this cation is larger than the anion.`)}</div>` : ''}
           </div>` : ''}
         </div>`;
     } else if (sc.ionicSub === 'naming') {
       const cat = NAMING_CATIONS.find((x) => x.key === sc.cationKey) || NAMING_CATIONS[1];
       const an = NAMING_ANIONS.find((x) => x.key === sc.anionKey) || NAMING_ANIONS[9];
       const res = buildPolyFormula(cat, an);
+      const polyDef = POLYATOMIC_IONS[an.ionKey || an.key] || null;
       html += `
         <div class="panel-card">
           <div class="ctrl-row">
-            <label>${t('陽離子', 'Cation')}</label>
+            <label for="sel-cat">${t('陽離子', 'Cation')}</label>
             <select id="sel-cat" class="ctrl-select">${NAMING_CATIONS.map((c) => `<option value="${c.key}" ${c.key === sc.cationKey ? 'selected' : ''}>${c.disp} ${t(c.nameZh, c.nameEn)}</option>`).join('')}</select>
           </div>
           <div class="ctrl-row">
-            <label>${t('陰離子', 'Anion')}</label>
+            <label for="sel-an">${t('陰離子', 'Anion')}</label>
             <select id="sel-an" class="ctrl-select">${NAMING_ANIONS.map((a) => `<option value="${a.key}" ${a.key === sc.anionKey ? 'selected' : ''}>${a.disp} ${t(a.nameZh, a.nameEn)}</option>`).join('')}</select>
           </div>
           <div class="kpi-grid" style="margin-top:8px">
             <div class="kpi-cell"><small>${t('化學式', 'Formula')}</small><b>${esc(res.formula)}</b></div>
             <div class="kpi-cell"><small>${t('系統名稱', 'Name')}</small><b style="font-size:12px">${esc(t(res.nameZh, res.nameEn))}</b></div>
           </div>
+          ${(res.nC > 1 || res.nA > 1) ? `<div class="tag-row" style="margin-top:6px"><span class="meta-badge">${t('3D 示意 1:1 離子對', '3D: 1:1 representative pair')}</span></div>` : ''}
+          ${polyDef?.noteZh ? `<p style="font-size:11.5px;line-height:1.45;margin:8px 0 0;opacity:.92">${esc(t(polyDef.noteZh, polyDef.noteEn))}</p>` : ''}
           ${res.unstableWarning ? `<div class="warn-callout" style="margin-top:8px">${esc(t(res.warningZh, res.warningEn))}</div>` : ''}
         </div>
         <div class="panel-card layer-box">
@@ -715,7 +741,7 @@ function renderSidebar() {
             ${RMM_CASES.map((r) => `<button type="button" class="ctrl-btn ${sc.rmmKey === r.key ? 'active' : ''}" data-rmm="${r.key}">${r.formula}</button>`).join('')}
           </div>
           <div class="kpi-grid" style="margin-top:8px">
-            <div class="kpi-cell"><small>${rc.kind === 'rmm' ? 'RMM (unitless)' : t('式量 (無單位)', 'Formula Mass (unitless)')}</small><b>${rc.value.toFixed(1)}</b></div>
+            <div class="kpi-cell"><small>${rc.kind === 'rmm' ? t('RMM (無單位)', 'RMM (unitless)') : t('式量 (無單位)', 'Formula Mass (unitless)')}</small><b>${rc.value.toFixed(1)}</b></div>
             <div class="kpi-cell"><small>${t('算式', 'Calculation')}</small><b style="font-size:11px">${esc(rc.calc)}</b></div>
           </div>
           <p style="font-size:12px;line-height:1.45;margin:8px 0 0">${esc(t(rc.noteZh, rc.noteEn))}</p>
@@ -779,10 +805,10 @@ function renderSidebar() {
           <div class="kpi-cell"><small>${s.sublimes1Atm ? t('昇華點 / 三相點', 'Subl. / Triple pt') : t('熔點 / 沸點', 'm.p. / b.p.')}</small><b>${s.sublimes1Atm ? `${s.mpC}°C (1 atm) / ${s.bpC}°C (5.1 atm)` : `${s.mpC}°C / ${s.bpC}°C`}</b></div>
           <div class="kpi-cell"><small id="cond-kpi-label">${t('導電性', 'Conducts')} (${esc(localizeState(cond.state))})</small><b id="cond-kpi-val" style="color:${cond.conducts ? 'var(--accent-green)' : 'var(--accent-red)'}">${cond.conducts ? t('導電 ON', 'YES ON') : t('不導電 OFF', 'NO OFF')}</b></div>
         </div>
-        <div><strong>${t('晶胞與配位', 'Unit Cell')}:</strong> ${esc(s.unitCellLabel)} · ${esc(t(s.coordZh, s.coordEn))}</div>
+        <div><strong>${t('晶胞與配位', 'Unit Cell')}:</strong> ${esc(t(s.unitCellLabelZh || s.unitCellLabel, s.unitCellLabel))} · ${esc(t(s.coordZh, s.coordEn))}</div>
         <div><strong>${t('導電載流子', 'Charge Carrier')}:</strong> <span id="cond-carrier-val">${esc(t(cond.carrierZh, cond.carrierEn))}</span></div>
         <div><strong>${t('化學鍵', 'Bonding')}:</strong> ${esc(t(s.bondZh, s.bondEn))}</div>
-        <div><strong>${t('性質與真題', 'Properties & DSE')}:</strong> ${esc(t(s.propZh, s.propEn))} <span class="meta-badge">${esc(s.dseCite)}</span></div>
+        <div><strong>${t('性質與真題', 'Properties & DSE')}:</strong> ${esc(t(s.propZh, s.propEn))} <span class="meta-badge">${esc(t(s.dseCiteZh || s.dseCite, s.dseCite))}</span></div>
       </div>`;
   }
 
@@ -852,6 +878,9 @@ function bindSidebarEvents() {
     state.scientific.structKey = b.dataset.struct;
     state.scientific.forceMolten = false;
     state.scientific.structShear = false;
+    state.scientific.structExplode = 0;
+    state.scientific.structSlice = 0;
+    state.scientific.highlightUnit = false;
     state.scientific.tempC = 25;
     rebuildScene(); renderAllUI();
   }));
@@ -925,10 +954,7 @@ function closeTour(silent = false) {
   if (state.learning.tourActive) {
     state.learning.tourActive = false;
     state.learning.tourPlaying = false;
-    tour.active = false;
-    tour.playing = false;
-    tour.audio.pause();
-    if (tour.rafId) { cancelAnimationFrame(tour.rafId); tour.rafId = 0; }
+    tour.stop();
     stateStack.popInto(state);
     if (!silent) {
       rebuildScene();
@@ -1052,6 +1078,7 @@ window.__sim = {
     mcq: evaluateQuizScore(state.learning.quizAnswersMcq, MCQ_QUIZ),
     click: evaluateQuizScore(state.learning.quizAnswersClick, CLICK_QUIZ),
   }),
+  getTourAudioState: () => tour.getDebugState(),
   setMode: (m) => {
     if (state.learning.tourActive) closeTour(true);
     if (state.learning.quizOpen) closeQuiz(true);
