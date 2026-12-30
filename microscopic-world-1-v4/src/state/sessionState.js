@@ -67,7 +67,10 @@ export function createInitialState() {
     },
     // 3. Presentation state
     presentation: {
-      ptOpen: false,
+      ptOpen: typeof window !== 'undefined' ? (window.innerWidth > 900 && window.innerHeight > 480) : true,
+      ptScope: 20,             // Default First 20 (Core) per Option A spec
+      ptColorMode: 'category', // Default Categories per Option A spec ('category' | 'shells' | 'bonding')
+      ptNotice: null,          // Transient exception notice (e.g. Be covalent compound)
       sheetOpen: false,
       labelsVisible: true,
       paused: false,
@@ -89,7 +92,13 @@ export class SessionStateStack {
   push(state) {
     this.stack.push(structuredClone({
       scientific: state.scientific,
-      presentation: { ptOpen: state.presentation.ptOpen, sheetOpen: state.presentation.sheetOpen, labelsVisible: state.presentation.labelsVisible },
+      presentation: {
+        ptOpen: state.presentation.ptOpen,
+        ptScope: state.presentation.ptScope,
+        ptColorMode: state.presentation.ptColorMode,
+        sheetOpen: state.presentation.sheetOpen,
+        labelsVisible: state.presentation.labelsVisible,
+      },
     }));
   }
 
@@ -151,6 +160,20 @@ export function applyAllowlistedDeepLinks(state, searchStr = window.location.sea
   if (tempRaw !== null && tempRaw !== '') {
     const t = Number(tempRaw);
     if (Number.isFinite(t) && t >= -200 && t <= 4000) state.scientific.tempC = t;
+  }
+
+  const pt = params.get('pt');
+  if (pt === 'open') state.presentation.ptOpen = true;
+  else if (pt === 'closed') state.presentation.ptOpen = false;
+
+  const ptScope = Number(params.get('ptScope'));
+  if (ptScope === 20 || ptScope === 36 || ptScope === 118) {
+    state.presentation.ptScope = ptScope;
+  }
+
+  const ptMode = params.get('ptMode');
+  if (ptMode === 'category' || ptMode === 'shells' || ptMode === 'bonding') {
+    state.presentation.ptColorMode = ptMode;
   }
 
   const theme = params.get('theme');

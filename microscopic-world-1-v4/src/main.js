@@ -42,6 +42,15 @@ import {
   createInitialState,
   syncHtmlLangAndTheme,
 } from './state/sessionState.js';
+import {
+  PT_LEGENDS,
+  getElementBondingClass,
+  getElementCellMeta,
+  getElementTopicLinks,
+  getPeriodicContext,
+  GROUP_HEADERS,
+  resolvePeriodicClick,
+} from './chem/periodicLinks.js';
 import { TOUR_CHAPTERS, TourController } from './tour/guidedTour.js';
 
 const MODE_LABELS = {
@@ -72,9 +81,16 @@ const landFabEl = document.getElementById('btn-land-fab');
 const sidebarBody = document.getElementById('sidebar-body');
 const poeStrip = document.getElementById('poe-strip');
 const pickToast = document.getElementById('pick-toast');
-const ptDrawer = document.getElementById('pt-drawer');
+const ptBackbone = document.getElementById('pt-backbone');
+const ptBody = document.getElementById('pt-body');
 const ptGrid = document.getElementById('pt-grid');
+const ptLegend = document.getElementById('pt-legend');
+const ptStatusPill = document.getElementById('pt-status-pill');
+const ptHint = document.getElementById('pt-hint');
 const ptQuizBanner = document.getElementById('pt-quiz-banner');
+const ptNoticeBanner = document.getElementById('pt-notice-banner');
+const btnPtCollapse = document.getElementById('btn-pt-collapse');
+const bridgeBar = document.getElementById('bridge-bar');
 const tourDock = document.getElementById('tour-dock');
 const tourTitle = document.getElementById('tour-chapter-title');
 const tourSub = document.getElementById('tour-subtitle');
@@ -150,10 +166,24 @@ engine.setOnFrame((frame) => {
 const tour = new TourController({
   onChapterChange: (idx, ch) => {
     state.learning.tourChapter = idx;
+    state.presentation.ptNotice = null;
     resetTransientScientificFlags();
     Object.assign(state.scientific, ch.applyState);
+    if (window.innerWidth > 900 && window.innerHeight > 480) {
+      if (idx === 0) {
+        state.presentation.ptOpen = true;
+      } else if (idx === 1) {
+        state.presentation.ptOpen = true;
+        state.presentation.ptScope = 118;
+      } else if (idx >= 5) {
+        state.presentation.ptOpen = false;
+      }
+    } else {
+      state.presentation.ptOpen = false;
+    }
     rebuildScene();
     renderAllUI();
+    requestAnimationFrame(() => engine.resize());
   },
   onStateChange: (status) => {
     state.learning.tourPlaying = status === 'PLAYING' || status === 'LOADING';
@@ -386,10 +416,43 @@ function scrollActiveModePill() {
 }
 
 function renderPeriodicTable() {
-  ptDrawer.hidden = !state.presentation.ptOpen;
-  if (!state.presentation.ptOpen) return;
-  document.getElementById('pt-heading').textContent = t('HKDSE 現代週期表（118 元素 · 按原子序數 Z 排列）', 'HKDSE Periodic Table (118 Elements · Ordered by Z)');
-  document.getElementById('pt-ext-note').textContent = t('虛線框 = 延伸元素（Z>20）· 繁中依 EDB 基準：矽 / 砹 / 鈁', 'Dashed = Z>20 Extension · British spelling: Sulphur');
+  const ctx = getPeriodicContext(state.scientific, state.learning);
+  const scope = state.presentation.ptScope || 20;
+  const colorMode = state.presentation.ptColorMode || 'category';
+  const isOpen = !!state.presentation.ptOpen;
+
+  document.getElementById('pt-heading').textContent = t('週期表主軸', 'Periodic Table');
+  ptStatusPill.textContent = t(ctx.statusZh, ctx.statusEn);
+  ptHint.textContent = t(ctx.hintZh, ctx.hintEn);
+
+  const scopeLabels = {
+    20: t('首 20 核心', 'First 20'),
+    36: t('第 1–4 週期', 'Periods 1–4'),
+    118: t('完整 118', 'Full 118'),
+  };
+  [20, 36, 118].forEach((scVal) => {
+    const btn = document.getElementById(`pt-scope-${scVal}`);
+    if (!btn) return;
+    btn.textContent = scopeLabels[scVal];
+    btn.classList.toggle('active', scope === scVal);
+    btn.setAttribute('aria-pressed', String(scope === scVal));
+  });
+
+  const modeLabels = {
+    category: ['pt-mode-cat', t('元素類別', 'Categories')],
+    shells: ['pt-mode-shell', t('電子層數', 'Shells')],
+    bonding: ['pt-mode-bond', t('鍵結／結構', 'Bonding')],
+  };
+  Object.entries(modeLabels).forEach(([mk, [id, lbl]]) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.textContent = lbl;
+    btn.classList.toggle('active', colorMode === mk);
+    btn.setAttribute('aria-pressed', String(colorMode === mk));
+  });
+
+  btnPtCollapse.textContent = isOpen ? t('▴ 收起表', '▴ Hide') : t('▾ 展開表', '▾ Show');
+  btnPtCollapse.setAttribute('aria-expanded', String(isOpen));
 
   const isClickQuiz = state.learning.quizOpen && state.learning.quizBank === 'click';
   ptQuizBanner.hidden = !isClickQuiz;
@@ -398,48 +461,161 @@ function renderPeriodicTable() {
     ptQuizBanner.textContent = t(q.qZh, q.qEn);
   }
 
-  // Place elements onto 18-col grid (Periods 1..7 + gap + Lanthanides/Actinides)
-  const cells = [];
-  for (const el of ELEMENTS) {
-    let row = el.p;
-    let col = el.g;
-    if (el.sym === 'H') { row = 1; col = 9; } // H belongs to NO group!
-    else if (el.sym === 'He') { row = 1; col = 18; }
-    else if (el.z >= 57 && el.z <= 71) { row = 9; col = 4 + (el.z - 57); }
-    else if (el.z >= 89 && el.z <= 103) { row = 10; col = 4 + (el.z - 89); }
-    else if (!col) { row = 9; col = 1; }
+  const notice = state.presentation.ptNotice;
+  ptNoticeBanner.hidden = !notice;
+  if (notice) {
+    ptNoticeBanner.textContent = t(notice.zh, notice.en);
+  }
 
-    const isSelected = state.scientific.elSym === el.sym;
-    const cls = ['pt-cell', `pt-cat-${el.cat}`, el.isExtension ? 'ext' : '', isSelected ? 'selected' : ''].join(' ');
+  // Always update Bridge Bar for the active anchor element
+  renderBridgeBar(ctx);
+
+  // Skip grid rebuild while collapsed for snappy mobile perf
+  if (!isOpen && window.innerWidth <= 900) return;
+  if (!isOpen) return;
+
+  const isFull118 = scope === 118;
+  const maxPeriod = isFull118 ? 7 : 4;
+  const cells = [];
+
+  // Group header row (Row 1) — HKDSE convention: H placed above centre, NO group
+  GROUP_HEADERS.forEach((h) => {
+    const colStyle = h.span ? `${h.col} / span ${h.span}` : String(h.col);
+    const lbl = h.label || (zh() ? h.labelZh : h.labelEn);
+    cells.push(`<div class="pt-group-hdr" style="grid-row:1;grid-column:${colStyle}">${esc(lbl)}</div>`);
+  });
+
+  const qObj = isClickQuiz ? (CLICK_QUIZ[state.learning.quizIdx] || CLICK_QUIZ[0]) : null;
+  const qPicked = isClickQuiz && Object.prototype.hasOwnProperty.call(state.learning.quizAnswersClick, state.learning.quizIdx)
+    ? state.learning.quizAnswersClick[state.learning.quizIdx]
+    : null;
+
+  for (const el of ELEMENTS) {
+    if (el.cat === 'lanthanide' || el.cat === 'actinide') {
+      if (!isFull118) continue;
+    } else if (el.p > maxPeriod) {
+      continue;
+    }
+
+    let row = el.p + 1; // Row 1 reserved for GROUP_HEADERS
+    let col = el.g;
+    if (el.sym === 'H') { row = 2; col = 10; } // H sits in centre, NO group!
+    else if (el.sym === 'He') { row = 2; col = 18; }
+    else if (el.z >= 57 && el.z <= 71) { row = 10; col = 4 + (el.z - 57); }
+    else if (el.z >= 89 && el.z <= 103) { row = 11; col = 4 + (el.z - 89); }
+    else if (!col) { row = 10; col = 1; }
+
+    const cls = ['pt-cell'];
+    if (colorMode === 'shells') {
+      cls.push(`pt-shell-${Math.min(7, el.shells.length)}`);
+      if (el.p !== el.shells.length) cls.push('pt-shell-exc'); // Pd Z=46 [2,8,18,18] in Period 5!
+    } else if (colorMode === 'bonding') {
+      cls.push(`pt-bond-${getElementBondingClass(el)}`);
+    } else {
+      cls.push(`pt-cat-${el.cat}`);
+    }
+    if (el.isExtension) cls.push('ext');
+
+    const dimmedByScope = scope === 20 && el.z > 20;
+    const dimmedByMode = ctx.highlightSet && !ctx.highlightSet.has(el.sym);
+    if ((dimmedByScope || dimmedByMode) && !ctx.primarySyms.has(el.sym) && !ctx.secondarySyms.has(el.sym) && !ctx.pulseSyms.has(el.sym)) {
+      cls.push('pt-dim');
+    }
+
+    if (ctx.primarySyms.has(el.sym)) cls.push('selected');
+    if (ctx.secondarySyms.has(el.sym)) cls.push('selected-b');
+    if (ctx.pulseSyms.has(el.sym)) cls.push('pt-pulse');
+
+    if (isClickQuiz && qPicked) {
+      if (el.sym === qPicked && qPicked === qObj?.ans) cls.push('quiz-correct');
+      else if (el.sym === qPicked) cls.push('quiz-wrong');
+    }
+
+    const meta = getElementCellMeta(el, colorMode, state.preferences.lang);
     const ramStr = Number.isInteger(el.ram) ? `${el.ram}.0` : String(el.ram);
-    cells.push(`<button type="button" class="${cls}" style="grid-row:${row};grid-column:${col}" data-sym="${el.sym}" title="${esc(el.en)} (${esc(el.zh)}) · Aᵣ=${ramStr}">
+    cells.push(`<button type="button" class="${cls.join(' ')}" style="grid-row:${row};grid-column:${col}" data-sym="${esc(el.sym)}" title="${esc(`${el.z} ${el.sym} · ${el.en} (${el.zh}) · Aᵣ=${ramStr} · ${el.shells.join(',')}`)}">
       <span class="z">${el.z}</span>
       <span class="sym">${esc(el.sym)}</span>
-      <span class="nm">${esc(zh() ? el.zh : ramStr)}</span>
+      <span class="nm">${esc(meta)}</span>
     </button>`);
   }
-  cells.push(`<div class="pt-placeholder" style="grid-row:6;grid-column:3">57–71</div>`);
-  cells.push(`<div class="pt-placeholder" style="grid-row:7;grid-column:3">89–103</div>`);
-  cells.push(`<div class="pt-row-gap" style="grid-row:8"></div>`);
-  cells.push(`<div class="pt-row-lbl" style="grid-row:9">${t('鑭系 57–71', 'Lanthanides')}</div>`);
-  cells.push(`<div class="pt-row-lbl" style="grid-row:10">${t('錒系 89–103', 'Actinides')}</div>`);
+
+  if (isFull118) {
+    cells.push(`<div class="pt-placeholder" style="grid-row:7;grid-column:3">57–71</div>`);
+    cells.push(`<div class="pt-placeholder" style="grid-row:8;grid-column:3">89–103</div>`);
+    cells.push(`<div class="pt-row-gap" style="grid-row:9"></div>`);
+    cells.push(`<div class="pt-row-lbl" style="grid-row:10">${t('鑭系 (57–71)', 'Lanthanides')}</div>`);
+    cells.push(`<div class="pt-row-lbl" style="grid-row:11">${t('錒系 (89–103)', 'Actinides')}</div>`);
+  }
 
   ptGrid.innerHTML = cells.join('');
+
+  // Dynamic legend matching active colour mode
+  const legItems = PT_LEGENDS[colorMode] || PT_LEGENDS.category;
+  ptLegend.innerHTML = legItems.map((it) => {
+    const swStyle = it.swatch
+      ? `style="background:${esc(it.swatch)}26;border-color:${esc(it.swatch)}${it.dashed ? ';border-style:dashed;border-width:2px' : ''}"`
+      : '';
+    return `<span class="pt-leg-item"><i class="pt-swatch ${it.cls ? esc(it.cls) : ''}" ${swStyle}></i>${esc(t(it.zh, it.en))}</span>`;
+  }).join('');
+
   ptGrid.querySelectorAll('.pt-cell').forEach((btn) => {
     btn.addEventListener('click', () => {
       const sym = btn.dataset.sym;
-      if (state.learning.quizOpen && state.learning.quizBank === 'click') {
-        state.learning.quizAnswersClick[state.learning.quizIdx] = sym;
-        state.presentation.ptOpen = false;
+      const res = resolvePeriodicClick(sym, state.scientific, state.learning);
+      if (res.action === 'quiz_click') {
+        state.learning.quizAnswersClick[state.learning.quizIdx] = res.sym;
+        state.presentation.ptNotice = null;
+        if (window.innerWidth <= 900) state.presentation.ptOpen = false;
         renderAllUI();
         return;
       }
-      state.scientific.mode = 'atoms';
-      state.scientific.elSym = sym;
-      state.scientific.isoIdx = null;
-      state.presentation.ptOpen = false;
+      if (res.action === 'notice') {
+        state.presentation.ptNotice = { zh: res.noticeZh, en: res.noticeEn };
+        if (res.patch) Object.assign(state.scientific, res.patch);
+        renderAllUI();
+        return;
+      }
+      if (res.action === 'patch' && res.patch) {
+        state.presentation.ptNotice = null;
+        Object.assign(state.scientific, res.patch);
+        if (window.innerWidth <= 900) state.presentation.ptOpen = false;
+        rebuildScene();
+        renderAllUI();
+        requestAnimationFrame(() => engine.resize());
+      }
+    });
+  });
+}
+
+function renderBridgeBar(ctx) {
+  if (!bridgeBar) return;
+  const anchorSym = ctx?.anchorSym || state.scientific.elSym || 'Na';
+  const el = BY_SYM[anchorSym] || BY_SYM.Na;
+  const links = getElementTopicLinks(el.sym);
+  const items = [
+    `<span class="bridge-anchor">${esc(el.sym)} · ${esc(t(el.zh, el.en))} (${el.shells.join(',')})</span>`,
+    `<span class="bridge-arrow" aria-hidden="true">→</span>`,
+    ...links.map((lk, i) => {
+      const active = typeof lk.activeMatch === 'function' && lk.activeMatch(state.scientific);
+      return `<button type="button" class="bridge-chip ${active ? 'active' : ''}" data-bridge-idx="${i}"><span>${esc(lk.icon)}</span><span>${esc(t(lk.labelZh, lk.labelEn))}</span></button>`;
+    }),
+  ];
+  bridgeBar.innerHTML = items.join('');
+  bridgeBar.querySelectorAll('[data-bridge-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const lk = links[Number(btn.dataset.bridgeIdx)];
+      if (!lk) return;
+      if (state.learning.tourActive) closeTour(true);
+      if (state.learning.quizOpen) closeQuiz(true);
+      resetTransientScientificFlags();
+      state.learning.activePOE = null;
+      if (lk.patch) Object.assign(state.scientific, lk.patch);
+      state.presentation.ptNotice = lk.noticeZh ? { zh: lk.noticeZh, en: lk.noticeEn } : null;
+      if (window.innerWidth <= 900 && !lk.noticeZh) state.presentation.ptOpen = false;
       rebuildScene();
       renderAllUI();
+      requestAnimationFrame(() => engine.resize());
     });
   });
 }
@@ -523,11 +699,27 @@ function renderSidebar() {
     sidebarBody.innerHTML = renderQuizPanel();
     sidebarBody.querySelector('#quiz-close')?.addEventListener('click', () => closeQuiz());
     sidebarBody.querySelector('#bank-mcq')?.addEventListener('click', () => { state.learning.quizBank = 'mcq'; state.learning.quizIdx = 0; renderAllUI(); });
-    sidebarBody.querySelector('#bank-click')?.addEventListener('click', () => { state.learning.quizBank = 'click'; state.learning.quizIdx = 0; renderAllUI(); });
+    sidebarBody.querySelector('#bank-click')?.addEventListener('click', () => {
+      state.learning.quizBank = 'click';
+      state.learning.quizIdx = 0;
+      state.presentation.ptOpen = true;
+      renderAllUI();
+      requestAnimationFrame(() => {
+        engine.resize();
+        ptBackbone?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
     sidebarBody.querySelector('#quiz-prev')?.addEventListener('click', () => { state.learning.quizIdx = Math.max(0, state.learning.quizIdx - 1); renderAllUI(); });
     sidebarBody.querySelector('#quiz-next')?.addEventListener('click', () => { state.learning.quizIdx = state.learning.quizIdx + 1; renderAllUI(); });
     sidebarBody.querySelector('#quiz-reset')?.addEventListener('click', () => { state.learning.quizAnswersMcq = {}; state.learning.quizAnswersClick = {}; state.learning.quizIdx = 0; renderAllUI(); });
-    sidebarBody.querySelector('#quiz-open-pt')?.addEventListener('click', () => { state.presentation.ptOpen = true; renderAllUI(); });
+    sidebarBody.querySelector('#quiz-open-pt')?.addEventListener('click', () => {
+      state.presentation.ptOpen = true;
+      renderAllUI();
+      requestAnimationFrame(() => {
+        engine.resize();
+        ptBackbone?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
     sidebarBody.querySelectorAll('.quiz-opt').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.learning.quizAnswersMcq[state.learning.quizIdx] = Number(btn.dataset.oi);
@@ -976,11 +1168,12 @@ function openQuiz() {
 function closeQuiz(silent = false) {
   if (state.learning.quizOpen) {
     state.learning.quizOpen = false;
-    state.presentation.ptOpen = false;
+    state.presentation.ptNotice = null;
     stateStack.popInto(state);
     if (!silent) {
       rebuildScene();
       renderAllUI();
+      requestAnimationFrame(() => engine.resize());
     }
   }
 }
@@ -999,6 +1192,7 @@ function resetAll() {
   state.preferences.lang = prevLang;
   rebuildScene();
   renderAllUI();
+  requestAnimationFrame(() => engine.resize());
 }
 
 // Topbar & HUD listeners
@@ -1007,14 +1201,45 @@ document.querySelectorAll('.nav-pill').forEach((btn) => {
     if (state.learning.tourActive) closeTour(true);
     if (state.learning.quizOpen) closeQuiz(true);
     state.scientific.mode = btn.dataset.mode;
+    state.presentation.ptNotice = null;
     state.learning.activePOE = null;
     rebuildScene();
     renderAllUI();
   });
 });
 
-document.getElementById('btn-pt').addEventListener('click', () => { state.presentation.ptOpen = !state.presentation.ptOpen; renderAllUI(); });
-document.getElementById('btn-pt-close').addEventListener('click', () => { state.presentation.ptOpen = false; renderAllUI(); });
+const togglePT = () => {
+  state.presentation.ptOpen = !state.presentation.ptOpen;
+  renderAllUI();
+  requestAnimationFrame(() => engine.resize());
+};
+document.getElementById('btn-pt').addEventListener('click', togglePT);
+btnPtCollapse?.addEventListener('click', togglePT);
+
+document.querySelectorAll('[data-pt-scope]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const nextScope = Number(btn.dataset.ptScope);
+    if (nextScope === 20 || nextScope === 36 || nextScope === 118) {
+      state.presentation.ptScope = nextScope;
+      state.presentation.ptOpen = true;
+      renderAllUI();
+      requestAnimationFrame(() => engine.resize());
+    }
+  });
+});
+
+document.querySelectorAll('[data-pt-mode]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const nextMode = btn.dataset.ptMode;
+    if (nextMode === 'category' || nextMode === 'shells' || nextMode === 'bonding') {
+      state.presentation.ptColorMode = nextMode;
+      state.presentation.ptOpen = true;
+      renderAllUI();
+      requestAnimationFrame(() => engine.resize());
+    }
+  });
+});
+
 document.getElementById('btn-tour').addEventListener('click', () => (state.learning.tourActive ? closeTour() : openTour()));
 document.getElementById('btn-quiz').addEventListener('click', () => (state.learning.quizOpen ? closeQuiz() : openQuiz()));
 document.getElementById('btn-teacher').addEventListener('click', () => { state.learning.teacherMode = !state.learning.teacherMode; renderAllUI(); });
@@ -1061,10 +1286,15 @@ document.getElementById('tour-close').addEventListener('click', () => closeTour(
 // Escape closes active overlay & pops SessionStateStack
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (state.presentation.ptOpen) { state.presentation.ptOpen = false; renderAllUI(); }
-    else if (state.learning.tourActive) closeTour();
+    const isMobileOverlay = window.innerWidth <= 900 || window.innerHeight <= 480;
+    if (isMobileOverlay && state.presentation.ptOpen) {
+      state.presentation.ptOpen = false;
+      renderAllUI();
+      requestAnimationFrame(() => engine.resize());
+    } else if (state.learning.tourActive) closeTour();
     else if (state.learning.quizOpen) closeQuiz();
     else if (state.presentation.sheetOpen) { state.presentation.sheetOpen = false; renderTopbarAndHUD(); }
+    else if (state.presentation.ptNotice) { state.presentation.ptNotice = null; renderPeriodicTable(); }
   }
 });
 
@@ -1072,6 +1302,19 @@ window.addEventListener('keydown', (e) => {
 window.__app = { renderer: engine.renderer };
 window.__sim = {
   getState: () => structuredClone(state),
+  getPTState: () => ({
+    open: state.presentation.ptOpen,
+    scope: state.presentation.ptScope,
+    colorMode: state.presentation.ptColorMode,
+    hasNotice: !!state.presentation.ptNotice,
+  }),
+  setPT: ({ open, scope, colorMode } = {}) => {
+    if (typeof open === 'boolean') state.presentation.ptOpen = open;
+    if (scope === 20 || scope === 36 || scope === 118) state.presentation.ptScope = scope;
+    if (colorMode === 'category' || colorMode === 'shells' || colorMode === 'bonding') state.presentation.ptColorMode = colorMode;
+    renderAllUI();
+    requestAnimationFrame(() => engine.resize());
+  },
   getStackDepth: () => stateStack.depth,
   getMetrics: () => engine.getMetrics(),
   getScore: () => ({
@@ -1083,10 +1326,11 @@ window.__sim = {
     if (state.learning.tourActive) closeTour(true);
     if (state.learning.quizOpen) closeQuiz(true);
     state.scientific.mode = m;
+    state.presentation.ptNotice = null;
     rebuildScene();
     renderAllUI();
   },
-  setStruct: (k, extra = {}) => { state.scientific.mode = 'structures'; state.scientific.structKey = k; Object.assign(state.scientific, extra); rebuildScene(); renderAllUI(); },
+  setStruct: (k, extra = {}) => { state.scientific.mode = 'structures'; state.scientific.structKey = k; state.presentation.ptNotice = null; Object.assign(state.scientific, extra); rebuildScene(); renderAllUI(); },
   setTheme: (th) => { state.preferences.theme = th === 'light' ? 'light' : 'dark'; rebuildScene(); renderAllUI(); },
   setLang: (lg) => { state.preferences.lang = lg === 'en' ? 'en' : 'zh'; rebuildScene(); renderAllUI(); },
   setCaptureFrozen: (flag) => { tour.waitFrozen = !!flag; engine.setFrozen(!!flag); engine.setPaused(!!flag); if (flag) engine.renderOnce(); },

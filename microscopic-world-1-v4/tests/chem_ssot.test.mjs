@@ -142,4 +142,88 @@ test('Conductivity carrier wording & quiz idempotent scoring', () => {
   assert.match(GROUP_TRENDS.I.physEn, /Rb 39°C/);
 });
 
+import {
+  getElementBondingClass,
+  getElementCellMeta,
+  getElementTopicLinks,
+  getPeriodicContext,
+  resolvePeriodicClick,
+} from '../src/chem/periodicLinks.js';
+
+test('Option A periodicLinks bonding classes, Pd exception & element-to-topic sync', () => {
+  assert.equal(getElementBondingClass(BY_SYM.Na), 'gm');
+  assert.equal(getElementBondingClass(BY_SYM.Hg), 'gm');
+  assert.equal(getElementBondingClass(BY_SYM.C), 'gc');
+  assert.equal(getElementBondingClass(BY_SYM.Si), 'gc');
+  assert.equal(getElementBondingClass(BY_SYM.As), 'metalloid');
+  assert.equal(getElementBondingClass(BY_SYM.Cl), 'sm');
+  assert.equal(getElementBondingClass(BY_SYM.I), 'sm');
+  assert.equal(getElementBondingClass(BY_SYM.He), 'noble');
+
+  // Pd Period 5 -> 4 occupied shells [2, 8, 18, 18]
+  assert.equal(BY_SYM.Pd.p, 5);
+  assert.equal(BY_SYM.Pd.shells.length, 4);
+  assert.equal(getElementCellMeta(BY_SYM.Pd, 'shells', 'zh'), '2,8,18,18');
+  assert.equal(getElementCellMeta(BY_SYM.C, 'bonding', 'en'), 'GC');
+
+  // Ionic transfer click rules (K, F, Be covalent trap)
+  const kClick = resolvePeriodicClick('K', { mode: 'ionic', ionicSub: 'transfer', metalSym: 'Na', nonMetalSym: 'Cl' });
+  assert.equal(kClick.action, 'patch');
+  assert.equal(kClick.patch.metalSym, 'K');
+  const fClick = resolvePeriodicClick('F', { mode: 'ionic', ionicSub: 'transfer', metalSym: 'K', nonMetalSym: 'Cl' });
+  assert.equal(fClick.action, 'patch');
+  assert.equal(fClick.patch.nonMetalSym, 'F');
+  const beClick = resolvePeriodicClick('Be', { mode: 'ionic', ionicSub: 'transfer', metalSym: 'Na', nonMetalSym: 'Cl' });
+  assert.equal(beClick.action, 'notice');
+  assert.match(beClick.noticeZh, /BeCl₂/);
+
+  // Click PT quiz never leaks highlight set
+  const qCtx = getPeriodicContext({ mode: 'atoms', elSym: 'Na' }, { quizOpen: true, quizBank: 'click', quizIdx: 0, quizAnswersClick: {} });
+  assert.equal(qCtx.highlightSet, null);
+  assert.equal(qCtx.primarySyms.size, 0);
+
+  // Structures mode highlights exact constituent elements
+  const sCtx = getPeriodicContext({ mode: 'structures', structKey: 'SiO2', elSym: 'Na' });
+  assert.ok(sCtx.primarySyms.has('Si'));
+  assert.ok(sCtx.secondarySyms.has('O'));
+
+  // Bridge bar links contain valid SSOT keys
+  const cLinks = getElementTopicLinks('C');
+  assert.ok(cLinks.some((l) => l.patch?.structKey === 'diamond'));
+  assert.ok(cLinks.some((l) => l.patch?.structKey === 'graphite'));
+  assert.ok(cLinks.some((l) => l.patch?.molKey === 'CO'));
+  const clLinks = getElementTopicLinks('Cl');
+  assert.ok(clLinks.some((l) => l.patch?.deduceKey === 'HCl'));
+  const pbLinks = getElementTopicLinks('Pb');
+  assert.ok(pbLinks.some((l) => l.patch?.elSym === 'Pb' && l.patch?.showIon === true));
+});
+
+test('All 118 elements Bridge Bar links resolve to valid SSOT keys', () => {
+  const validStructs = new Set(Object.keys(STRUCTURES));
+  const validMols = new Set(Object.keys(COV_MOLS));
+  const validRmm = new Set(RMM_CASES.map((r) => r.key));
+  const validMig = new Set(Object.keys(ION_MIGRATION_EXPS));
+  const validDeduce = new Set(DEDUCE_CASES.map((d) => d.key));
+  const validCats = new Set(NAMING_CATIONS.map((c) => c.key));
+  const validAns = new Set(NAMING_ANIONS.map((a) => a.key));
+  const validTrends = new Set(Object.keys(GROUP_TRENDS));
+
+  for (const el of ELEMENTS) {
+    const links = getElementTopicLinks(el.sym);
+    assert.ok(links.length >= 2, `${el.sym} should have >=2 links`);
+    for (const lk of links) {
+      const p = lk.patch || {};
+      if (p.elSym) assert.ok(BY_SYM[p.elSym], `${el.sym}:${lk.id} invalid elSym ${p.elSym}`);
+      if (p.structKey) assert.ok(validStructs.has(p.structKey), `${el.sym}:${lk.id} invalid structKey`);
+      if (p.molKey) assert.ok(validMols.has(p.molKey), `${el.sym}:${lk.id} invalid molKey`);
+      if (p.rmmKey) assert.ok(validRmm.has(p.rmmKey), `${el.sym}:${lk.id} invalid rmmKey`);
+      if (p.migExp) assert.ok(validMig.has(p.migExp), `${el.sym}:${lk.id} invalid migExp`);
+      if (p.deduceKey) assert.ok(validDeduce.has(p.deduceKey), `${el.sym}:${lk.id} invalid deduceKey`);
+      if (p.cationKey) assert.ok(validCats.has(p.cationKey), `${el.sym}:${lk.id} invalid cationKey`);
+      if (p.anionKey) assert.ok(validAns.has(p.anionKey), `${el.sym}:${lk.id} invalid anionKey`);
+      if (p.trendGroup) assert.ok(validTrends.has(p.trendGroup), `${el.sym}:${lk.id} invalid trendGroup`);
+    }
+  }
+});
+
 console.log(JSON.stringify({ ok: true, testsPassed: passed }));
