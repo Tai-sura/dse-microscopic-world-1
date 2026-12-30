@@ -52,9 +52,12 @@ const COV_SYMS = {
 };
 
 const RMM_SYMS = {
+  N2: ['N'],
+  SO3: ['S', 'O'],
   CH3COOH: ['C', 'H', 'O'],
   MgCl2: ['Mg', 'Cl'],
   Al2SO43: ['Al', 'S', 'O'],
+  SO4: ['S', 'O'],
   CuNO32_3H2O: ['Cu', 'N', 'O', 'H'],
 };
 
@@ -67,11 +70,14 @@ const MIG_SYMS = {
 
 const DEDUCE_SYMS = {
   NaCl: ['Na', 'Cl'],
+  SiC: ['Si', 'C'],
   SiO2: ['Si', 'O'],
   Cu: ['Cu'],
+  Al: ['Al'],
   Hg: ['Hg'],
   graphite: ['C'],
   hBN: ['B', 'N'],
+  I2: ['I'],
   glucose: ['C', 'H', 'O'],
   HCl: ['H', 'Cl'],
 };
@@ -238,6 +244,8 @@ export function getPeriodicContext(scientific, learning = {}) {
         for (const atom of polyDef.atoms) {
           if (BY_SYM[atom.sym]) secondarySyms.add(atom.sym);
         }
+      } else if (an && BY_SYM[an.sym]) {
+        secondarySyms.add(an.sym);
       }
       anchorSym = (cat && BY_SYM[cat.sym]) ? cat.sym : 'N';
       statusZh = `組成元素：${cat?.disp || ''} + ${an?.disp || ''}`;

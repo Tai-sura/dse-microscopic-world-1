@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Deterministic unit tests for Microscopic World I V4 Chemistry SSOT (zero DOM)
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { ELEMENTS, BY_SYM, ISOTOPES, GROUP_TRENDS } from '../src/chem/elementsData.js';
 import {
-  COV_MOLS, POLYATOMIC_IONS, NAMING_CATIONS, NAMING_ANIONS,
+  COV_MOLS, POLYATOMIC_IONS, NAMING_CATIONS, NAMING_ANIONS, ION_COLOURS,
   ION_MIGRATION_EXPS, RMM_CASES, STRUCTURES, DEDUCE_CASES, CLICK_QUIZ, MCQ_QUIZ
 } from '../src/chem/bondingData.js';
+import * as REF_DATA from '../src/chem/referenceData.js';
 import {
   getMostAbundantIsotope, computeWeightedRAM, computeIonicPair,
   buildPolyFormula, getMigrationState, getStructureConductivity,
@@ -116,17 +118,23 @@ test('Verified HKEAA citations fixed', () => {
   assert.match(ION_MIGRATION_EXPS.FeK3FeCN6.titleZh, /2016 1B Q2/);
 });
 
-test('Deduction tree handles Hg, Graphite, SiO2 bp=2950, h-BN', () => {
-  assert.equal(evaluateDeductionPath('Hg').deduced, 'GM');
-  assert.equal(evaluateDeductionPath('graphite').deduced, 'GC');
-  assert.equal(evaluateDeductionPath('hBN').deduced, 'GC');
-  assert.equal(evaluateDeductionPath('glucose').deduced, 'SM');
+test('Deduction tree handles all 11 cases incl. NaCl(500°C), glucose decomp., SiC, Al, I2', () => {
+  assert.equal(DEDUCE_CASES.length, 11);
+  for (const dc of DEDUCE_CASES) {
+    assert.equal(evaluateDeductionPath(dc.key).deduced, dc.expect, `${dc.key} deduction`);
+  }
+  const gluc = DEDUCE_CASES.find((d) => d.key === 'glucose');
+  assert.equal(gluc.bpC, null);
+  assert.equal(gluc.decomposes, true);
   assert.equal(evaluateDeductionPath('SiO2').caseObj.bpC, 2950);
   assert.equal(evaluateDeductionPath('NaCl').deduced, 'GI');
 });
 
-test('Conductivity carrier wording & quiz idempotent scoring', () => {
+test('Conductivity carrier wording, graphite sublimation & quiz idempotent scoring', () => {
+  assert.equal(getStructureConductivity('graphite', 25).conducts, true);
   assert.match(getStructureConductivity('graphite', 25).carrierEn, /delocalised electrons/);
+  assert.equal(getStructureConductivity('graphite', 3700).state, 'gas (sublimed)');
+  assert.equal(getStructureConductivity('graphite', 3700).conducts, false);
   assert.equal(getStructureConductivity('NaCl', 25).conducts, false);
   assert.equal(getStructureConductivity('NaCl', 900).conducts, true);
   assert.match(getStructureConductivity('NaCl', 900).carrierEn, /mobile ions/);
@@ -137,9 +145,37 @@ test('Conductivity carrier wording & quiz idempotent scoring', () => {
   assert.equal(s1.correct, s2.correct);
   assert.ok(s1.correct <= MCQ_QUIZ.length);
   assert.equal(CLICK_QUIZ.length, 10);
-  assert.equal(MCQ_QUIZ.length, 28);
+  assert.equal(MCQ_QUIZ.length, 32);
+  assert.doesNotMatch(MCQ_QUIZ[28].qZh, /2021/);
   assert.ok(COV_MOLS.CO.isDative);
   assert.match(GROUP_TRENDS.I.physEn, /Rb 39°C/);
+});
+
+test('Table 2 parity datasets: 9 cations, 13 anions, FeCl3, 11 ion colours, 7 RMM & British spellings', () => {
+  assert.equal(NAMING_CATIONS.length, 9);
+  assert.equal(NAMING_ANIONS.length, 13);
+  const fe3 = NAMING_CATIONS.find((c) => c.key === 'Fe3');
+  const cl = NAMING_ANIONS.find((a) => a.key === 'Cl');
+  assert.ok(fe3 && cl && cl.poly === false);
+  const fecl3 = buildPolyFormula(fe3, cl);
+  assert.equal(fecl3.formula, 'FeCl₃');
+  assert.match(fecl3.nameEn, /iron\(III\) chloride/i);
+
+  assert.equal(ION_COLOURS.length, 11);
+  assert.equal(RMM_CASES.length, 7);
+  assert.ok(RMM_CASES.some((r) => r.key === 'N2' && r.value === 28.0));
+  assert.ok(RMM_CASES.some((r) => r.key === 'SO3' && r.value === 80.1));
+  assert.ok(RMM_CASES.some((r) => r.key === 'SO4' && r.value === 96.1));
+
+  assert.equal(REF_DATA.IONIC_TRANSFER_PRESETS.length, 10);
+  assert.equal(REF_DATA.CH9_TOP_TRAPS.length, 10);
+  assert.equal(REF_DATA.CARBON_ALLOTROPES_ROWS.length, 4);
+  assert.equal(BY_SYM.Ar.ram, 40);
+  const refSrc = fs.readFileSync(new URL('../src/chem/referenceData.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(refSrc, /\b(sulfur|sulfate|sulfite|aluminum|colorless|delocalized|ionizes|cesium)\b/i);
+  for (const ip of REF_DATA.IONIC_TRANSFER_PRESETS) {
+    assert.ok(computeIonicPair(ip.m, ip.nm), `Preset ${ip.label} must form valid ionic pair`);
+  }
 });
 
 import {

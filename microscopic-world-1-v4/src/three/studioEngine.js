@@ -209,9 +209,10 @@ export class ClampedLabels {
     const r = this.canvas.getBoundingClientRect();
     if (r.width < 10 || r.height < 10) return;
     const isNarrow = r.width < 520;
+    const isShort = r.height < 480;
     const maxPerSide = isNarrow ? 2 : 5;
     const marginX = isNarrow ? 12 : 16;
-    const marginTop = isNarrow ? 54 : 18;
+    const marginTop = (isNarrow || isShort) ? 58 : 48;
     const marginBottom = isNarrow ? 74 : 24;
     const gap = isNarrow ? 5 : 7;
     const mid = r.width / 2;

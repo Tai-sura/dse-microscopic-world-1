@@ -19,44 +19,183 @@ function drawElectronPair(cx, cy, kind, color) {
   return `<circle cx="${cx}" cy="${cy}" r="3.4" fill="${color}"/>`;
 }
 
-export function renderIonicDotCrossSVG(pair, lang = 'zh') {
-  if (!pair) return `<div class="svg-empty">${lang === 'zh' ? '此組合不形成簡單離子鍵' : 'No simple ionic pair'}</div>`;
-  const mOuter = pair.mIonShells.length ? pair.mIonShells[pair.mIonShells.length - 1] : 0;
-  const nmOuter = pair.nmIonShells[pair.nmIonShells.length - 1];
-  const crossCount = Math.min(8, nmOuter - pair.cNM);
-  const dotCount = Math.max(0, pair.cNM);
+// Matches atomsScene.js Z>20 ion shells identically (incl. Pb²⁺ retaining 6 shells)
+const Z20_PLUS_ION_SHELLS = {
+  Pb: { tag: 'Pb²⁺', shells: [2, 8, 18, 32, 18, 2] },
+  Rb: { tag: 'Rb⁺', shells: [2, 8, 18, 8] },
+  Sr: { tag: 'Sr²⁺', shells: [2, 8, 18, 8] },
+  Cs: { tag: 'Cs⁺', shells: [2, 8, 18, 18, 8] },
+  Ba: { tag: 'Ba²⁺', shells: [2, 8, 18, 18, 8] },
+  Br: { tag: 'Br⁻', shells: [2, 8, 18, 8] },
+  I: { tag: 'I⁻', shells: [2, 8, 18, 18, 8] },
+  Zn: { tag: 'Zn²⁺', shells: [2, 8, 18] },
+  Fe: { tag: 'Fe²⁺', shells: [2, 8, 14] },
+  Cu: { tag: 'Cu²⁺', shells: [2, 8, 17] },
+  Ag: { tag: 'Ag⁺', shells: [2, 8, 18, 18] },
+};
 
-  const drawIon = (cx, sym, nOuter, coeff, charge, isMetal) => {
-    const r = 34;
-    const pts = [];
-    for (let i = 0; i < nOuter; i++) {
-      const pairIdx = Math.floor(i / 2);
-      const baseAng = [-Math.PI / 2, 0, Math.PI / 2, Math.PI][pairIdx % 4];
-      const offset = (i % 2 === 0 ? -0.14 : 0.14);
-      const ang = nOuter === 2 ? (i === 0 ? -Math.PI / 2 : Math.PI / 2) : baseAng + offset;
-      const ex = cx + Math.cos(ang) * r;
-      const ey = 66 + Math.sin(ang) * r;
-      const kind = isMetal ? 'dot' : (i < dotCount ? 'dot' : 'cross');
-      const col = kind === 'dot' ? 'var(--accent-warn)' : 'var(--accent-cyan)';
-      pts.push(drawElectronPair(ex, ey, kind, col));
+function resolveAtomDiagramShells(el, showIon) {
+  let shells = [...el.shells];
+  let tag = el.sym;
+  if (!showIon) return { shells, tag };
+  if (Z20_PLUS_ION_SHELLS[el.sym]) {
+    return { shells: [...Z20_PLUS_ION_SHELLS[el.sym].shells], tag: Z20_PLUS_ION_SHELLS[el.sym].tag };
+  }
+  if (el.sym === 'H') return { shells: [], tag: 'H⁺' };
+  if (el.sym === 'He' || el.hkGroup === '0' || ['B', 'C', 'Si', 'Be'].includes(el.sym)) {
+    return { shells, tag: el.sym };
+  }
+  const supDigits = { 1: '', 2: '²', 3: '³' };
+  if ([1, 2, 13].includes(el.g) && el.z <= 20) {
+    const ch = shells[shells.length - 1];
+    return { shells: shells.slice(0, -1), tag: `${el.sym}${supDigits[ch] ?? ch}⁺` };
+  }
+  if ([15, 16, 17].includes(el.g) && el.z <= 20) {
+    const need = 8 - shells[shells.length - 1];
+    return { shells: [...shells.slice(0, -1), 8], tag: `${el.sym}${supDigits[need] ?? need}⁻` };
+  }
+  return { shells, tag: el.sym };
+}
+
+function shellElectronAngles(n) {
+  if (n <= 0) return [];
+  if (n === 1) return [-Math.PI / 2];
+  if (n === 2) return [-Math.PI / 2, Math.PI / 2];
+  const baseOrder = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+  if (n <= 8) {
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      if (i < 4) {
+        out.push(baseOrder[i]);
+      } else {
+        // Pair up sequentially starting from top/right/bottom/left
+        const p = i - 4;
+        const idx = out.indexOf(baseOrder[p]);
+        if (idx >= 0) out[idx] = baseOrder[p] - 0.14;
+        out.push(baseOrder[p] + 0.14);
+      }
     }
-    const bx1 = cx - 44;
-    const bx2 = cx + 44;
+    return out;
+  }
+  return Array.from({ length: n }, (_, i) => -Math.PI / 2 + (i / n) * Math.PI * 2);
+}
+
+export function renderAtomTextbookSVG(el, showIon = false, lang = 'zh') {
+  if (!el) return '';
+  const { shells, tag } = resolveAtomDiagramShells(el, showIon);
+  const cx = 140;
+  const cy = 90;
+  const parts = [];
+  const isDetailed = el.z <= 20 && shells.length <= 4;
+
+  // Nucleus badge
+  parts.push(`<circle cx="${cx}" cy="${cy}" r="15" fill="var(--bg-elevated)" stroke="var(--accent-red)" stroke-width="1.6"/>`);
+  parts.push(`<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--fg)">${esc(el.sym)}</text>`);
+
+  if (shells.length === 0) {
+    parts.push(`<text x="${cx}" y="${cy + 36}" text-anchor="middle" font-size="11" fill="var(--fg-muted)">${lang === 'zh' ? '0 粒核外電子' : '0 electrons (bare proton)'}</text>`);
+  } else if (isDetailed) {
+    const step = shells.length <= 2 ? 22 : shells.length === 3 ? 17.5 : 14;
+    shells.forEach((cnt, idx) => {
+      const r = 26 + idx * step;
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border-strong)" stroke-width="1.4"/>`);
+      shellElectronAngles(cnt).forEach((ang) => {
+        const ex = cx + Math.cos(ang) * r;
+        const ey = cy + Math.sin(ang) * r;
+        parts.push(`<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.1" fill="var(--accent-cyan)"/>`);
+      });
+    });
+  } else {
+    // Summary concentric rings for Z>20 to prevent cramped overlapping dots
+    const maxR = 72;
+    const minR = 23;
+    const step = shells.length > 1 ? (maxR - minR) / (shells.length - 1) : 0;
+    shells.forEach((cnt, idx) => {
+      const r = minR + idx * step;
+      const isOuter = idx === shells.length - 1;
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="${isOuter ? 'var(--accent-cyan)' : 'var(--border-strong)'}" stroke-width="${isOuter ? 1.8 : 1.2}"/>`);
+      if (isOuter && cnt <= 8) {
+        shellElectronAngles(cnt).forEach((ang) => {
+          const ex = cx + Math.cos(ang) * r;
+          const ey = cy + Math.sin(ang) * r;
+          parts.push(`<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.0" fill="var(--accent-cyan)"/>`);
+        });
+      }
+      const lblY = idx % 2 === 0 ? cy - r + 3 : cy + r + 3;
+      const lblX = cx + (idx % 2 === 0 ? 0 : (isOuter && cnt <= 8 ? 14 : 0));
+      parts.push(`<rect x="${(lblX - 9).toFixed(1)}" y="${(lblY - 7).toFixed(1)}" width="18" height="12" rx="4" fill="var(--bg-card)" stroke="var(--border)" stroke-width="0.7"/>`);
+      parts.push(`<text x="${lblX.toFixed(1)}" y="${(lblY + 2).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="var(--fg)">${cnt}</text>`);
+    });
+  }
+
+  if (showIon && tag !== el.sym) {
+    const chTxt = tag.slice(el.sym.length);
+    parts.push(`<path d="M58,14 H48 V166 H58" fill="none" stroke="var(--fg)" stroke-width="1.9"/>`);
+    parts.push(`<path d="M222,14 H232 V166 H222" fill="none" stroke="var(--fg)" stroke-width="1.9"/>`);
+    parts.push(`<text x="237" y="28" font-size="14" font-weight="800" fill="var(--accent-orange)">${esc(chTxt)}</text>`);
+  }
+
+  const arrTxt = shells.length ? shells.join(', ') : '0';
+  const caption = lang === 'zh'
+    ? `${tag} (${arrTxt}) · ${isDetailed ? '教科書 2D 電子圖' : '內層簡化數值標示 (Z>20)'}`
+    : `${tag} (${arrTxt}) · ${isDetailed ? 'Textbook 2D diagram' : 'Inner shell counts (Z>20)'}`;
+  return `<svg class="chem-svg" viewBox="0 0 280 192" role="img" aria-label="${esc(tag)} 2D electron diagram">
+    ${parts.join('')}
+    <text x="140" y="185" text-anchor="middle" font-size="10.2" fill="var(--fg-muted)">${esc(caption)}</text>
+  </svg>`;
+}
+
+export function renderIonicDotCrossSVG(pair, lang = 'zh', allShells = false) {
+  if (!pair) return `<div class="svg-empty">${lang === 'zh' ? '此組合不形成簡單離子鍵' : 'No simple ionic pair'}</div>`;
+  const mShells = allShells ? pair.mIonShells : (pair.mIonShells.length ? [pair.mIonShells[pair.mIonShells.length - 1]] : []);
+  const nmShells = allShells ? pair.nmIonShells : [pair.nmIonShells[pair.nmIonShells.length - 1]];
+  const dotCount = Math.max(0, pair.cNM);
+  const vh = allShells ? 160 : 132;
+  const cy = allShells ? 72 : 66;
+  const bTop = allShells ? 14 : 22;
+  const bBot = allShells ? 130 : 110;
+  const halfW = allShells ? 54 : 44;
+
+  const drawIon = (cx, sym, shellsArr, coeff, charge, isMetal) => {
+    const innerParts = [];
+    const nS = shellsArr.length;
+    shellsArr.forEach((cnt, sIdx) => {
+      const isOuter = sIdx === nS - 1;
+      const r = allShells
+        ? (nS === 1 ? 36 : (nS === 2 ? 23 + sIdx * 20 : 18 + sIdx * 14))
+        : 34;
+      innerParts.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${isOuter ? 'var(--border-strong)' : 'var(--border)'}" stroke-width="${isOuter ? 1.6 : 1.15}"/>`);
+      const angs = shellElectronAngles(cnt);
+      angs.forEach((ang, i) => {
+        const ex = cx + Math.cos(ang) * r;
+        const ey = cy + Math.sin(ang) * r;
+        const kind = isMetal ? 'dot' : (isOuter && i < dotCount ? 'dot' : 'cross');
+        const col = kind === 'dot' ? 'var(--accent-warn)' : 'var(--accent-cyan)';
+        innerParts.push(drawElectronPair(ex, ey, kind, col));
+      });
+    });
+    const bx1 = cx - halfW;
+    const bx2 = cx + halfW;
     return `
-      ${coeff > 1 ? `<text x="${bx1 - 12}" y="72" text-anchor="end" font-size="18" font-weight="800" fill="var(--fg)">${coeff}</text>` : ''}
-      <path d="M${bx1 + 9},22 H${bx1} V110 H${bx1 + 9}" fill="none" stroke="var(--fg)" stroke-width="2.2"/>
-      <path d="M${bx2 - 9},22 H${bx2} V110 H${bx2 - 9}" fill="none" stroke="var(--fg)" stroke-width="2.2"/>
-      <circle cx="${cx}" cy="66" r="${r}" fill="none" stroke="var(--border-strong)" stroke-width="1.6"/>
-      <text x="${cx}" y="72" text-anchor="middle" font-size="18" font-weight="800" fill="var(--fg)">${esc(sym)}</text>
-      ${pts.join('')}
-      <text x="${bx2 + 5}" y="28" font-size="15" font-weight="800" fill="${isMetal ? 'var(--accent-orange)' : 'var(--accent-green)'}">${esc(charge)}</text>
+      ${coeff > 1 ? `<text x="${bx1 - 10}" y="${cy + 6}" text-anchor="end" font-size="18" font-weight="800" fill="var(--fg)">${coeff}</text>` : ''}
+      <path d="M${bx1 + 9},${bTop} H${bx1} V${bBot} H${bx1 + 9}" fill="none" stroke="var(--fg)" stroke-width="2.2"/>
+      <path d="M${bx2 - 9},${bTop} H${bx2} V${bBot} H${bx2 - 9}" fill="none" stroke="var(--fg)" stroke-width="2.2"/>
+      <text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="${allShells ? 14 : 18}" font-weight="800" fill="var(--fg)">${esc(sym)}</text>
+      ${innerParts.join('')}
+      <text x="${bx2 + 5}" y="${bTop + 8}" font-size="15" font-weight="800" fill="${isMetal ? 'var(--accent-orange)' : 'var(--accent-green)'}">${esc(charge)}</text>
     `;
   };
 
-  return `<svg class="chem-svg" viewBox="0 0 320 132" role="img" aria-label="${esc(pair.formula)} dot-and-cross">
-    ${drawIon(88, pair.m.sym, mOuter, pair.nM, pair.mChargeDisp, true)}
-    ${drawIon(226, pair.nm.sym, nmOuter, pair.nNM, pair.nmChargeDisp, false)}
-    <text x="160" y="126" text-anchor="middle" font-size="11" fill="var(--fg-muted)">${esc(pair.formula)} · ${lang === 'zh' ? '只示最外層電子（考評標準方括號）' : 'Outermost shell only (HKEAA bracket format)'}</text>
+  const cX1 = allShells ? 92 : 88;
+  const cX2 = allShells ? 256 : 226;
+  const vw = allShells ? 356 : 320;
+  const note = allShells
+    ? (lang === 'zh' ? '全部電子層 (Fig 7.7)' : 'All electron shells (Fig 7.7)')
+    : (lang === 'zh' ? '只示最外層電子（考評標準方括號）' : 'Outermost shell only (HKEAA bracket format)');
+  return `<svg class="chem-svg" viewBox="0 0 ${vw} ${vh}" role="img" aria-label="${esc(pair.formula)} dot-and-cross">
+    ${drawIon(cX1, pair.m.sym, mShells, pair.nM, pair.mChargeDisp, true)}
+    ${drawIon(cX2, pair.nm.sym, nmShells, pair.nNM, pair.nmChargeDisp, false)}
+    <text x="${vw / 2}" y="${vh - 7}" text-anchor="middle" font-size="10.8" fill="var(--fg-muted)">${esc(pair.formula)} · ${note}</text>
   </svg>`;
 }
 
@@ -214,9 +353,9 @@ export function renderDeductionFlowSVG(caseObj, lang = 'zh') {
     <rect x="18" y="68" width="116" height="30" rx="8" fill="${metalActive ? 'var(--accent-soft)' : 'var(--bg-card)'}" stroke="${metalActive ? 'var(--accent-cyan)' : 'var(--border-strong)'}" stroke-width="1.6"/>
     <text x="76" y="87" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">${lang === 'zh' ? '金屬元素？' : 'Metal?'}</text>
 
-    <!-- Node 2R: High m.p. >= 1000°C? -->
+    <!-- Node 2R: High m.p. >= 500°C? -->
     <rect x="195" y="68" width="150" height="30" rx="8" fill="${fillFor('highMp_yes')}" stroke="${strokeFor('highMp_yes')}" stroke-width="1.6"/>
-    <text x="270" y="87" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--fg)">${lang === 'zh' ? '高熔點 ≥ 1000°C？' : 'High m.p. ≥ 1000°C?'}</text>
+    <text x="270" y="87" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--fg)">${lang === 'zh' ? '高熔點 ≥ 500°C？' : 'High m.p. ≥ 500°C?'}</text>
 
     <!-- Explicit crimson dashed exception detours (clean non-overlapping label positions) -->
     <path d="M26,98 C10,124 14,154 28,170" fill="none" stroke="${isHg ? '#ef4444' : '#94a3b8'}" stroke-width="${isHg ? 2.6 : 1.2}" stroke-dasharray="4 3" marker-end="${isHg ? 'url(#arr-red)' : ''}"/>

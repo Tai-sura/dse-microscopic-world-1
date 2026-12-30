@@ -645,6 +645,169 @@ button, select, input {
 .quiz-opt.correct { border-color: var(--accent-green); background: rgba(16, 185, 129, 0.18); }
 .quiz-opt.wrong { border-color: var(--accent-red); background: rgba(239, 68, 68, 0.16); }
 
+/* ── Collapsible Reference Drawers, Tables & Element Callouts (Raw V3 Parity) ── */
+.ref-drawer {
+  flex-shrink: 0;
+  margin-top: 0;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.ref-drawer > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fg);
+  user-select: none;
+}
+
+.ref-drawer > summary::-webkit-details-marker { display: none; }
+
+.ref-drawer > summary::after {
+  content: '▾';
+  font-size: 11px;
+  color: var(--fg-muted);
+  flex-shrink: 0;
+  transition: transform 120ms ease;
+}
+
+.ref-drawer[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.ref-drawer > summary:hover {
+  background: var(--accent-soft);
+}
+
+.ref-drawer-body {
+  padding: 7px 10px 9px;
+  border-top: 1px solid var(--border);
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: var(--fg);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ref-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.ref-table th,
+.ref-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ref-table th {
+  font-weight: 750;
+  color: var(--fg-muted);
+  background: rgba(148, 163, 184, 0.08);
+  white-space: nowrap;
+}
+
+.ref-table tr.clickable {
+  cursor: pointer;
+}
+
+.ref-table tr.clickable:hover {
+  background: var(--accent-soft);
+}
+
+.ref-table tr.active-row {
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+.ref-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ref-list-item {
+  padding: 5px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: rgba(148, 163, 184, 0.05);
+}
+
+.causal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border);
+  margin-top: 6px;
+}
+
+.causal-step {
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.causal-arr {
+  color: var(--accent-cyan);
+  font-weight: 800;
+}
+
+.note-box-good {
+  margin-top: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border-left: 3px solid var(--accent-green);
+  background: rgba(16, 185, 129, 0.11);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.note-box-trap {
+  margin-top: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border-left: 3px solid var(--accent-warn);
+  background: rgba(245, 158, 11, 0.12);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.preset-chips .ctrl-btn {
+  padding: 3px 7px;
+  font-size: 11px;
+}
+
 /* ── Option A: Persistent Collapsible Periodic Table Backbone ── */
 .pt-backbone {
   background: var(--surface);
@@ -1272,6 +1435,15 @@ button, select, input {
     height: auto;
   }
 
+  .ref-drawer > summary {
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+
+  .ref-table tr.clickable td {
+    padding: 8px 6px;
+  }
+
   .ctrl-row input[type="range"],
   .ctrl-select {
     min-height: 44px;
@@ -1512,6 +1684,15 @@ button, select, input {
   .nav-pill, .tool-btn, .hud-btn, .poe-chip, .dock-btn, .ctrl-btn, .quiz-opt {
     min-width: 44px;
     min-height: 44px;
+  }
+
+  .ref-drawer > summary {
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+
+  .ref-table tr.clickable td {
+    padding: 8px 6px;
   }
 
   .ctrl-row input[type="range"],
