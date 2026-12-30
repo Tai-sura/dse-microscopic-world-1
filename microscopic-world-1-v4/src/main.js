@@ -32,6 +32,20 @@ import { buildIonicScene } from './three/scenes/ionicScene.js';
 import { buildCovalentMetallicScene } from './three/scenes/covalentMetallicScene.js';
 import { buildStructureScene } from './three/scenes/structuresScene.js';
 import {
+  CARBON_ALLOTROPES_ROWS,
+  CH9_TOP_TRAPS,
+  COVALENT_NAMING_RULES,
+  ELEMENT_SPECIAL_NOTES,
+  FORWARD_DEDUCTION_NOTES,
+  IONIC_DOT_CROSS_RULES,
+  IONIC_NAMING_RULES,
+  IONIC_TRANSFER_PRESETS,
+  PARTICLE_BOND_SUMMARY,
+  SUBATOMIC_PARTICLES,
+  TABLE_9_2_ROWS,
+} from './chem/referenceData.js';
+import {
+  renderAtomTextbookSVG,
   renderCovalentVennSVG,
   renderDeductionFlowSVG,
   renderIonicDotCrossSVG,
@@ -119,7 +133,9 @@ function resetTransientScientificFlags() {
     nucleusZoom: false,
     atomExplode: 0,
     isoIdx: null,
+    isoPct: null,
     transferred: false,
+    transferProgress: 0,
     ethanol: false,
     reversed: false,
     metalHammer: false,
@@ -227,6 +243,7 @@ function rebuildScene(preserveCamera = false) {
       metalSym: sc.metalSym,
       nonMetalSym: sc.nonMetalSym,
       transferred: sc.transferred,
+      transferProgress: sc.transferProgress,
       cationKey: sc.cationKey,
       anionKey: sc.anionKey,
       migExp: sc.migExp,
@@ -571,13 +588,25 @@ function renderPeriodicTable() {
         return;
       }
       if (res.action === 'notice') {
+        state.learning.activePOE = null;
         state.presentation.ptNotice = { zh: res.noticeZh, en: res.noticeEn };
-        if (res.patch) Object.assign(state.scientific, res.patch);
+        if (res.patch) {
+          if (res.patch.elSym && res.patch.elSym !== state.scientific.elSym) {
+            state.scientific.isoIdx = null;
+            state.scientific.isoPct = null;
+          }
+          Object.assign(state.scientific, res.patch);
+        }
         renderAllUI();
         return;
       }
       if (res.action === 'patch' && res.patch) {
+        state.learning.activePOE = null;
         state.presentation.ptNotice = null;
+        if (res.patch.elSym && res.patch.elSym !== state.scientific.elSym) {
+          state.scientific.isoIdx = null;
+          state.scientific.isoPct = null;
+        }
         Object.assign(state.scientific, res.patch);
         if (window.innerWidth <= 900) state.presentation.ptOpen = false;
         rebuildScene();
@@ -694,6 +723,36 @@ function renderQuizPanel() {
   `;
 }
 
+function renderIonColoursDrawer() {
+  return `
+    <details class="ref-drawer" data-drawer="ion-colours">
+      <summary>${t('表 7.7：水溶液離子顏色（11 種）', 'Table 7.7: Aqueous Ion Colours (11)')}</summary>
+      <div class="ref-drawer-body">
+        <div class="ref-table-wrap">
+          <table class="ref-table">
+            <thead><tr><th>${t('離子', 'Ion')}</th><th>${t('水溶液顏色／備註', 'Aqueous Colour / Notes')}</th></tr></thead>
+            <tbody>
+              ${ION_COLOURS.map((c) => `<tr><td style="white-space:nowrap"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(c.col)};margin-right:5px;border:1px solid rgba(148,163,184,0.5)"></span><b>${esc(c.ion)}</b></td><td>${esc(t(c.zh, c.en))}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="note-box-trap">${t('<strong>顏色陷阱：</strong>Cu²⁺(aq) 水溶液呈藍色，但<strong>氧化銅(II) CuO 為黑色固體</strong>，<strong>無水硫酸銅(II) CuSO₄ 為白色固體</strong>！', '<strong>Colour trap:</strong> Aqueous Cu²⁺(aq) is blue, whereas solid <strong>CuO is BLACK</strong> and <strong>anhydrous CuSO₄ is WHITE</strong>!')}</div>
+      </div>
+    </details>`;
+}
+
+function formatMpBp(dc) {
+  if (dc.sublimes1Atm) return `≈ ${dc.mpC}°C (1 atm)`;
+  if (dc.bpC === null || dc.decomposes) return `${dc.mpC}°C / ${t('分解 (—)', 'decomp. (—)')}`;
+  return `${dc.mpC}°C / ${dc.bpC}°C`;
+}
+
+function formatStructTempPair(s) {
+  if (s.key === 'CO2') return `${s.mpC}°C (1 atm) / ${s.bpC}°C (5.1 atm)`;
+  if (s.key === 'graphite') return `${s.mpC}°C (${t('1 atm 昇華', '1 atm subl.')}) / ~${s.bpC}°C`;
+  return `${s.mpC}°C / ${s.bpC}°C`;
+}
+
 function renderSidebar() {
   if (state.learning.quizOpen) {
     sidebarBody.innerHTML = renderQuizPanel();
@@ -743,22 +802,40 @@ function renderSidebar() {
     const autoIso = getMostAbundantIsotope(el.sym);
     const activeIso = isoData ? (sc.isoIdx !== null && isoData.iso[sc.isoIdx] ? isoData.iso[sc.isoIdx] : autoIso) : null;
     const massNo = activeIso ? activeIso.m : el.massNo;
-    const ramInfo = isoData ? computeWeightedRAM(isoData.iso) : { display1dp: Number(el.ram).toFixed(1) };
+    const isTwoIso = !!(isoData && isoData.iso.length === 2);
+    const isoPct0 = isTwoIso ? (typeof sc.isoPct === 'number' ? sc.isoPct : isoData.iso[0].pct) : 0;
+    const isoPct1 = isTwoIso ? Number((100 - isoPct0).toFixed(1)) : 0;
+    const liveIsoArr = isTwoIso
+      ? [{ ...isoData.iso[0], pct: isoPct0 }, { ...isoData.iso[1], pct: isoPct1 }]
+      : (isoData?.iso || []);
+    const liveRamInfo = isoData ? computeWeightedRAM(liveIsoArr) : { display1dp: Number(el.ram).toFixed(1) };
+    const natRamInfo = isoData ? computeWeightedRAM(isoData.iso) : { display1dp: Number(el.ram).toFixed(1) };
     const ptRam1dp = Number(el.ram).toFixed(1);
-    const ramDisplayHtml = isoData && ramInfo.display1dp !== ptRam1dp
-      ? `${ptRam1dp} <small style="font-weight:500;font-size:10px;opacity:.78">(${t('整數算', 'int.')} ${ramInfo.display1dp})</small>`
-      : ptRam1dp;
+    const ramDisplayHtml = isTwoIso && sc.isoPct !== null
+      ? `${liveRamInfo.display1dp} <small style="font-weight:500;font-size:10px;opacity:.78">(${t('模擬', 'sim.')})</small>`
+      : (isoData && natRamInfo.display1dp !== ptRam1dp
+        ? `${ptRam1dp} <small style="font-weight:500;font-size:10px;opacity:.78">(${t('整數算', 'int.')} ${natRamInfo.display1dp})</small>`
+        : ptRam1dp);
     const shells = sc.showIon && el.sym === 'Pb' ? [2, 8, 18, 32, 18, 2] : (activeSceneHandle?.meta?.shells || el.shells);
     const quickEls = ['H', 'He', 'B', 'C', 'N', 'O', 'F', 'Na', 'Mg', 'Al', 'Si', 'S', 'Cl', 'Ar', 'K', 'Ca', 'Pb'];
+    const spNote = ELEMENT_SPECIAL_NOTES[el.sym];
+    const outerCount = el.shells[el.shells.length - 1];
 
     html += `
       <div class="panel-card">
         <h3>${esc(activeSceneHandle?.meta?.ionTag || el.sym)} · ${esc(t(el.zh, el.en))} <span class="meta-badge">Z = ${el.z}</span></h3>
         <div class="kpi-grid">
           <div class="kpi-cell"><small>${t('質量數 A', 'Mass No. A')}</small><b>${massNo}</b></div>
-          <div class="kpi-cell"><small>${t('相對原子質量 Aᵣ (無單位)', 'RAM Aᵣ (unitless)')}</small><b>${ramDisplayHtml}</b></div>
+          <div class="kpi-cell"><small>${t('相對原子質量 Aᵣ (無單位)', 'RAM Aᵣ (unitless)')}</small><b id="ram-kpi-val">${ramDisplayHtml}</b></div>
           <div class="kpi-cell"><small>${t('中子數 n⁰', 'Neutrons n⁰')}</small><b>${Math.max(0, massNo - el.z)}</b></div>
           <div class="kpi-cell"><small>${t('電子排布', 'Shells')} (${shells.length})</small><b>${shells.join(', ')}</b></div>
+        </div>
+        <div class="causal-row" aria-label="${t('週期與族因果鏈', 'Period and group causal chain')}">
+          <span class="causal-step">Z=${el.z} (p⁺=e⁻)</span>
+          <span class="causal-arr">→</span>
+          <span class="causal-step">${el.shells.join(',')}</span>
+          <span class="causal-arr">→</span>
+          <span class="causal-step">${t(`第 ${el.p} 週期 · ${el.hkGroup === '—' ? '無族別' : `第 ${el.hkGroup} 族`} (${el.shells.length}層 / 最外 ${outerCount}e⁻)`, `P${el.p} · ${el.hkGroup === '—' ? 'No group' : `Gr ${el.hkGroup}`} (${el.shells.length} shells / ${outerCount}e⁻)`)}</span>
         </div>
         <div class="chip-grid" style="margin-top:8px">
           ${quickEls.map((s) => `<button type="button" class="ctrl-btn ${sc.elSym === s ? 'active' : ''}" data-el="${s}">${s}</button>`).join('')}
@@ -766,12 +843,15 @@ function renderSidebar() {
         <div class="ctrl-row">
           <button type="button" class="ctrl-btn ${sc.showIon ? 'active' : ''}" id="toggle-ion">${t('切換離子態', 'Toggle Ion')}</button>
           <button type="button" class="ctrl-btn ${sc.nucleusZoom ? 'active' : ''}" id="toggle-nuc">${t('放大原子核', 'Zoom Nucleus')}</button>
+          <button type="button" class="ctrl-btn ${sc.atomDiagram2d ? 'active' : ''}" id="toggle-atom-2d">${sc.atomDiagram2d ? t('隱藏 2D 電子圖', 'Hide 2D Diagram') : t('教科書 2D 電子圖', '2D Electron Diagram')}</button>
         </div>
         <div class="ctrl-row">
           <label for="sl-atom-exp">${t('展開殼層', 'Explode Shells')}</label>
           <input id="sl-atom-exp" type="range" min="0" max="1" step="0.05" value="${sc.atomExplode}" />
         </div>
         ${isoData ? `<div class="chip-grid" style="margin-top:8px">${isoData.iso.map((it, ii) => `<button type="button" class="ctrl-btn ${(activeIso && activeIso.m === it.m) ? 'active' : ''}" data-iso="${ii}">${toSup(it.m)}${el.sym} (${esc(t(it.abZh, it.abEn))})</button>`).join('')}</div>` : ''}
+        ${sc.atomDiagram2d ? `<div style="margin-top:8px">${renderAtomTextbookSVG(el, sc.showIon, state.preferences.lang)}</div>` : ''}
+        ${spNote ? `<div class="${spNote.kind === 'trap' ? 'note-box-trap' : 'note-box-good'}"><strong>${spNote.titleZh ? esc(t(spNote.titleZh, spNote.titleEn)) : ''}</strong><div style="margin-top:3px">${t(spNote.bodyZh, spNote.bodyEn)}</div></div>` : ''}
       </div>
       <div class="panel-card layer-box">
         <div class="tag-row">
@@ -781,7 +861,46 @@ function renderSidebar() {
         ${activeSceneHandle?.meta?.ionWarning ? `<div class="warn-callout">${esc(activeSceneHandle.meta.ionWarning)}</div>` : ''}
         <div><strong>${t('官方重點', 'Official Spec')}:</strong> ${esc(t(el.noteZh || isoData?.noteZh || '同位素質子數相同、中子數不同；化學性質相同。', el.noteEn || isoData?.noteEn || 'Isotopes share proton & electron counts → same chemical properties.'))}</div>
         <div><strong>${t('模型假設', 'Model Note')}:</strong> ${t('玻爾同心殼層為教學模型；Z>20 原子核為示意核團。', 'Bohr concentric shells are idealised; Z>20 nucleus cluster is schematic.')}</div>
-      </div>`;
+      </div>
+      ${isoData ? `<details class="ref-drawer" data-drawer="isotopes">
+        <summary>${t(`同位素與相對原子質量計算 (${el.sym})`, `Isotopes & Aᵣ Calculator (${el.sym})`)}</summary>
+        <div class="ref-drawer-body">
+          ${isTwoIso ? `
+            <div class="ctrl-row" style="margin-top:0">
+              <label for="sl-iso-pct" id="iso-pct-lbl">${toSup(isoData.iso[0].m)}${el.sym}: <b>${isoPct0.toFixed(1)}%</b> · ${toSup(isoData.iso[1].m)}${el.sym}: <b>${isoPct1.toFixed(1)}%</b></label>
+              <button type="button" class="ctrl-btn" id="btn-iso-reset">${t('重設天然比例', 'Reset')}</button>
+            </div>
+            <input id="sl-iso-pct" type="range" min="0" max="100" step="0.1" value="${isoPct0}" aria-label="${t('調整主要同位素豐度百分比', 'Adjust primary isotope abundance')}" />
+            <div class="kpi-cell"><small>${t('加權平均 Aᵣ（無單位）', 'Weighted mean Aᵣ (unitless)')}</small><b id="iso-ram-live">${liveRamInfo.display1dp}</b> <small style="display:inline;margin-left:4px">${sc.isoPct !== null ? t('（自訂模擬）', '(simulated)') : t('（天然比例）', '(natural)')}</small></div>
+          ` : ''}
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <thead><tr><th>${t('同位素 (點擊放大核)', 'Isotope (Click to zoom)')}</th><th>p⁺</th><th>n⁰</th><th>${t('豐度', 'Abund.')}</th></tr></thead>
+              <tbody>
+                ${isoData.iso.map((it, ii) => {
+                  const isAct = activeIso && activeIso.m === it.m;
+                  const pctDisp = isTwoIso ? `<span id="iso-row-pct-${ii}">${(ii === 0 ? isoPct0 : isoPct1).toFixed(1)}%</span>` : esc(t(it.abZh, it.abEn));
+                  return `<tr class="clickable ${isAct ? 'active-row' : ''}" data-iso-row="${ii}"><td>${toSup(it.m)}${esc(el.sym)} (${esc(t(it.labelZh, it.labelEn))})</td><td>${el.z}</td><td>${Math.max(0, it.m - el.z)}</td><td>${pctDisp}</td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="font-size:11px;opacity:.88">${esc(t(isoData.noteZh, isoData.noteEn))}</div>
+        </div>
+      </details>` : ''}
+      <details class="ref-drawer" data-drawer="subatomic">
+        <summary>${t('亞原子粒子速查表 (p⁺, n⁰, e⁻)', 'Subatomic Particles Table (p⁺, n⁰, e⁻)')}</summary>
+        <div class="ref-drawer-body">
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <thead><tr><th>${t('粒子', 'Particle')}</th><th>${t('位置', 'Location')}</th><th>${t('相對質量', 'Rel. mass')}</th><th>${t('相對電荷', 'Charge')}</th></tr></thead>
+              <tbody>
+                ${SUBATOMIC_PARTICLES.map((sp) => `<tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${sp.col};margin-right:4px"></span><b>${esc(t(sp.nameZh, sp.nameEn))}</b></td><td>${esc(t(sp.locZh, sp.locEn))}</td><td>${esc(t(sp.massZh, sp.massEn))}</td><td>${esc(sp.charge)}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>`;
   }
 
   // ── TRENDS ──
@@ -810,7 +929,7 @@ function renderSidebar() {
         <h3>${t('離子鍵三大實驗', 'Ionic Bonding Labs')}</h3>
         <div class="chip-grid">
           <button type="button" class="ctrl-btn ${sc.ionicSub === 'transfer' ? 'active' : ''}" data-isub="transfer">${t('電子轉移', 'Transfer')}</button>
-          <button type="button" class="ctrl-btn ${sc.ionicSub === 'naming' ? 'active' : ''}" data-isub="naming">${t('多原子離子 (11)', 'Polyatomic (11)')}</button>
+          <button type="button" class="ctrl-btn ${sc.ionicSub === 'naming' ? 'active' : ''}" data-isub="naming">${t('離子命名 (13陰)', 'Naming (13 an.)')}</button>
           <button type="button" class="ctrl-btn ${sc.ionicSub === 'migration' ? 'active' : ''}" data-isub="migration">${t('離子遷移實驗', 'Migration')}</button>
         </div>
       </div>`;
@@ -818,9 +937,13 @@ function renderSidebar() {
     if (sc.ionicSub === 'transfer') {
       const pair = computeIonicPair(sc.metalSym, sc.nonMetalSym);
       const radCmp = pair ? (pair.mIonRadiusPm < pair.nmIonRadiusPm ? '&lt;' : (pair.mIonRadiusPm > pair.nmIonRadiusPm ? '&gt;' : '=')) : '';
+      const tp = typeof sc.transferProgress === 'number' ? sc.transferProgress : (sc.transferred ? 1 : 0);
       html += `
         <div class="panel-card">
-          <div class="ctrl-row">
+          <div class="preset-chips" aria-label="${t('快速離子組合', 'Quick ionic presets')}">
+            ${IONIC_TRANSFER_PRESETS.map((ip) => `<button type="button" class="ctrl-btn ${(sc.metalSym === ip.m && sc.nonMetalSym === ip.nm) ? 'active' : ''}" data-ip="${ip.m},${ip.nm}">${esc(ip.label)}</button>`).join('')}
+          </div>
+          <div class="ctrl-row" style="margin-top:8px">
             <label for="sel-metal">${t('金屬', 'Metal')}</label>
             <select id="sel-metal" class="ctrl-select">
               ${['Li', 'Na', 'K', 'Mg', 'Ca', 'Al'].map((s) => `<option value="${s}" ${sc.metalSym === s ? 'selected' : ''}>${s} (${t(BY_SYM[s].zh, BY_SYM[s].en)})</option>`).join('')}
@@ -833,21 +956,32 @@ function renderSidebar() {
             </select>
           </div>
           <div class="ctrl-row">
-            <button type="button" class="ctrl-btn ${sc.transferred ? 'active' : ''}" id="toggle-transfer">${sc.transferred ? t('重設為原子態', 'Reset to Atoms') : t('觸發電子轉移 → 離子', 'Transfer Electrons → Ions')}</button>
+            <label for="sl-transfer">${t('轉移進度', 'Transfer')}: <b id="transfer-pct-val">${Math.round(tp * 100)}%</b></label>
+            <input id="sl-transfer" type="range" min="0" max="1" step="0.02" value="${tp}" />
+          </div>
+          <div class="ctrl-row" style="flex-wrap:wrap">
+            <button type="button" class="ctrl-btn ${tp >= 0.98 ? 'active' : ''}" id="toggle-transfer">${tp >= 0.98 ? t('重設為原子態', 'Reset to Atoms') : t('觸發電子轉移 → 離子', 'Transfer Electrons → Ions')}</button>
+            <button type="button" class="ctrl-btn ${sc.ionicAllShells ? 'active' : ''}" id="toggle-ionic-shells">${sc.ionicAllShells ? t('全部電子層 (Fig 7.7)', 'All Shells (Fig 7.7)') : t('只示最外層', 'Outermost Only')}</button>
           </div>
         </div>
         <div class="panel-card">
-          ${renderIonicDotCrossSVG(pair, state.preferences.lang)}
+          ${renderIonicDotCrossSVG(pair, state.preferences.lang, sc.ionicAllShells)}
           ${pair ? `<div class="layer-box" style="margin-top:8px">
             <div class="tag-row"><span class="meta-badge">${esc(pair.formula)}</span><span class="meta-badge ${pair.cationSmallerThanAnion ? 'good' : 'warn'}">r(${esc(pair.m.sym)}${esc(pair.mChargeDisp)}) ${pair.mIonRadiusPm} pm ${radCmp} r(${esc(pair.nm.sym)}${esc(pair.nmChargeDisp)}) ${pair.nmIonRadiusPm} pm</span></div>
             ${!pair.cationSmallerThanAnion ? `<div style="font-size:11.5px;line-height:1.45;margin-top:4px;opacity:.9">${t(`${esc(pair.m.sym)}${esc(pair.mChargeDisp)} 有 ${pair.mIonShells.length} 個電子層，多於 ${esc(pair.nm.sym)}${esc(pair.nmChargeDisp)} 的 ${pair.nmIonShells.length} 個電子層，故陽離子半徑反而較大。`, `${esc(pair.m.sym)}${esc(pair.mChargeDisp)} has ${pair.mIonShells.length} occupied shells vs ${pair.nmIonShells.length} in ${esc(pair.nm.sym)}${esc(pair.nmChargeDisp)}, so this cation is larger than the anion.`)}</div>` : ''}
           </div>` : ''}
-        </div>`;
+        </div>
+        <details class="ref-drawer" data-drawer="ionic-dot-cross-rules">
+          <summary>${t('電子點叉圖 4 大考評規則', '4 Dot-and-Cross Exam Rules')}</summary>
+          <div class="ref-drawer-body"><div class="ref-list">
+            ${IONIC_DOT_CROSS_RULES.map((r) => `<div class="ref-list-item">${t(r.zh, r.en)}</div>`).join('')}
+          </div></div>
+        </details>`;
     } else if (sc.ionicSub === 'naming') {
       const cat = NAMING_CATIONS.find((x) => x.key === sc.cationKey) || NAMING_CATIONS[1];
-      const an = NAMING_ANIONS.find((x) => x.key === sc.anionKey) || NAMING_ANIONS[9];
+      const an = NAMING_ANIONS.find((x) => x.key === sc.anionKey) || NAMING_ANIONS.find((x) => x.key === 'Cr2O7') || NAMING_ANIONS[0];
       const res = buildPolyFormula(cat, an);
-      const polyDef = POLYATOMIC_IONS[an.ionKey || an.key] || null;
+      const polyDef = an.poly !== false ? (POLYATOMIC_IONS[an.ionKey || an.key] || null) : null;
       html += `
         <div class="panel-card">
           <div class="ctrl-row">
@@ -856,20 +990,27 @@ function renderSidebar() {
           </div>
           <div class="ctrl-row">
             <label for="sel-an">${t('陰離子', 'Anion')}</label>
-            <select id="sel-an" class="ctrl-select">${NAMING_ANIONS.map((a) => `<option value="${a.key}" ${a.key === sc.anionKey ? 'selected' : ''}>${a.disp} ${t(a.nameZh, a.nameEn)}</option>`).join('')}</select>
+            <select id="sel-an" class="ctrl-select">${NAMING_ANIONS.map((a) => `<option value="${a.key}" ${a.key === sc.anionKey ? 'selected' : ''}>${a.disp} ${t(a.nameZh, a.nameEn)}${a.suffixZh ? ` [${t(a.suffixZh, a.suffixEn)}]` : ''}</option>`).join('')}</select>
           </div>
           <div class="kpi-grid" style="margin-top:8px">
             <div class="kpi-cell"><small>${t('化學式', 'Formula')}</small><b>${esc(res.formula)}</b></div>
             <div class="kpi-cell"><small>${t('系統名稱', 'Name')}</small><b style="font-size:12px">${esc(t(res.nameZh, res.nameEn))}</b></div>
           </div>
-          ${(res.nC > 1 || res.nA > 1) ? `<div class="tag-row" style="margin-top:6px"><span class="meta-badge">${t('3D 示意 1:1 離子對', '3D: 1:1 representative pair')}</span></div>` : ''}
+          <div class="tag-row" style="margin-top:6px">
+            <span class="meta-badge">${an.poly === false ? t('單原子陰離子', 'Monatomic anion') : t('多原子離子', 'Polyatomic ion')}</span>
+            ${an.suffixZh ? `<span class="meta-badge good">${t('詞尾', 'Suffix')}: ${esc(t(an.suffixZh, an.suffixEn))}</span>` : ''}
+            ${(res.nC > 1 || res.nA > 1) ? `<span class="meta-badge">${t('3D 示意 1:1 離子對', '3D: 1:1 representative pair')}</span>` : ''}
+          </div>
           ${polyDef?.noteZh ? `<p style="font-size:11.5px;line-height:1.45;margin:8px 0 0;opacity:.92">${esc(t(polyDef.noteZh, polyDef.noteEn))}</p>` : ''}
           ${res.unstableWarning ? `<div class="warn-callout" style="margin-top:8px">${esc(t(res.warningZh, res.warningEn))}</div>` : ''}
         </div>
-        <div class="panel-card layer-box">
-          <strong>${t('常見有色離子速查', 'Coloured Ion Reference')}</strong>
-          ${ION_COLOURS.map((c) => `<div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c.col};margin-right:6px"></span><b>${esc(c.ion)}</b>: ${esc(t(c.zh, c.en))}</div>`).join('')}
-        </div>`;
+        <details class="ref-drawer" data-drawer="ionic-naming-rules">
+          <summary>${t('離子命名與化學式 4 大規則', '4 Ionic Naming & Formula Rules')}</summary>
+          <div class="ref-drawer-body"><div class="ref-list">
+            ${IONIC_NAMING_RULES.map((r) => `<div class="ref-list-item">${t(r.zh, r.en)}</div>`).join('')}
+          </div></div>
+        </details>
+        ${renderIonColoursDrawer()}`;
     } else {
       const ms = getMigrationState(sc.migExp, { ethanol: sc.ethanol, reversed: sc.reversed });
       html += `
@@ -892,7 +1033,8 @@ function renderSidebar() {
           <div><strong>${t('介質', 'Medium')}:</strong> ${esc(t(ms.mediumZh, ms.mediumEn))}</div>
           <div><strong>${t('觀察', 'Observation')}:</strong> ${esc(t(ms.obsZh, ms.obsEn))}</div>
           <div class="poe-box">${esc(t(ms.exp.noteZh, ms.exp.noteEn))}</div>
-        </div>`;
+        </div>
+        ${renderIonColoursDrawer()}`;
     }
   }
 
@@ -937,7 +1079,24 @@ function renderSidebar() {
             <div class="kpi-cell"><small>${t('算式', 'Calculation')}</small><b style="font-size:11px">${esc(rc.calc)}</b></div>
           </div>
           <p style="font-size:12px;line-height:1.45;margin:8px 0 0">${esc(t(rc.noteZh, rc.noteEn))}</p>
-        </div>`;
+        </div>
+        <details class="ref-drawer" data-drawer="cov-naming">
+          <summary>${t('Ch. 8.4 共價化合物命名規則', 'Ch. 8.4 Covalent Naming Rules')}</summary>
+          <div class="ref-drawer-body"><div class="ref-list">
+            ${COVALENT_NAMING_RULES.map((r) => `<div class="ref-list-item">${t(r.zh, r.en)}</div>`).join('')}
+          </div></div>
+        </details>
+        <details class="ref-drawer" data-drawer="particle-bond-summary">
+          <summary>${t('微粒類型、鍵結與方向性總結表', 'Particles, Bonding & Directionality Table')}</summary>
+          <div class="ref-drawer-body"><div class="ref-table-wrap">
+            <table class="ref-table">
+              <thead><tr><th>${t('物質類型', 'Type')}</th><th>${t('組成微粒', 'Particles')}</th><th>${t('鍵結', 'Bond')}</th><th>${t('方向性', 'Direction')}</th></tr></thead>
+              <tbody>
+                ${PARTICLE_BOND_SUMMARY.map((r) => `<tr><td>${esc(t(r.typeZh, r.typeEn))}</td><td>${esc(t(r.partZh, r.partEn))}</td><td>${esc(t(r.bondZh, r.bondEn))}</td><td>${esc(t(r.dirZh, r.dirEn))}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div></div>
+        </details>`;
     }
   }
 
@@ -976,7 +1135,7 @@ function renderSidebar() {
         </div>
         <div class="ctrl-row">
           <label for="sl-temp">${t('溫度', 'Temp')}: <b id="temp-val">${sc.tempC}°C</b></label>
-          <input id="sl-temp" type="range" min="-100" max="1800" step="10" value="${sc.tempC}" />
+          <input id="sl-temp" type="range" min="-120" max="3800" step="10" value="${sc.tempC}" />
         </div>
         <div class="ctrl-row">
           <label for="sl-sexp">${t('爆裂檢視', 'Explode')}</label>
@@ -994,14 +1153,60 @@ function renderSidebar() {
       </div>
       <div class="panel-card layer-box">
         <div class="kpi-grid">
-          <div class="kpi-cell"><small>${s.sublimes1Atm ? t('昇華點 / 三相點', 'Subl. / Triple pt') : t('熔點 / 沸點', 'm.p. / b.p.')}</small><b>${s.sublimes1Atm ? `${s.mpC}°C (1 atm) / ${s.bpC}°C (5.1 atm)` : `${s.mpC}°C / ${s.bpC}°C`}</b></div>
+          <div class="kpi-cell"><small>${s.key === 'CO2' ? t('昇華點 / 三相點', 'Subl. / Triple pt') : (s.key === 'graphite' ? t('昇華點 / 沸點參考', 'Subl. / b.p. ref.') : t('熔點 / 沸點', 'm.p. / b.p.'))}</small><b>${formatStructTempPair(s)}</b></div>
           <div class="kpi-cell"><small id="cond-kpi-label">${t('導電性', 'Conducts')} (${esc(localizeState(cond.state))})</small><b id="cond-kpi-val" style="color:${cond.conducts ? 'var(--accent-green)' : 'var(--accent-red)'}">${cond.conducts ? t('導電 ON', 'YES ON') : t('不導電 OFF', 'NO OFF')}</b></div>
         </div>
         <div><strong>${t('晶胞與配位', 'Unit Cell')}:</strong> ${esc(t(s.unitCellLabelZh || s.unitCellLabel, s.unitCellLabel))} · ${esc(t(s.coordZh, s.coordEn))}</div>
         <div><strong>${t('導電載流子', 'Charge Carrier')}:</strong> <span id="cond-carrier-val">${esc(t(cond.carrierZh, cond.carrierEn))}</span></div>
         <div><strong>${t('化學鍵', 'Bonding')}:</strong> ${esc(t(s.bondZh, s.bondEn))}</div>
         <div><strong>${t('性質與真題', 'Properties & DSE')}:</strong> ${esc(t(s.propZh, s.propEn))} <span class="meta-badge">${esc(t(s.dseCiteZh || s.dseCite, s.dseCite))}</span></div>
-      </div>`;
+      </div>
+      <details class="ref-drawer" data-drawer="struct-sol-use">
+        <summary>${t(`溶解度與用途 (${s.formula})`, `Solubility & Uses (${s.formula})`)}</summary>
+        <div class="ref-drawer-body">
+          <div><strong>${t('溶於水', 'In water')}:</strong> ${esc(t(s.solWaterZh || '—', s.solWaterEn || '—'))}</div>
+          <div><strong>${t('溶於有機溶劑', 'In organic solvents')}:</strong> ${esc(t(s.solOrgZh || '—', s.solOrgEn || '—'))}</div>
+          <div><strong>${t('主要用途', 'Common uses')}:</strong> ${esc(t(s.useZh || '—', s.useEn || '—'))}</div>
+        </div>
+      </details>
+      <details class="ref-drawer" data-drawer="table-9-2">
+        <summary>${t('表 9.2 四大結構比較＋8 種晶體速查', 'Table 9.2 Comparison & 8-Crystal Switch')}</summary>
+        <div class="ref-drawer-body">
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <thead><tr><th>${t('性質', 'Property')}</th><th>GM</th><th>GI</th><th>GC</th><th>SM</th></tr></thead>
+              <tbody>
+                ${TABLE_9_2_ROWS.map((r) => `<tr><td><b>${esc(t(r.propZh, r.propEn))}</b></td><td>${esc(t(r.gmZh, r.gmEn))}</td><td>${esc(t(r.giZh, r.giEn))}</td><td>${esc(t(r.gcZh, r.gcEn))}</td><td>${esc(t(r.smZh, r.smEn))}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="ref-table-wrap" style="margin-top:6px">
+            <table class="ref-table">
+              <thead><tr><th>${t('晶體 (點擊切換)', 'Crystal (Click)')}</th><th>${t('類型', 'Type')}</th><th>m.p. / Subl.</th><th>${t('固/熔導電', 'Cond. s/l')}</th></tr></thead>
+              <tbody>
+                ${Object.values(STRUCTURES).map((st) => `<tr class="clickable ${st.key === sc.structKey ? 'active-row' : ''}" data-struct-row="${st.key}"><td><b>${esc(st.key === 'diamond' ? t('金剛石 C', 'Diamond') : st.key === 'graphite' ? t('石墨 C', 'Graphite') : st.formula)}</b></td><td>${esc(st.type)}</td><td>${st.mpC}°C${st.sublimes1Atm ? '*' : ''}</td><td>${st.condSolid ? '✓' : '✗'} / ${st.condMolten ? '✓' : '✗'}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+      <details class="ref-drawer" data-drawer="carbon-allotropes">
+        <summary>${t('碳同素異形體 vs 石墨烷 (化合物)', 'Carbon Allotropes vs Graphane (Compound)')}</summary>
+        <div class="ref-drawer-body"><div class="ref-table-wrap">
+          <table class="ref-table">
+            <thead><tr><th>${t('名稱', 'Species')}</th><th>${t('身分', 'Status')}</th><th>${t('鍵數', 'Bonds')}</th><th>${t('離域 e⁻', 'Deloc. e⁻')}</th><th>${t('導電', 'Cond.')}</th><th>${t('備註', 'Notes')}</th></tr></thead>
+            <tbody>
+              ${CARBON_ALLOTROPES_ROWS.map((r) => `<tr><td><b>${esc(t(r.nameZh, r.nameEn))}</b></td><td>${esc(t(r.statusZh, r.statusEn))}</td><td>${esc(t(r.bondsZh, r.bondsEn))}</td><td>${esc(r.e)}</td><td>${esc(r.cond)}</td><td>${esc(t(r.noteZh, r.noteEn))}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div></div>
+      </details>
+      <details class="ref-drawer" data-drawer="ch9-traps">
+        <summary>${t('Ch. 9 十大考評陷阱清單', 'Ch. 9 Top 10 Exam Traps')}</summary>
+        <div class="ref-drawer-body"><div class="ref-list">
+          ${CH9_TOP_TRAPS.map((tr) => `<div class="ref-list-item">${t(tr.zh, tr.en)}</div>`).join('')}
+        </div></div>
+      </details>`;
   }
 
   // ── DEDUCE ──
@@ -1018,12 +1223,33 @@ function renderSidebar() {
       </div>
       <div class="panel-card layer-box">
         <div class="kpi-grid">
-          <div class="kpi-cell"><small>${dc.sublimes1Atm ? t('昇華點 (1 atm)', 'Subl. pt (1 atm)') : t('熔點 / 沸點', 'm.p. / b.p.')}</small><b>${dc.sublimes1Atm ? `≈ ${dc.mpC}°C (1 atm)` : `${dc.mpC}°C / ${dc.bpC}°C`}</b></div>
+          <div class="kpi-cell"><small>${dc.sublimes1Atm ? t('昇華點 (1 atm)', 'Subl. pt (1 atm)') : t('熔點 / 沸點', 'm.p. / b.p.')}</small><b>${formatMpBp(dc)}</b></div>
           <div class="kpi-cell"><small>${t('推斷結構', 'Deduced')}</small><b style="color:var(--accent-cyan)">${esc(evalRes.deduced)}</b></div>
         </div>
         <div><strong>${esc(t(dc.nameZh, dc.nameEn))}</strong></div>
         ${dc.noteZh ? `<div class="warn-callout">${esc(t(dc.noteZh, dc.noteEn))}</div>` : ''}
-      </div>`;
+      </div>
+      <details class="ref-drawer" data-drawer="deduce-table">
+        <summary>${t('11 種未知物實驗數據總表 (點擊切換)', '11 Unknowns Data Table (Click to load)')}</summary>
+        <div class="ref-drawer-body"><div class="ref-table-wrap">
+          <table class="ref-table">
+            <thead><tr><th>${t('樣本', 'Sample')}</th><th>${t('熔點 / 沸點', 'm.p. / b.p.')}</th><th>${t('固/熔/水導電', 's / l / aq')}</th><th>${t('推斷', 'Result')}</th></tr></thead>
+            <tbody>
+              ${DEDUCE_CASES.map((c) => {
+                const condStr = `${c.solidCond ? '✓' : '✗'}/${c.moltenCond ? '✓' : '✗'}/${c.aqCond ? '✓' : '✗'}`;
+                return `<tr class="clickable ${c.key === sc.deduceKey ? 'active-row' : ''}" data-deduce-row="${c.key}"><td><b>${esc(t(c.chipZh || c.key, c.chipEn || c.key))}</b></td><td>${esc(formatMpBp(c))}</td><td>${condStr}</td><td>${esc(c.expect)}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div></div>
+      </details>
+      <details class="ref-drawer" data-drawer="forward-deduce">
+        <summary>${t('Ch. 9.1 定義與 Ch. 9.7 正向推斷舉例', 'Ch. 9.1 Definitions & Ch. 9.7 Forward Deduction')}</summary>
+        <div class="ref-drawer-body">
+          <div class="note-box-good" style="margin-top:0"><strong>${t('核心定義 (Ch. 9.1)', 'Core Definitions (Ch. 9.1)')}</strong><div style="margin-top:3px">${t(FORWARD_DEDUCTION_NOTES.defsZh, FORWARD_DEDUCTION_NOTES.defsEn)}</div></div>
+          <div class="ref-list-item">${t(FORWARD_DEDUCTION_NOTES.casesZh, FORWARD_DEDUCTION_NOTES.casesEn)}</div>
+        </div>
+      </details>`;
   }
 
   html += `<div class="engine-credit">3D Engine: Three.js r169 (MIT)</div>`;
@@ -1033,41 +1259,170 @@ function renderSidebar() {
 
 function bindSidebarEvents() {
   sidebarBody.querySelectorAll('[data-el]').forEach((b) => b.addEventListener('click', () => {
+    state.learning.activePOE = null;
     state.scientific.elSym = b.dataset.el;
     state.scientific.isoIdx = null;
+    state.scientific.isoPct = null;
     rebuildScene(); renderAllUI();
   }));
   sidebarBody.querySelectorAll('[data-iso]').forEach((b) => b.addEventListener('click', () => {
     state.scientific.isoIdx = Number(b.dataset.iso);
     rebuildScene(); renderAllUI();
   }));
+  sidebarBody.querySelectorAll('[data-iso-row]').forEach((tr) => tr.addEventListener('click', () => {
+    state.scientific.isoIdx = Number(tr.dataset.isoRow);
+    state.scientific.nucleusZoom = true;
+    rebuildScene(); renderAllUI();
+  }));
+  sidebarBody.querySelector('#sl-iso-pct')?.addEventListener('input', (e) => {
+    const el = BY_SYM[state.scientific.elSym] || BY_SYM.Na;
+    const isoData = ISOTOPES[el.sym];
+    if (!isoData || isoData.iso.length !== 2) return;
+    const p0 = Number(e.target.value);
+    const p1 = Number((100 - p0).toFixed(1));
+    state.scientific.isoPct = p0;
+    const liveRam = computeWeightedRAM([{ ...isoData.iso[0], pct: p0 }, { ...isoData.iso[1], pct: p1 }]);
+    const lbl = document.getElementById('iso-pct-lbl');
+    if (lbl) lbl.innerHTML = `${toSup(isoData.iso[0].m)}${esc(el.sym)}: <b>${p0.toFixed(1)}%</b> · ${toSup(isoData.iso[1].m)}${esc(el.sym)}: <b>${p1.toFixed(1)}%</b>`;
+    const rLive = document.getElementById('iso-ram-live');
+    if (rLive) rLive.textContent = liveRam.display1dp;
+    const kpi = document.getElementById('ram-kpi-val');
+    if (kpi) kpi.innerHTML = `${liveRam.display1dp} <small style="font-weight:500;font-size:10px;opacity:.78">(${t('模擬', 'sim.')})</small>`;
+    const rp0 = document.getElementById('iso-row-pct-0');
+    const rp1 = document.getElementById('iso-row-pct-1');
+    if (rp0) rp0.textContent = `${p0.toFixed(1)}%`;
+    if (rp1) rp1.textContent = `${p1.toFixed(1)}%`;
+  });
+  sidebarBody.querySelector('#btn-iso-reset')?.addEventListener('click', () => {
+    const el = BY_SYM[state.scientific.elSym] || BY_SYM.Na;
+    const isoData = ISOTOPES[el.sym];
+    if (!isoData || isoData.iso.length !== 2) return;
+    state.scientific.isoPct = null;
+    const p0 = isoData.iso[0].pct;
+    const p1 = isoData.iso[1].pct;
+    const sl = document.getElementById('sl-iso-pct');
+    if (sl) sl.value = String(p0);
+    const natRam = computeWeightedRAM(isoData.iso);
+    const ptRam1dp = Number(el.ram).toFixed(1);
+    const lbl = document.getElementById('iso-pct-lbl');
+    if (lbl) lbl.innerHTML = `${toSup(isoData.iso[0].m)}${esc(el.sym)}: <b>${p0.toFixed(1)}%</b> · ${toSup(isoData.iso[1].m)}${esc(el.sym)}: <b>${p1.toFixed(1)}%</b>`;
+    const rLive = document.getElementById('iso-ram-live');
+    if (rLive) rLive.textContent = natRam.display1dp;
+    const kpi = document.getElementById('ram-kpi-val');
+    if (kpi) {
+      kpi.innerHTML = natRam.display1dp !== ptRam1dp
+        ? `${ptRam1dp} <small style="font-weight:500;font-size:10px;opacity:.78">(${t('整數算', 'int.')} ${natRam.display1dp})</small>`
+        : ptRam1dp;
+    }
+    const rp0 = document.getElementById('iso-row-pct-0');
+    const rp1 = document.getElementById('iso-row-pct-1');
+    if (rp0) rp0.textContent = `${p0.toFixed(1)}%`;
+    if (rp1) rp1.textContent = `${p1.toFixed(1)}%`;
+  });
   sidebarBody.querySelector('#toggle-ion')?.addEventListener('click', () => { state.scientific.showIon = !state.scientific.showIon; rebuildScene(); renderAllUI(); });
   sidebarBody.querySelector('#toggle-nuc')?.addEventListener('click', () => { state.scientific.nucleusZoom = !state.scientific.nucleusZoom; rebuildScene(); renderAllUI(); });
+  sidebarBody.querySelector('#toggle-atom-2d')?.addEventListener('click', () => { state.scientific.atomDiagram2d = !state.scientific.atomDiagram2d; renderAllUI(); });
   sidebarBody.querySelector('#sl-atom-exp')?.addEventListener('input', (e) => { state.scientific.atomExplode = Number(e.target.value); rebuildScene(true); });
 
-  sidebarBody.querySelectorAll('[data-trend]').forEach((b) => b.addEventListener('click', () => { state.scientific.trendGroup = b.dataset.trend; rebuildScene(); renderAllUI(); }));
+  sidebarBody.querySelectorAll('[data-trend]').forEach((b) => b.addEventListener('click', () => {
+    state.learning.activePOE = null;
+    state.scientific.trendGroup = b.dataset.trend;
+    rebuildScene(); renderAllUI();
+  }));
 
-  sidebarBody.querySelectorAll('[data-isub]').forEach((b) => b.addEventListener('click', () => { state.scientific.ionicSub = b.dataset.isub; rebuildScene(); renderAllUI(); }));
-  sidebarBody.querySelector('#sel-metal')?.addEventListener('change', (e) => { state.scientific.metalSym = e.target.value; rebuildScene(); renderAllUI(); });
-  sidebarBody.querySelector('#sel-nonmetal')?.addEventListener('change', (e) => { state.scientific.nonMetalSym = e.target.value; rebuildScene(); renderAllUI(); });
-  sidebarBody.querySelector('#toggle-transfer')?.addEventListener('click', () => { state.scientific.transferred = !state.scientific.transferred; rebuildScene(); renderAllUI(); });
-  sidebarBody.querySelector('#sel-cat')?.addEventListener('change', (e) => { state.scientific.cationKey = e.target.value; rebuildScene(); renderAllUI(); });
-  sidebarBody.querySelector('#sel-an')?.addEventListener('change', (e) => { state.scientific.anionKey = e.target.value; rebuildScene(); renderAllUI(); });
-  sidebarBody.querySelectorAll('[data-mig]').forEach((b) => b.addEventListener('click', () => { state.scientific.migExp = b.dataset.mig; rebuildScene(); renderAllUI(); }));
+  sidebarBody.querySelectorAll('[data-isub]').forEach((b) => b.addEventListener('click', () => {
+    state.learning.activePOE = null;
+    state.scientific.ionicSub = b.dataset.isub;
+    rebuildScene(); renderAllUI();
+  }));
+  sidebarBody.querySelectorAll('[data-ip]').forEach((b) => b.addEventListener('click', () => {
+    const [m, nm] = b.dataset.ip.split(',');
+    state.learning.activePOE = null;
+    state.scientific.metalSym = m;
+    state.scientific.nonMetalSym = nm;
+    state.scientific.transferred = false;
+    state.scientific.transferProgress = 0;
+    rebuildScene(); renderAllUI();
+  }));
+  sidebarBody.querySelector('#sel-metal')?.addEventListener('change', (e) => {
+    state.learning.activePOE = null;
+    state.scientific.metalSym = e.target.value;
+    state.scientific.transferred = false;
+    state.scientific.transferProgress = 0;
+    rebuildScene(); renderAllUI();
+  });
+  sidebarBody.querySelector('#sel-nonmetal')?.addEventListener('change', (e) => {
+    state.learning.activePOE = null;
+    state.scientific.nonMetalSym = e.target.value;
+    state.scientific.transferred = false;
+    state.scientific.transferProgress = 0;
+    rebuildScene(); renderAllUI();
+  });
+  sidebarBody.querySelector('#sl-transfer')?.addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+    state.scientific.transferProgress = val;
+    state.scientific.transferred = val >= 0.98;
+    const pctEl = document.getElementById('transfer-pct-val');
+    if (pctEl) pctEl.textContent = `${Math.round(val * 100)}%`;
+    const btn = document.getElementById('toggle-transfer');
+    if (btn) {
+      btn.classList.toggle('active', val >= 0.98);
+      btn.textContent = val >= 0.98 ? t('重設為原子態', 'Reset to Atoms') : t('觸發電子轉移 → 離子', 'Transfer Electrons → Ions');
+    }
+    rebuildScene(true);
+  });
+  sidebarBody.querySelector('#toggle-transfer')?.addEventListener('click', () => {
+    const next = (state.scientific.transferProgress ?? (state.scientific.transferred ? 1 : 0)) >= 0.98 ? 0 : 1;
+    state.scientific.transferProgress = next;
+    state.scientific.transferred = next >= 0.98;
+    rebuildScene(); renderAllUI();
+  });
+  sidebarBody.querySelector('#toggle-ionic-shells')?.addEventListener('click', () => {
+    state.scientific.ionicAllShells = !state.scientific.ionicAllShells;
+    renderAllUI();
+  });
+  sidebarBody.querySelector('#sel-cat')?.addEventListener('change', (e) => {
+    state.learning.activePOE = null;
+    state.scientific.cationKey = e.target.value;
+    rebuildScene(); renderAllUI();
+  });
+  sidebarBody.querySelector('#sel-an')?.addEventListener('change', (e) => {
+    state.learning.activePOE = null;
+    state.scientific.anionKey = e.target.value;
+    rebuildScene(); renderAllUI();
+  });
+  sidebarBody.querySelectorAll('[data-mig]').forEach((b) => b.addEventListener('click', () => {
+    state.learning.activePOE = null;
+    state.scientific.migExp = b.dataset.mig;
+    rebuildScene(); renderAllUI();
+  }));
   sidebarBody.querySelector('#toggle-rev')?.addEventListener('click', () => { state.scientific.reversed = !state.scientific.reversed; rebuildScene(); renderAllUI(); });
   sidebarBody.querySelector('#toggle-eth')?.addEventListener('click', () => { state.scientific.ethanol = !state.scientific.ethanol; rebuildScene(); renderAllUI(); });
 
-  sidebarBody.querySelectorAll('[data-csub]').forEach((b) => b.addEventListener('click', () => { state.scientific.covSub = b.dataset.csub; rebuildScene(); renderAllUI(); }));
-  sidebarBody.querySelectorAll('[data-mol]').forEach((b) => b.addEventListener('click', () => { state.scientific.molKey = b.dataset.mol; rebuildScene(); renderAllUI(); }));
-  sidebarBody.querySelectorAll('[data-rmm]').forEach((b) => b.addEventListener('click', () => { state.scientific.rmmKey = b.dataset.rmm; rebuildScene(); renderAllUI(); }));
+  sidebarBody.querySelectorAll('[data-csub]').forEach((b) => b.addEventListener('click', () => {
+    state.learning.activePOE = null;
+    state.scientific.covSub = b.dataset.csub;
+    rebuildScene(); renderAllUI();
+  }));
+  sidebarBody.querySelectorAll('[data-mol]').forEach((b) => b.addEventListener('click', () => {
+    state.learning.activePOE = null;
+    state.scientific.molKey = b.dataset.mol;
+    rebuildScene(); renderAllUI();
+  }));
+  sidebarBody.querySelectorAll('[data-rmm]').forEach((b) => b.addEventListener('click', () => {
+    state.learning.activePOE = null;
+    state.scientific.rmmKey = b.dataset.rmm;
+    rebuildScene(); renderAllUI();
+  }));
   sidebarBody.querySelector('#toggle-lp')?.addEventListener('click', () => { state.scientific.showLonePairs = !state.scientific.showLonePairs; rebuildScene(); renderAllUI(); });
   sidebarBody.querySelector('#toggle-dat')?.addEventListener('click', () => { state.scientific.showDative = !state.scientific.showDative; rebuildScene(); renderAllUI(); });
 
   sidebarBody.querySelector('#sl-volt')?.addEventListener('input', (e) => { state.scientific.voltage = Number(e.target.value); rebuildScene(true); });
   sidebarBody.querySelector('#toggle-mhammer')?.addEventListener('click', () => { state.scientific.metalHammer = !state.scientific.metalHammer; rebuildScene(); renderAllUI(); });
 
-  sidebarBody.querySelectorAll('[data-struct]').forEach((b) => b.addEventListener('click', () => {
-    state.scientific.structKey = b.dataset.struct;
+  const selectStruct = (key) => {
+    state.learning.activePOE = null;
+    state.scientific.structKey = key;
     state.scientific.forceMolten = false;
     state.scientific.structShear = false;
     state.scientific.structExplode = 0;
@@ -1075,7 +1430,9 @@ function bindSidebarEvents() {
     state.scientific.highlightUnit = false;
     state.scientific.tempC = 25;
     rebuildScene(); renderAllUI();
-  }));
+  };
+  sidebarBody.querySelectorAll('[data-struct]').forEach((b) => b.addEventListener('click', () => selectStruct(b.dataset.struct)));
+  sidebarBody.querySelectorAll('[data-struct-row]').forEach((tr) => tr.addEventListener('click', () => selectStruct(tr.dataset.structRow)));
   // Lightweight in-place DOM update avoids losing #sl-temp focus or resetting camera (V4-P1-03)
   sidebarBody.querySelector('#sl-temp')?.addEventListener('input', (e) => {
     state.scientific.tempC = Number(e.target.value);
@@ -1100,7 +1457,16 @@ function bindSidebarEvents() {
   sidebarBody.querySelector('#toggle-hl')?.addEventListener('click', () => { state.scientific.highlightUnit = !state.scientific.highlightUnit; rebuildScene(); renderAllUI(); });
   sidebarBody.querySelector('#toggle-melt')?.addEventListener('click', () => { state.scientific.forceMolten = !state.scientific.forceMolten; rebuildScene(); renderAllUI(); });
 
-  sidebarBody.querySelectorAll('[data-deduce]').forEach((b) => b.addEventListener('click', () => { state.scientific.deduceKey = b.dataset.deduce; rebuildScene(); renderAllUI(); }));
+  sidebarBody.querySelectorAll('[data-deduce]').forEach((b) => b.addEventListener('click', () => {
+    state.learning.activePOE = null;
+    state.scientific.deduceKey = b.dataset.deduce;
+    rebuildScene(); renderAllUI();
+  }));
+  sidebarBody.querySelectorAll('[data-deduce-row]').forEach((tr) => tr.addEventListener('click', () => {
+    state.learning.activePOE = null;
+    state.scientific.deduceKey = tr.dataset.deduceRow;
+    rebuildScene(); renderAllUI();
+  }));
 }
 
 function renderAllUI() {

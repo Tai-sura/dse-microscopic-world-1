@@ -598,8 +598,9 @@ export function buildStructureScene(engine, opts = {}) {
   // ───────── Graphite (AB Staggered Layers + π Cloud) OR Insulating h-BN (AA′ Eclipsed B/N!) ─────────
   else if (s.key === 'graphite') {
     const isHBN = deduceOverride === 'hBN';
+    const grSublimed = !isHBN && isGas;
     const aLen = 0.85;
-    const layerGap = 1.65 + explode * 0.9;
+    const layerGap = 1.65 + explode * 0.9 + (grSublimed ? 0.45 : 0);
     const cMat = applyClip(new THREE.MeshPhysicalMaterial({ color: 0x334155, roughness: 0.28, roughnessMap: microRough, metalness: 0.45, clearcoat: 0.7 }));
     const bMat = applyClip(new THREE.MeshPhysicalMaterial({ color: 0xf472b6, roughness: 0.24, roughnessMap: microRough, metalness: 0.15, clearcoat: 0.8 }));
     const nMat = applyClip(new THREE.MeshPhysicalMaterial({ color: 0x3b82f6, roughness: 0.24, roughnessMap: microRough, metalness: 0.15, clearcoat: 0.8 }));
@@ -660,66 +661,104 @@ export function buildStructureScene(engine, opts = {}) {
       return { sheet, pts: trimmed.map((p) => p.v), y };
     };
 
-    const sheets = [0, 1, 2].map(makeHexSheet);
-    sheets.forEach((sh) => {
-      latticeGroup.add(sh.sheet);
-      layerGroups.push(sh.sheet);
-    });
-    topHalf = layerGroups[2];
-    shearTarget = shear ? 1.05 : 0;
+    if (grSublimed) {
+      // Sublimation at >= 3652°C breaks strong in-plane C–C bonds into gaseous C / C₂ / C₃ species (no intact sheets!)
+      const gGeo = new THREE.SphereGeometry(0.22, 20, 14);
+      const bondGeoMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.35, metalness: 0.55 });
+      const glowMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.14, depthWrite: false });
+      for (let i = 0; i < 18; i++) {
+        const frag = new THREE.Group();
+        const fx = -2.1 + ((i * 37) % 100) / 100 * 4.2;
+        const fy = -1.15 + ((i * 53) % 100) / 100 * 2.55;
+        const fz = -1.25 + ((i * 71) % 100) / 100 * 2.5;
+        frag.position.set(fx, fy, fz);
+        frag.rotation.set(i * 0.6, i * 0.9, i * 0.4);
+        const atom0 = new THREE.Mesh(gGeo, cMat);
+        atom0.castShadow = true;
+        frag.add(atom0);
+        if (i % 3 === 0) {
+          const atom1 = new THREE.Mesh(gGeo, cMat);
+          atom1.position.set(0.54, 0, 0);
+          frag.add(atom1);
+          frag.add(buildCylinderBetween(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.54, 0, 0), 0.05, bondGeoMat, 8));
+        }
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), glowMat);
+        frag.add(puff);
+        latticeGroup.add(frag);
+        driftNodes.push({ m: frag, base: frag.position.clone(), seed: i * 1.37 });
+      }
+      legend = [{ color: '#334155', label: 'C / C₂(g)' }];
+      pendingLabels.push([
+        latticeGroup,
+        lang === 'zh' ? '石墨昇華氣體 (≥ 3652°C)' : 'Graphite vapour (≥ 3652°C)',
+        {
+          anchor: [0.9, 1.35, 0],
+          note: lang === 'zh' ? 'C–C 鍵斷裂 · C / C₂(g) · 不導電' : 'C–C broken · C/C₂(g) · non-conductor',
+          accent: '#94a3b8',
+        },
+      ]);
+    } else {
+      const sheets = [0, 1, 2].map(makeHexSheet);
+      sheets.forEach((sh) => {
+        latticeGroup.add(sh.sheet);
+        layerGroups.push(sh.sheet);
+      });
+      topHalf = layerGroups[2];
+      shearTarget = shear ? 1.05 : 0;
 
-    // Interlayer weak van der Waals' forces (dashed lines)
-    for (let li = 0; li < 2; li++) {
-      const sA = sheets[li];
-      const sB = sheets[li + 1];
-      for (let k = 0; k < sA.pts.length; k += 4) {
-        const p = sA.pts[k];
-        const near = sB.pts.reduce((best, q) => {
-          const d = Math.hypot(q.x - p.x, q.z - p.z);
-          return d < best.d ? { d, q } : best;
-        }, { d: 99, q: null });
-        if (near.q && near.d < 1.1) {
-          latticeGroup.add(buildDashedLine(p, near.q, isHBN ? 0xf472b6 : 0x38bdf8, 0.14, 0.12, 0.55));
+      // Interlayer weak van der Waals' forces (dashed lines)
+      for (let li = 0; li < 2; li++) {
+        const sA = sheets[li];
+        const sB = sheets[li + 1];
+        for (let k = 0; k < sA.pts.length; k += 4) {
+          const p = sA.pts[k];
+          const near = sB.pts.reduce((best, q) => {
+            const d = Math.hypot(q.x - p.x, q.z - p.z);
+            return d < best.d ? { d, q } : best;
+          }, { d: 99, q: null });
+          if (near.q && near.d < 1.1) {
+            latticeGroup.add(buildDashedLine(p, near.q, isHBN ? 0xf472b6 : 0x38bdf8, 0.14, 0.12, 0.55));
+          }
+        }
+        if (!isHBN) {
+          const cloud = new THREE.Mesh(
+            new THREE.CylinderGeometry(2.35, 2.35, 0.06, 32),
+            new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: theme === 'dark' ? 0.12 : 0.09, depthWrite: false }),
+          );
+          cloud.position.y = (sA.y + sB.y) / 2;
+          latticeGroup.add(cloud);
         }
       }
-      if (!isHBN) {
-        const cloud = new THREE.Mesh(
-          new THREE.CylinderGeometry(2.35, 2.35, 0.06, 32),
-          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: theme === 'dark' ? 0.12 : 0.09, depthWrite: false }),
-        );
-        cloud.position.y = (sA.y + sB.y) / 2;
-        latticeGroup.add(cloud);
-      }
-    }
 
-    if (!isHBN) {
-      piElectrons = new THREE.InstancedMesh(
-        new THREE.SphereGeometry(0.08, 12, 10),
-        new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x0ea5e9, emissiveIntensity: 1.5 }),
-        24,
-      );
-      vapourSeeds = Array.from({ length: 24 }, (_, i) => ({
-        x: -1.8 + (i % 8) * 0.52,
-        y: (i % 2 === 0 ? -0.5 : 0.5) * layerGap,
-        z: -1.4 + Math.floor(i / 8) * 1.15,
-        ph: i * 0.5,
-      }));
-      latticeGroup.add(piElectrons);
+      if (!isHBN) {
+        piElectrons = new THREE.InstancedMesh(
+          new THREE.SphereGeometry(0.08, 12, 10),
+          new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x0ea5e9, emissiveIntensity: 1.5 }),
+          24,
+        );
+        vapourSeeds = Array.from({ length: 24 }, (_, i) => ({
+          x: -1.8 + (i % 8) * 0.52,
+          y: (i % 2 === 0 ? -0.5 : 0.5) * layerGap,
+          z: -1.4 + Math.floor(i / 8) * 1.15,
+          ph: i * 0.5,
+        }));
+        latticeGroup.add(piElectrons);
+      }
+      legend = isHBN
+        ? [{ color: '#f472b6', label: 'B' }, { color: '#3b82f6', label: 'N' }]
+        : [{ color: '#334155', label: 'C (sp²)' }, { color: '#38bdf8', label: lang === 'zh' ? '離域 π e⁻' : 'π e⁻' }];
+      pendingLabels.push([
+        latticeGroup,
+        isHBN ? (lang === 'zh' ? 'h-BN (層狀絕緣體)' : 'h-BN (Layered Insulator)') : (lang === 'zh' ? '石墨 (AB 錯層堆積)' : 'Graphite (AB layers)'),
+        {
+          anchor: [1.6, layerGap, 0],
+          note: isHBN
+            ? (lang === 'zh' ? 'AA′ 重疊 · B/N 無離域 e⁻' : 'AA′ eclipsed · NO delocalised e⁻')
+            : (lang === 'zh' ? '層間弱范德華力 + π 電子' : "Weak interlayer vdW + π e⁻"),
+          accent: isHBN ? '#f472b6' : '#38bdf8',
+        },
+      ]);
     }
-    legend = isHBN
-      ? [{ color: '#f472b6', label: 'B' }, { color: '#3b82f6', label: 'N' }]
-      : [{ color: '#334155', label: 'C (sp²)' }, { color: '#38bdf8', label: lang === 'zh' ? '離域 π e⁻' : 'π e⁻' }];
-    pendingLabels.push([
-      latticeGroup,
-      isHBN ? (lang === 'zh' ? 'h-BN (層狀絕緣體)' : 'h-BN (Layered Insulator)') : (lang === 'zh' ? '石墨 (AB 錯層堆積)' : 'Graphite (AB layers)'),
-      {
-        anchor: [1.6, layerGap, 0],
-        note: isHBN
-          ? (lang === 'zh' ? 'AA′ 重疊 · B/N 無離域 e⁻' : 'AA′ eclipsed · NO delocalised e⁻')
-          : (lang === 'zh' ? '層間弱范德華力 + π 電子' : "Weak interlayer vdW + π e⁻"),
-        accent: isHBN ? '#f472b6' : '#38bdf8',
-      },
-    ]);
   }
 
   // ───────── SiO₂ Quartz (Tan/Silver-Blue CPK Si, NOT Yellow!) ─────────

@@ -149,11 +149,12 @@ export function getStructureConductivity(structKey, tempC, forceMolten = false) 
     };
   }
   if (s.key === 'graphite') {
+    const sublimed = tempC >= s.mpC;
     return {
-      conducts: true,
-      carrierZh: '離域電子 (delocalised electrons)',
-      carrierEn: 'delocalised electrons',
-      state: 'solid',
+      conducts: !sublimed,
+      carrierZh: sublimed ? '無（1 atm 高溫昇華成氣態碳原子）' : '離域電子 (delocalised electrons)',
+      carrierEn: sublimed ? 'none (sublimes at 1 atm)' : 'delocalised electrons',
+      state: sublimed ? 'gas (sublimed)' : 'solid',
     };
   }
   if (s.type === 'GI') {
@@ -188,11 +189,11 @@ export function getStructureConductivity(structKey, tempC, forceMolten = false) 
   };
 }
 
-// P1-12 FIX: Pure numeric deduction tree with explicit Hg / Graphite / HCl detours
+// P1-12 FIX: Pure numeric deduction tree with explicit Hg / Graphite / HCl detours (threshold 500°C covers NaCl 801°C & CsCl 645°C!)
 export function evaluateDeductionPath(dc) {
   const c = typeof dc === 'string' ? DEDUCE_CASES.find((x) => x.key === dc) : dc;
   if (!c) return null;
-  const highMp = c.mpC >= 1000;
+  const highMp = c.mpC >= 500;
   const path = [];
   if (c.solidCond) {
     path.push('solidCond_yes');

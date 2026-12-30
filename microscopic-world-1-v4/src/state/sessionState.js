@@ -13,10 +13,12 @@ export function createInitialState() {
   return {
     // 1. Scientific model state (NEVER reset on zh-HK <-> en or dark <-> light!)
     scientific: {
-      mode: 'structures',
+      mode: 'atoms',
       // Atoms
       elSym: 'Na',
       isoIdx: null, // null = auto most-abundant isotope (e.g. ³⁵Cl 75.4%)
+      isoPct: null, // null = natural abundance default
+      atomDiagram2d: false,
       showIon: false,
       atomExplode: 0,
       nucleusZoom: false,
@@ -27,6 +29,8 @@ export function createInitialState() {
       metalSym: 'Na',
       nonMetalSym: 'Cl',
       transferred: false,
+      transferProgress: 0,
+      ionicAllShells: false,
       cationKey: 'K',
       anionKey: 'Cr2O7',
       migExp: 'FeK3FeCN6',

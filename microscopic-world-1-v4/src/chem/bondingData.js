@@ -334,35 +334,43 @@ export const NAMING_CATIONS = [
   { key: 'Mg', sym: 'Mg', disp: 'Mg²⁺', charge: 2, nameZh: '鎂', nameEn: 'magnesium', poly: false },
   { key: 'Ca', sym: 'Ca', disp: 'Ca²⁺', charge: 2, nameZh: '鈣', nameEn: 'calcium', poly: false },
   { key: 'Fe2', sym: 'Fe', disp: 'Fe²⁺', charge: 2, nameZh: '鐵(II)', nameEn: 'iron(II)', poly: false },
+  { key: 'Fe3', sym: 'Fe', disp: 'Fe³⁺', charge: 3, nameZh: '鐵(III)', nameEn: 'iron(III)', poly: false },
   { key: 'Cu2', sym: 'Cu', disp: 'Cu²⁺', charge: 2, nameZh: '銅(II)', nameEn: 'copper(II)', poly: false },
   { key: 'Al', sym: 'Al', disp: 'Al³⁺', charge: 3, nameZh: '鋁', nameEn: 'aluminium', poly: false },
 ];
 
 export const NAMING_ANIONS = [
-  { key: 'OH', sym: 'OH', disp: 'OH⁻', charge: 1, nameZh: '氫氧化', nameEn: 'hydroxide', poly: true, ionKey: 'OH' },
-  { key: 'NO3', sym: 'NO₃', disp: 'NO₃⁻', charge: 1, nameZh: '硝酸', nameEn: 'nitrate', poly: true, ionKey: 'NO3' },
-  { key: 'NO2', sym: 'NO₂', disp: 'NO₂⁻', charge: 1, nameZh: '亞硝酸', nameEn: 'nitrite', poly: true, ionKey: 'NO2' },
-  { key: 'HCO3', sym: 'HCO₃', disp: 'HCO₃⁻', charge: 1, nameZh: '碳酸氫', nameEn: 'hydrogencarbonate', poly: true, ionKey: 'HCO3' },
-  { key: 'CO3', sym: 'CO₃', disp: 'CO₃²⁻', charge: 2, nameZh: '碳酸', nameEn: 'carbonate', poly: true, ionKey: 'CO3' },
-  { key: 'SO4', sym: 'SO₄', disp: 'SO₄²⁻', charge: 2, nameZh: '硫酸', nameEn: 'sulphate', poly: true, ionKey: 'SO4' },
-  { key: 'SO3', sym: 'SO₃', disp: 'SO₃²⁻', charge: 2, nameZh: '亞硫酸', nameEn: 'sulphite', poly: true, ionKey: 'SO3' },
-  { key: 'PO4', sym: 'PO₄', disp: 'PO₄³⁻', charge: 3, nameZh: '磷酸', nameEn: 'phosphate', poly: true, ionKey: 'PO4' },
-  { key: 'MnO4', sym: 'MnO₄', disp: 'MnO₄⁻', charge: 1, nameZh: '高錳酸', nameEn: 'permanganate (manganate(VII))', poly: true, ionKey: 'MnO4' },
-  { key: 'Cr2O7', sym: 'Cr₂O₇', disp: 'Cr₂O₇²⁻', charge: 2, nameZh: '重鉻酸', nameEn: 'dichromate (dichromate(VI))', poly: true, ionKey: 'Cr2O7' },
+  { key: 'Cl', sym: 'Cl', disp: 'Cl⁻', charge: 1, nameZh: '氯化', nameEn: 'chloride', poly: false, suffixZh: '-ide', suffixEn: '-ide' },
+  { key: 'F', sym: 'F', disp: 'F⁻', charge: 1, nameZh: '氟化', nameEn: 'fluoride', poly: false, suffixZh: '-ide', suffixEn: '-ide' },
+  { key: 'O', sym: 'O', disp: 'O²⁻', charge: 2, nameZh: '氧化', nameEn: 'oxide', poly: false, suffixZh: '-ide', suffixEn: '-ide' },
+  { key: 'OH', sym: 'OH', disp: 'OH⁻', charge: 1, nameZh: '氫氧化', nameEn: 'hydroxide', poly: true, ionKey: 'OH', suffixZh: '-ide (例外)', suffixEn: '-ide (exception)' },
+  { key: 'NO3', sym: 'NO₃', disp: 'NO₃⁻', charge: 1, nameZh: '硝酸', nameEn: 'nitrate', poly: true, ionKey: 'NO3', suffixZh: '-ate (較多 O)', suffixEn: '-ate (more O)' },
+  { key: 'NO2', sym: 'NO₂', disp: 'NO₂⁻', charge: 1, nameZh: '亞硝酸', nameEn: 'nitrite', poly: true, ionKey: 'NO2', suffixZh: '-ite (較少 O)', suffixEn: '-ite (fewer O)' },
+  { key: 'HCO3', sym: 'HCO₃', disp: 'HCO₃⁻', charge: 1, nameZh: '碳酸氫', nameEn: 'hydrogencarbonate', poly: true, ionKey: 'HCO3', suffixZh: 'hydrogen-ate', suffixEn: 'hydrogen-ate' },
+  { key: 'CO3', sym: 'CO₃', disp: 'CO₃²⁻', charge: 2, nameZh: '碳酸', nameEn: 'carbonate', poly: true, ionKey: 'CO3', suffixZh: '-ate', suffixEn: '-ate' },
+  { key: 'SO4', sym: 'SO₄', disp: 'SO₄²⁻', charge: 2, nameZh: '硫酸', nameEn: 'sulphate', poly: true, ionKey: 'SO4', suffixZh: '-ate (較多 O)', suffixEn: '-ate (more O)' },
+  { key: 'SO3', sym: 'SO₃', disp: 'SO₃²⁻', charge: 2, nameZh: '亞硫酸', nameEn: 'sulphite', poly: true, ionKey: 'SO3', suffixZh: '-ite (較少 O)', suffixEn: '-ite (fewer O)' },
+  { key: 'PO4', sym: 'PO₄', disp: 'PO₄³⁻', charge: 3, nameZh: '磷酸', nameEn: 'phosphate', poly: true, ionKey: 'PO4', suffixZh: '-ate', suffixEn: '-ate' },
+  { key: 'MnO4', sym: 'MnO₄', disp: 'MnO₄⁻', charge: 1, nameZh: '高錳酸', nameEn: 'permanganate (manganate(VII))', poly: true, ionKey: 'MnO4', suffixZh: '-ate', suffixEn: '-ate' },
+  { key: 'Cr2O7', sym: 'Cr₂O₇', disp: 'Cr₂O₇²⁻', charge: 2, nameZh: '重鉻酸', nameEn: 'dichromate (dichromate(VI))', poly: true, ionKey: 'Cr2O7', suffixZh: '-ate', suffixEn: '-ate' },
 ];
 
 export const UNSTABLE_ION_PAIRS = new Set([
-  'NH4_OH', 'Al_CO3', 'Fe2_CO3', 'Al_HCO3', 'Fe2_HCO3', 'Fe2_MnO4', 'Fe2_Cr2O7', 'NH4_Cr2O7',
+  'NH4_OH', 'Al_CO3', 'Fe2_CO3', 'Fe3_CO3', 'Al_HCO3', 'Fe2_HCO3', 'Fe3_HCO3', 'Fe3_SO3', 'Fe2_MnO4', 'Fe2_Cr2O7', 'NH4_Cr2O7',
 ]);
 
 export const ION_COLOURS = [
   { ion: 'Cu²⁺(aq)', zh: '淡藍／藍色（高 [Cl⁻] 時呈綠）', en: 'Pale blue / blue (green at high [Cl⁻])', col: '#38bdf8' },
   { ion: 'Fe²⁺(aq)', zh: '淡綠色', en: 'Pale green', col: '#4ade80' },
   { ion: 'Fe³⁺(aq)', zh: '黃色／棕色', en: 'Yellow / brown', col: '#d97706' },
+  { ion: 'Co²⁺(aq)', zh: '粉紅色', en: 'Pink', col: '#f472b6' },
+  { ion: 'Ni²⁺(aq)', zh: '綠色', en: 'Green', col: '#22c55e' },
   { ion: 'Cr³⁺(aq)', zh: '綠色', en: 'Green', col: '#10b981' },
-  { ion: 'MnO₄⁻(aq)', zh: '紫色', en: 'Purple', col: '#a855f7' },
+  { ion: 'CrO₄²⁻(aq)', zh: '黃色', en: 'Yellow', col: '#facc15' },
   { ion: 'Cr₂O₇²⁻(aq)', zh: '橙色', en: 'Orange', col: '#f97316' },
-  { ion: 'K⁺(aq) / Na⁺(aq) / SO₄²⁻(aq)', zh: '無色', en: 'Colourless', col: '#94a3b8' },
+  { ion: 'Mn²⁺(aq)', zh: '極淡粉紅／無色', en: 'Very pale pink / colourless', col: '#fbcfe8' },
+  { ion: 'MnO₄⁻(aq)', zh: '紫色', en: 'Purple', col: '#a855f7' },
+  { ion: 'K⁺(aq) / Na⁺(aq) / SO₄²⁻(aq) / Cl⁻(aq) / NO₃⁻(aq)', zh: '無色（主族／常見無色離子）', en: 'Colourless (main-group / common ions)', col: '#cbd5e1' },
 ];
 
 // P0-3 & P0-4 FIX: Strictly accurate HKEAA citations!
@@ -424,6 +432,30 @@ export const ION_MIGRATION_EXPS = {
 // P1-9 FIX: CH₃COOH now includes ALL 4 H atoms including hydroxyl H on O(3)!
 export const RMM_CASES = [
   {
+    key: 'N2', formula: 'N₂', nameZh: '氮氣', nameEn: 'Nitrogen gas',
+    kind: 'rmm', value: 28.0, calc: '2 × 14.0 = 28.0',
+    noteZh: '雙原子共價分子 → 相對分子質量 (RMM) = 28.0（無單位！切勿誤寫 14.0！）。',
+    noteEn: 'Diatomic covalent molecule → RMM = 28.0 (unitless! NOT 14.0!).',
+    atoms: [
+      { sym: 'N', x: -0.66, y: 0, z: 0, r: 0.42, col: '#3b82f6' },
+      { sym: 'N', x: 0.66, y: 0, z: 0, r: 0.42, col: '#3b82f6' },
+    ],
+    bonds: [{ a: 0, b: 1, order: 3 }],
+  },
+  {
+    key: 'SO3', formula: 'SO₃', nameZh: '三氧化硫', nameEn: 'Sulphur trioxide',
+    kind: 'rmm', value: 80.1, calc: '32.1 + 3×16.0 = 80.1',
+    noteZh: '簡單共價分子 → 可用「相對分子質量 (RMM)」或「式量」= 80.1（無單位，切勿寫 80.1 g！）。',
+    noteEn: 'Simple covalent molecule → both RMM and formula mass = 80.1 (unitless — never write 80.1 g!).',
+    atoms: [
+      { sym: 'S', x: 0, y: 0, z: 0, r: 0.46, col: '#facc15' },
+      { sym: 'O', x: 0, y: 1.12, z: 0, r: 0.36, col: '#ef4444' },
+      { sym: 'O', x: -0.97, y: -0.56, z: 0, r: 0.36, col: '#ef4444' },
+      { sym: 'O', x: 0.97, y: -0.56, z: 0, r: 0.36, col: '#ef4444' },
+    ],
+    bonds: [{ a: 0, b: 1, order: 2 }, { a: 0, b: 2, order: 2 }, { a: 0, b: 3, order: 2 }],
+  },
+  {
     key: 'CH3COOH', formula: 'CH₃COOH', nameZh: '乙酸（醋酸）', nameEn: 'Ethanoic acid',
     kind: 'rmm', value: 60.0, calc: '2×12.0 + 4×1.0 + 2×16.0 = 60.0',
     noteZh: '簡單分子物質 → 相對分子質量 (RMM) = 60.0（無單位！注意共含 4 粒 H，包括 −OH 的 H）。',
@@ -458,6 +490,20 @@ export const RMM_CASES = [
     ratio: { cat: 'Al³⁺', an: 'SO₄²⁻', catN: 2, anN: 3 },
   },
   {
+    key: 'SO4', formula: 'SO₄²⁻', nameZh: '硫酸根離子', nameEn: 'Sulphate ion',
+    kind: 'formula', value: 96.1, calc: '32.1 + 4×16.0 = 96.1',
+    noteZh: '多原子陰離子 → 式量 = 96.1（無單位；電子質量僅 ~1/1837 可忽略，2− 電荷不改變式量！）。',
+    noteEn: 'Polyatomic anion → Formula mass = 96.1 (unitless; electron mass ≈ 1/1837 is negligible so 2− charge does NOT change mass!).',
+    atoms: [
+      { sym: 'S', x: 0, y: 0, z: 0, r: 0.48, col: '#facc15' },
+      { sym: 'O', x: 0.80, y: 0.80, z: 0.80, r: 0.36, col: '#ef4444' },
+      { sym: 'O', x: -0.80, y: -0.80, z: 0.80, r: 0.36, col: '#ef4444' },
+      { sym: 'O', x: -0.80, y: 0.80, z: -0.80, r: 0.36, col: '#ef4444' },
+      { sym: 'O', x: 0.80, y: -0.80, z: -0.80, r: 0.36, col: '#ef4444' },
+    ],
+    bonds: [{ a: 0, b: 1, order: 2 }, { a: 0, b: 2, order: 2 }, { a: 0, b: 3, order: 1 }, { a: 0, b: 4, order: 1 }],
+  },
+  {
     key: 'CuNO32_3H2O', formula: 'Cu(NO₃)₂·3H₂O', nameZh: '三水合硝酸銅(II)', nameEn: 'Copper(II) nitrate-3-water',
     kind: 'formula', value: 241.5, calc: '63.5 + 2×(14.0 + 3×16.0) + 3×18.0 = 241.5',
     noteZh: '含結晶水離子化合物 → 式量 = 241.5（無單位；切記「·」代表相加而非相乘！）。',
@@ -480,6 +526,12 @@ export const STRUCTURES = {
     dseCiteZh: 'DSE 2019 1B Q2（4 Na⁺ + 4 Cl⁻ 晶胞與亞佛加德羅常數 L）',
     propZh: '高熔點、硬而脆（外力滑移令同號離子對齊排斥裂開）；固態不導電，熔融或水溶液含自由流動離子故導電。',
     propEn: 'High m.p., hard & brittle (shearing aligns like charges → repulsion); conducts when molten or aqueous via mobile ions.',
+    solWaterZh: '易溶於水（離子—水引力克服晶格離子鍵；註：並非所有離子化合物皆溶，如 BaSO₄、AgCl、CaCO₃ 不溶）',
+    solWaterEn: 'Soluble in water (Note: not all ionic compounds dissolve — e.g. BaSO₄, AgCl, CaCO₃ are insoluble)',
+    solOrgZh: '通常不溶於非極性有機溶劑（如庚烷、CCl₄）',
+    solOrgEn: 'Usually insoluble in non-polar organic solvents (e.g. heptane, CCl₄)',
+    useZh: '食鹽、防腐、工業氯鹼法製備 NaOH / Cl₂ / H₂',
+    useEn: 'Table salt, preservation, chlor-alkali manufacture of NaOH / Cl₂ / H₂',
   },
   CsCl: {
     key: 'CsCl', type: 'GI', formula: 'CsCl', nameZh: '氯化銫', nameEn: 'Caesium chloride',
@@ -493,6 +545,12 @@ export const STRUCTURES = {
     dseCiteZh: 'DSE 2013 1B Q8（8:8 晶格與脆性）',
     propZh: '高熔點、硬而脆（沿 (110) 混合離子面滑移 1 格距使同號離子對齊相斥裂開）；熔融或水溶液含自由流動離子。',
     propEn: 'High m.p., hard & brittle (shearing along mixed (110) plane by 1 ion step aligns like charges → repulsion); mobile ions when molten/aq.',
+    solWaterZh: '易溶於水（形成自由移動的 Cs⁺(aq) 與 Cl⁻(aq)）',
+    solWaterEn: 'Soluble in water (forms mobile Cs⁺(aq) and Cl⁻(aq))',
+    solOrgZh: '通常不溶於非極性有機溶劑（如庚烷、CCl₄）',
+    solOrgEn: 'Usually insoluble in non-polar organic solvents (e.g. heptane, CCl₄)',
+    useZh: 'HKDSE 典型 8:8 立方離子晶格對比例子（與 6:6 NaCl 比較；最簡式為 CsCl 非 CsCl₈）',
+    useEn: 'Classic HKDSE 8:8 ionic lattice comparison model (ratio 1:1 → CsCl, NOT CsCl₈)',
   },
   Cu: {
     key: 'Cu', type: 'GM', formula: 'Cu', nameZh: '銅', nameEn: 'Copper',
@@ -506,6 +564,12 @@ export const STRUCTURES = {
     dseCiteZh: 'DSE 2025 1B Q1（延展性 — 離子層滑移而不斷裂金屬鍵）',
     propZh: '良好導電導熱（離域電子）、延展性極佳（受敲打時離子層滑移而不斷裂非方向性金屬鍵）。',
     propEn: 'Good conductor (delocalised e⁻) and malleable/ductile (layers slide without breaking non-directional metallic bonds).',
+    solWaterZh: '不溶（活潑金屬如 Na / K 是與水反應，非單純溶解）',
+    solWaterEn: 'Insoluble (reactive metals like Na / K REACT with water, not dissolve)',
+    solOrgZh: '不溶於有機溶劑',
+    solOrgEn: 'Insoluble in organic solvents',
+    useZh: 'Cu：電線（高導電、具延性）；W：燈泡鎢絲（m.p. 3410°C）；Al：汽水罐、機身、高壓電纜',
+    useEn: 'Cu: electric wires; W: bulb filaments (3410°C); Al: cans, aircraft bodies, overhead cables',
   },
   diamond: {
     key: 'diamond', type: 'GC', formula: 'C', nameZh: '金剛石', nameEn: 'Diamond',
@@ -519,10 +583,16 @@ export const STRUCTURES = {
     dseCiteZh: 'DSE 2024 1B Q1（每 C 連 4 鍵 vs 石墨 3 鍵）',
     propZh: '極硬（用於切割鑽頭）、高熔點、不溶於水、不導電（無離域電子亦無流動離子）。',
     propEn: 'Extremely hard, very high m.p., insoluble, non-conductor (no delocalised electrons or mobile ions).',
+    solWaterZh: '不溶（溶劑無法破壞龐大 3D 強共價鍵網絡）',
+    solWaterEn: 'Insoluble (solvents cannot break the 3D covalent network)',
+    solOrgZh: '不溶於所有有機溶劑',
+    solOrgEn: 'Insoluble in all organic solvents',
+    useZh: '鑽頭、玻璃切割器、珠寶（工業上常用 SiC 作較便宜替代）',
+    useEn: 'Drill bits, glass cutters, jewellery (SiC is a cheaper industrial substitute)',
   },
   graphite: {
     key: 'graphite', type: 'GC', formula: 'C', nameZh: '石墨', nameEn: 'Graphite',
-    mpC: 3652, bpC: 4827, solidBondSticksAllowed: true,
+    mpC: 3652, bpC: 4827, solidBondSticksAllowed: true, sublimes1Atm: true,
     coordination: '3', unitCellLabel: 'AB Staggered Hexagonal Layers', unitCellLabelZh: 'AB 錯位堆疊六角層',
     condSolid: true, condMolten: true, condAq: false, solubleWater: false,
     bondZh: '層內強共價鍵 ＋ 層間微弱范德華力', bondEn: "Strong covalent bonds in layers + weak van der Waals' forces between layers",
@@ -532,6 +602,12 @@ export const STRUCTURES = {
     dseCiteZh: 'DSE 2014 1B Q1 及 2024 1B Q1（必寫「離域電子」！）',
     propZh: '層內極強（高熔點），層間范德華力微弱易滑動（作潤滑劑／鉛筆芯）；含離域電子可導電。',
     propEn: "High m.p. yet soft/slippery (weak van der Waals' forces between layers); conducts via delocalised electrons.",
+    solWaterZh: '不溶（層內共價鍵極強）',
+    solWaterEn: 'Insoluble in water (strong covalent bonds within layers)',
+    solOrgZh: '不溶於有機溶劑（層間范德華力強於與庚烷分子間之引力）',
+    solOrgEn: "Insoluble in organic solvents (interlayer van der Waals' forces exceed solvent attraction)",
+    useZh: '電極（導電、惰性、耐高溫）、固體潤滑劑、鉛筆芯（不可作電線：不具延性且易碎）',
+    useEn: 'Electrodes, solid lubricant, pencil lead (NOT electric wires: brittle / not ductile)',
   },
   SiO2: {
     key: 'SiO2', type: 'GC', formula: 'SiO₂', nameZh: '石英（二氧化矽）', nameEn: 'Quartz (Silicon(IV) oxide)',
@@ -545,6 +621,12 @@ export const STRUCTURES = {
     dseCiteZh: 'DSE 2020 1A Q2 (68%) 及 2021 1B Q3',
     propZh: '熔點極高（1713°C；沸點 2950°C）、堅硬、不溶於水、不導電。',
     propEn: 'Very high m.p. (1713°C; b.p. 2950°C), hard, insoluble in water, non-conductor.',
+    solWaterZh: '不溶（但可與熱濃 NaOH(aq) 緩慢反應生成 Na₂SiO₃）',
+    solWaterEn: 'Insoluble in water (reacts slowly with hot conc. NaOH(aq) to form Na₂SiO₃)',
+    solOrgZh: '不溶於有機溶劑',
+    solOrgEn: 'Insoluble in organic solvents',
+    useZh: '玻璃、砂紙、光導纖維、高溫耐火材料（熔爐內襯）',
+    useEn: 'Glass, sandpaper, optical fibres, refractory furnace linings',
   },
   I2: {
     key: 'I2', type: 'SM', formula: 'I₂', nameZh: '碘', nameEn: 'Iodine',
@@ -558,6 +640,12 @@ export const STRUCTURES = {
     dseCiteZh: 'HKDSE 核心考點：固體 I₂(s) 黑色晶體 vs 紫色蒸氣',
     propZh: '易昇華（m.p. 114°C、b.p. 184°C）、微溶於水（棕色溶液）、易溶於非極性溶劑（紫紅色）；不導電。',
     propEn: 'Sublimes readily (m.p. 114°C, b.p. 184°C), slightly soluble in water (brown), soluble in non-polar solvents; non-conductor.',
+    solWaterZh: '微溶於水（呈棕色水溶液，並非完全不溶！）',
+    solWaterEn: 'Slightly soluble in water (brown solution — NOT completely insoluble!)',
+    solOrgZh: '極易溶於非極性有機溶劑（如庚烷呈紫色溶液）',
+    solOrgEn: 'Very soluble in non-polar organic solvents (purple solution in heptane)',
+    useZh: '消毒碘酒、檢驗澱粉（呈藍黑色）',
+    useEn: 'Antiseptic iodine tincture, starch test (turns dark blue-black)',
   },
   CO2: {
     key: 'CO2', type: 'SM', formula: 'CO₂', nameZh: '乾冰（二氧化碳）', nameEn: 'Dry ice (Carbon dioxide)',
@@ -571,18 +659,27 @@ export const STRUCTURES = {
     dseCiteZh: 'DSE 2018 1A Q5 (80%) 石英與乾冰硬度比較',
     propZh: '1 atm 下直接昇華（−78.5°C；三相點 −56.6°C @ 5.1 atm）、不導電；昇華時絕不斷裂 C=O 共價鍵！',
     propEn: 'Sublimes directly at 1 atm (−78.5°C; triple pt −56.6°C @ 5.1 atm), non-conductor; NEVER breaks C=O bonds on subliming!',
+    solWaterZh: '微溶於水（部分反應生成弱酸 H₂CO₃）',
+    solWaterEn: 'Slightly soluble in water (partially forms weak carbonic acid H₂CO₃)',
+    solOrgZh: '可溶於有機溶劑（如庚烷）',
+    solOrgEn: 'Soluble in organic solvents (e.g. heptane)',
+    useZh: '低溫保冷（冰皮月餅包裝，直接昇華不弄濕）、舞台煙霧效果',
+    useEn: 'Cold packaging (sublimes directly without leaving liquid), stage fog effects',
   },
 };
 
-// Pure numeric deduction cases — NO string regex parsing!
+// Pure numeric deduction cases — NO string regex parsing! (11 cases covering all classic & exception paths)
 export const DEDUCE_CASES = [
   { key: 'NaCl', chipZh: 'NaCl', chipEn: 'NaCl', nameZh: '氯化鈉 NaCl', nameEn: 'Sodium chloride (NaCl)', mpC: 801, bpC: 1413, solidCond: false, moltenCond: true, aqCond: true, solWater: true, isMetal: false, expect: 'GI', specimen: 'NaCl' },
+  { key: 'SiC', chipZh: 'SiC', chipEn: 'SiC', nameZh: '碳化矽 SiC（工業金剛石替代）', nameEn: 'Silicon carbide (SiC)', mpC: 2730, bpC: null, decomposes: true, solidCond: false, moltenCond: false, aqCond: false, solWater: false, isMetal: false, expect: 'GC', specimen: 'diamond', noteZh: '極高熔點 (2730°C，高溫分解) 且固／熔融態皆不導電 → 巨型共價結構！', noteEn: 'Very high m.p. (2730°C, decomposes), non-conductor solid & molten → Giant covalent structure!' },
   { key: 'SiO2', chipZh: 'SiO₂', chipEn: 'SiO₂', nameZh: '石英 SiO₂ (1713°C / b.p. 2950°C)', nameEn: 'Quartz SiO₂ (m.p. 1713°C / b.p. 2950°C)', mpC: 1713, bpC: 2950, solidCond: false, moltenCond: false, aqCond: false, solWater: false, isMetal: false, expect: 'GC', specimen: 'SiO2', noteZh: '注意：2950°C 為 SiO₂ 沸點（非熔點筆誤），熔點約 1670–1713°C。', noteEn: 'Note: 2950°C is the boiling point of SiO₂ (m.p. ≈ 1670–1713°C).' },
   { key: 'Cu', chipZh: 'Cu', chipEn: 'Cu', nameZh: '銅 Cu', nameEn: 'Copper (Cu)', mpC: 1085, bpC: 2562, solidCond: true, moltenCond: true, aqCond: false, solWater: false, isMetal: true, expect: 'GM', specimen: 'Cu' },
+  { key: 'Al', chipZh: '未知物 Q (Al)', chipEn: 'Unknown Q (Al)', nameZh: '鋁 Al（未知物 Q）', nameEn: 'Aluminium Al (Unknown Q)', mpC: 660, bpC: 2470, solidCond: true, moltenCond: true, aqCond: false, solWater: false, isMetal: true, expect: 'GM', specimen: 'Cu', noteZh: '高熔點 (660°C) 且固態／熔融態皆導電（具延展性，非石墨）→ 巨型金屬結構！', noteEn: 'High m.p. (660°C), conducts when solid & molten (malleable, not graphite) → Giant metallic structure!' },
   { key: 'Hg', chipZh: 'Hg', chipEn: 'Hg', nameZh: '汞 Hg（例外：液態金屬！）', nameEn: 'Mercury Hg (Exception: liquid metal!)', mpC: -39, bpC: 357, solidCond: true, moltenCond: true, aqCond: false, solWater: false, isMetal: true, expect: 'GM', specimen: 'Cu', isException: 'Hg', noteZh: '高頻例外：常溫液態 (m.p. −39°C)，但固／液態均靠離域電子強導電 → 屬巨型金屬結構！', noteEn: 'Classic exception: liquid at r.t.p. (−39°C), yet conducts via delocalised e⁻ → Giant metallic structure!' },
   { key: 'graphite', chipZh: '石墨', chipEn: 'Graphite', nameZh: '石墨 Graphite（例外：導電非金屬！）', nameEn: 'Graphite (Exception: conducting non-metal!)', mpC: 3652, bpC: 4827, solidCond: true, moltenCond: true, aqCond: false, solWater: false, isMetal: false, expect: 'GC', specimen: 'graphite', isException: 'graphite', noteZh: '高頻例外：固態可導電但屬非金屬碳（非金屬！），具有離域電子 → 屬巨型共價結構。', noteEn: 'Classic exception: conducts electricity as a solid yet is non-metallic carbon → Giant covalent structure!' },
   { key: 'hBN', chipZh: 'h-BN', chipEn: 'h-BN', sublimes1Atm: true, nameZh: '六方氮化硼 h-BN（DSE 2020 1B Q3b(iii)）', nameEn: 'Hexagonal BN (h-BN, DSE 2020 1B Q3b(iii))', mpC: 2973, bpC: 2973, solidCond: false, moltenCond: false, aqCond: false, solWater: false, isMetal: false, expect: 'GC', specimen: 'graphite', noteZh: 'DSE 2020 1B Q3(b)(iii) 考的是「類石墨層狀」六方氮化硼 h-BN（絕緣體！約 2973°C 昇華）；立方氮化硼 c-BN 才是類金剛石超硬結構。', noteEn: 'DSE 2020 1B Q3(b)(iii) tested graphite-like layered h-BN (insulator! Sublimes ≈ 2973°C). Cubic c-BN is the diamond-like polymorph.' },
-  { key: 'glucose', chipZh: '葡萄糖', chipEn: 'Glucose', nameZh: '葡萄糖 / 未知物 X（DSE 2021 1A Q1）', nameEn: 'Glucose / Solid X (DSE 2021 1A Q1)', mpC: 146, bpC: 527, solidCond: false, moltenCond: false, aqCond: false, solWater: true, isMetal: false, expect: 'SM', specimen: 'CO2', noteZh: 'DSE 2021 1A Q1 (60%)：m.p. 146°C、溶於水但不導電 → 簡單分子結構（非離子！）。', noteEn: 'DSE 2021 1A Q1 (60%): m.p. 146°C, soluble non-conductor → Simple molecular structure!' },
+  { key: 'I2', chipZh: '未知物 P (I₂)', chipEn: 'Unknown P (I₂)', nameZh: '碘 I₂（未知物 P）', nameEn: 'Iodine I₂ (Unknown P)', mpC: 114, bpC: 184, solidCond: false, moltenCond: false, aqCond: false, solWater: false, isMetal: false, expect: 'SM', specimen: 'I2', noteZh: "低熔點 (114°C) 及低沸點 (184°C)，固／液態均不導電 → 只需克服分子間弱范德華力 → 簡單分子結構！", noteEn: "Low m.p. (114°C) & b.p. (184°C), non-conductor solid & liquid → weak van der Waals' forces → Simple molecular structure!" },
+  { key: 'glucose', chipZh: '葡萄糖', chipEn: 'Glucose', nameZh: '葡萄糖 / 未知物 X（DSE 2021 1A Q1）', nameEn: 'Glucose / Solid X (DSE 2021 1A Q1)', mpC: 146, bpC: null, decomposes: true, solidCond: false, moltenCond: false, aqCond: false, solWater: true, isMetal: false, expect: 'SM', specimen: 'CO2', noteZh: 'DSE 2021 1A Q1 (60%)：m.p. 146°C（受熱分解焦化，無常壓沸點）、溶於水但不導電 → 簡單分子結構（非離子！）。', noteEn: 'DSE 2021 1A Q1 (60%): m.p. 146°C (decomposes on further heating, no normal b.p.), soluble non-conductor → Simple molecular structure!' },
   { key: 'HCl', chipZh: 'HCl', chipEn: 'HCl', nameZh: '氯化氫 HCl（溶於水變導電！）', nameEn: 'Hydrogen chloride HCl (conducts in water!)', mpC: -114, bpC: -85, solidCond: false, moltenCond: false, aqCond: true, solWater: true, isMetal: false, expect: 'SM', specimen: 'CO2', isException: 'HCl', noteZh: '簡單分子物質本身無離子，但溶於水電離產生流動離子故導電（類同 DSE 2022 1B Q1(d) 之 HI(aq)）。', noteEn: 'Simple molecular HCl ionises in water to form mobile ions (cf. HI(aq) in DSE 2022 1B Q1(d)).' },
 ];
 
@@ -808,5 +905,33 @@ export const MCQ_QUIZ = [
     optsZh: ['金剛石、石英 (SiO₂)、石墨', '金剛石、乾冰 (CO₂)、石墨', '石英 (SiO₂)、氯化鈉 (NaCl)、碘 (I₂)', '碳化矽 (SiC)、聚乙烯、石墨'],
     optsEn: ['Diamond, quartz (SiO₂), graphite', 'Diamond, dry ice (CO₂), graphite', 'Quartz (SiO₂), NaCl, iodine (I₂)', 'SiC, polyethene, graphite'],
     ans: 0, expZh: 'CO₂、I₂ 及熱塑性聚合物屬簡單分子結構；NaCl 屬巨型離子結構。', expEn: 'CO₂, I₂, and linear polymers are simple molecular; NaCl is giant ionic.'
+  },
+  {
+    qZh: '【Ch. 7 Ex 7.4】在 U 形管內以稀酸凝膠承載綠色重鉻酸銅(II) (CuCr₂O₇) 溶液通電後，有何觀察結果？',
+    qEn: '[Ch. 7 Ex 7.4] When a voltage is applied to green CuCr₂O₇(aq) under dilute acid gel in a U-tube, what is observed?',
+    optsZh: ['藍色區域移向負極 (−)；橙色區域移向正極 (+)', '藍色區域移向正極 (+)；橙色區域移向負極 (−)', '整管維持綠色，沒有任何離子遷移', '只有藍色 Cu²⁺ 離子移動，Cr₂O₇²⁻ 不移動'],
+    optsEn: ['Blue colour moves towards cathode (−); orange moves towards anode (+)', 'Blue moves towards anode (+); orange moves towards cathode (−)', 'Whole tube stays green with zero migration', 'Only blue Cu²⁺ migrates; Cr₂O₇²⁻ remains stationary'],
+    ans: 0, expZh: '綠色來自藍色 Cu²⁺(aq) 與橙色 Cr₂O₇²⁻(aq) 混合：帶正電的 Cu²⁺ 移向負極 (−)，帶負電的 Cr₂O₇²⁻ 移向正極 (+)。', expEn: 'Green results from mixing blue Cu²⁺(aq) and orange Cr₂O₇²⁻(aq); positive Cu²⁺ migrates to the cathode (−) and negative Cr₂O₇²⁻ migrates to the anode (+).'
+  },
+  {
+    qZh: '【Ch. 7.5】以下哪組離子化合物的化學式與英文名稱全部正確？',
+    qEn: '[Ch. 7.5] Which set has ALL formulae and British IUPAC names written correctly?',
+    optsZh: ['CaOH₂、MgSO₄ (magnesium sulfate)、MgF₂ (magnesium flouride)', 'Ca(OH)₂ (calcium hydroxide)、MgSO₄ (magnesium sulphate)、MgF₂ (magnesium fluoride)', 'Ca(OH)₂、Mg₂SO₄、MgF (magnesium fluoride)', 'Ca₂(OH)、MgSO₄ (magnesium sulphite)、MgF₂'],
+    optsEn: ['CaOH₂, MgSO₄ (magnesium sulfate), MgF₂ (magnesium flouride)', 'Ca(OH)₂ (calcium hydroxide), MgSO₄ (magnesium sulphate), MgF₂ (magnesium fluoride)', 'Ca(OH)₂, Mg₂SO₄, MgF (magnesium fluoride)', 'Ca₂(OH), MgSO₄ (magnesium sulphite), MgF₂'],
+    ans: 1, expZh: '多原子離子多於 1 個須加括號：Ca(OH)₂；SO₄²⁻ 稱 sulphate（英式拼法，SO₃²⁻ 才是 sulphite）；氟化物拼作 fluoride（u-o-r）。', expEn: 'Use brackets for multiple polyatomic ions: Ca(OH)₂. SO₄²⁻ is sulphate (British spelling; SO₃²⁻ is sulphite), and fluoride is spelled f-l-u-o-r-i-d-e.'
+  },
+  {
+    qZh: '【Ch. 8.5】以下有關相對分子質量 (RMM) 與式量 (formula mass) 的敘述，何者正確？（N=14.0, O=16.0, Mg=24.3, S=32.1, Cl=35.5）',
+    qEn: '[Ch. 8.5] Which statement about relative molecular mass (RMM) and formula mass is correct? (N=14.0, O=16.0, Mg=24.3, S=32.1, Cl=35.5)',
+    optsZh: ['N₂ 的 RMM = 28.0 g mol⁻¹；MgCl₂ 屬 RMM = 95.3', 'N₂ 的 RMM = 28.0（無單位）；MgCl₂ 的式量 = 95.3；SO₄²⁻ 的相對離子質量 ≈ 96.1', '計算 SO₄²⁻ 的質量時必須加上 2 粒電子的質量 (+2)', '離子化合物 MgCl₂ 以獨立分子存在，應稱為相對分子質量'],
+    optsEn: ['RMM of N₂ = 28.0 g mol⁻¹; RMM of MgCl₂ = 95.3', 'RMM of N₂ = 28.0 (unitless); formula mass of MgCl₂ = 95.3; relative mass of SO₄²⁻ ≈ 96.1', 'Add 2 units to SO₄²⁻ mass for its 2− charge', 'Ionic MgCl₂ exists as discrete molecules so use RMM'],
+    ans: 1, expZh: 'RMM 與式量均無單位。共價分子 (N₂) 用 RMM；離子化合物 (MgCl₂) 不含分子故用式量；電子質量可忽略不計 (SO₄²⁻ ≈ 32.1 + 4×16.0 = 96.1)。', expEn: 'Both RMM and formula mass are unitless. Covalent N₂ uses RMM; ionic MgCl₂ has no discrete molecules so uses formula mass. Electron mass is negligible (SO₄²⁻ ≈ 96.1).'
+  },
+  {
+    qZh: '【Ch. 9 延伸】關於石墨烯 (graphene)、石墨烷 (graphane, (CH)ₙ) 與石墨的比較，何者正確？',
+    qEn: '[Ch. 9 Ext.] Which comparison among graphene, graphane (CH)ₙ, and graphite is correct?',
+    optsZh: ['石墨烷是碳的同素異形體，與石墨烯一樣導電', '石墨烯單層具離域電子可導電；石墨烷含 H 原子屬化合物而非同素異形體，屬絕緣體', '石墨可拉成細絲，具有延展性 (ductile)', '石墨層內共價鍵斷裂是它能作為潤滑劑的原因'],
+    optsEn: ['Graphane is an allotrope of carbon and conducts electricity', 'Graphene conducts via delocalised electrons; graphane (CH)ₙ is a compound (NOT an allotrope) and an insulator', 'Graphite is ductile and can be drawn into wires', 'Breaking strong covalent bonds inside layers makes graphite a lubricant'],
+    ans: 1, expZh: '石墨烯為單層碳原子同素異形體（導電）；石墨烷含 C 與 H 屬化合物，失去離域電子故絕緣。石墨質脆不具延展性，潤滑源自層間弱范德華力。', expEn: 'Graphene is a conducting carbon allotrope; graphane contains both C and H so it is a compound (NOT an allotrope) and an insulator. Graphite is brittle (not ductile); weak van der Waals\' forces between layers give lubricating ability.'
   },
 ];

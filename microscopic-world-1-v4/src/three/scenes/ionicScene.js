@@ -72,6 +72,7 @@ export function buildIonicScene(engine, opts = {}) {
     metalSym = 'Na',
     nonMetalSym = 'Cl',
     transferred = false,
+    transferProgress = null,
     cationKey = 'K',
     anionKey = 'Cr2O7',
     migExp = 'KMnO4',
@@ -86,6 +87,10 @@ export function buildIonicScene(engine, opts = {}) {
 
   // ───────── SUB-MODE 1: Electron Transfer ─────────
   if (sub === 'transfer') {
+    const p = typeof transferProgress === 'number'
+      ? THREE.MathUtils.clamp(transferProgress, 0, 1)
+      : (transferred ? 1 : 0);
+    const isIonic = p >= 0.98;
     const pair = computeIonicPair(metalSym, nonMetalSym);
     if (!pair) {
       const warnSprite = makeSpriteLabel(
@@ -114,15 +119,17 @@ export function buildIonicScene(engine, opts = {}) {
       placements.push({ kind: 'an', x: spacing * 0.58, y, z: 0 });
     }
 
-    // Visual radius strictly enforces r(cation) < r(parent) and r(anion) > r(parent)
+    // Visual radius smoothly interpolates r(parent) -> r(ion) enforcing r(cation) < r(parent) & r(anion) > r(parent)
     const pmScale = 0.0046;
-    const catR = THREE.MathUtils.clamp((transferred ? pair.mIonRadiusPm : pair.m.atomicRadiusPm) * pmScale, 0.36, 0.92);
-    const anR = THREE.MathUtils.clamp((transferred ? pair.nmIonRadiusPm : pair.nm.atomicRadiusPm) * pmScale, 0.42, 1.02);
+    const catPm = THREE.MathUtils.lerp(pair.m.atomicRadiusPm, pair.mIonRadiusPm, p);
+    const anPm = THREE.MathUtils.lerp(pair.nm.atomicRadiusPm, pair.nmIonRadiusPm, p);
+    const catR = THREE.MathUtils.clamp(catPm * pmScale, 0.36, 0.92);
+    const anR = THREE.MathUtils.clamp(anPm * pmScale, 0.42, 1.02);
 
     const catMat = new THREE.MeshPhysicalMaterial({
       color: 0xf97316,
-      metalness: transferred ? 0.2 : 0.78,
-      roughness: transferred ? 0.18 : 0.22,
+      metalness: THREE.MathUtils.lerp(0.78, 0.2, p),
+      roughness: THREE.MathUtils.lerp(0.22, 0.18, p),
       clearcoat: 0.85,
       clearcoatRoughness: 0.1,
     });
@@ -150,22 +157,20 @@ export function buildIonicScene(engine, opts = {}) {
       color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.9, roughness: 0.15,
     });
 
-    placements.forEach((p, idx) => {
+    placements.forEach((pl, idx) => {
       const holder = new THREE.Group();
-      holder.position.set(p.x, p.y, p.z);
-      const r = p.kind === 'cat' ? catR : anR;
-      const body = new THREE.Mesh(new THREE.SphereGeometry(r, 36, 26), p.kind === 'cat' ? catMat : anMat);
+      holder.position.set(pl.x, pl.y, pl.z);
+      const r = pl.kind === 'cat' ? catR : anR;
+      const body = new THREE.Mesh(new THREE.SphereGeometry(r, 36, 26), pl.kind === 'cat' ? catMat : anMat);
       body.castShadow = true;
-      const lblText = p.kind === 'cat'
-        ? (transferred ? `${pair.m.sym}${pair.mChargeDisp}` : pair.m.sym)
-        : (transferred ? `${pair.nm.sym}${pair.nmChargeDisp}` : pair.nm.sym);
-      const pmVal = p.kind === 'cat'
-        ? (transferred ? pair.mIonRadiusPm : pair.m.atomicRadiusPm)
-        : (transferred ? pair.nmIonRadiusPm : pair.nm.atomicRadiusPm);
+      const lblText = pl.kind === 'cat'
+        ? (isIonic ? `${pair.m.sym}${pair.mChargeDisp}` : pair.m.sym)
+        : (isIonic ? `${pair.nm.sym}${pair.nmChargeDisp}` : pair.nm.sym);
+      const pmVal = Math.round(pl.kind === 'cat' ? catPm : anPm);
       body.userData.pickInfo = {
         kind: 'ion',
         title: lblText,
-        detail: `${lang === 'zh' ? '半徑' : 'Radius'} ≈ ${pmVal} pm · ${lang === 'zh' ? '電子排布' : 'Shells'}: ${(p.kind === 'cat' ? (transferred ? pair.mIonShells : pair.m.shells) : (transferred ? pair.nmIonShells : pair.nm.shells)).join(', ')}`,
+        detail: `${lang === 'zh' ? '半徑' : 'Radius'} ≈ ${pmVal} pm · ${lang === 'zh' ? '電子排布' : 'Shells'}: ${(pl.kind === 'cat' ? (isIonic ? pair.mIonShells : pair.m.shells) : (isIonic ? pair.nmIonShells : pair.nm.shells)).join(', ')}`,
       };
       holder.add(body);
 
@@ -173,13 +178,13 @@ export function buildIonicScene(engine, opts = {}) {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(outerR, 0.016, 12, 56), shellMat);
       holder.add(ring);
 
-      const outerCount = p.kind === 'cat'
-        ? (transferred ? pair.mIonShells[pair.mIonShells.length - 1] : pair.m.shells[pair.m.shells.length - 1])
-        : (transferred ? pair.nmIonShells[pair.nmIonShells.length - 1] : pair.nm.shells[pair.nm.shells.length - 1]);
+      const outerCount = pl.kind === 'cat'
+        ? (isIonic ? pair.mIonShells[pair.mIonShells.length - 1] : pair.m.shells[pair.m.shells.length - 1])
+        : (isIonic ? pair.nmIonShells[pair.nmIonShells.length - 1] : pair.nm.shells[pair.nm.shells.length - 1]);
       const ePivot = new THREE.Group();
       for (let k = 0; k < outerCount; k++) {
         const ang = (k / Math.max(1, outerCount)) * Math.PI * 2;
-        const em = new THREE.Mesh(eGeo, p.kind === 'cat' ? eMat : anElectronMat);
+        const em = new THREE.Mesh(eGeo, pl.kind === 'cat' ? eMat : anElectronMat);
         em.position.set(Math.cos(ang) * outerR, Math.sin(ang) * outerR, 0);
         ePivot.add(em);
       }
@@ -187,8 +192,8 @@ export function buildIonicScene(engine, opts = {}) {
 
       const sp = makeSpriteLabel(`${lblText} (${pmVal} pm)`, {
         color: '#f8fafc',
-        bg: p.kind === 'cat' ? 'rgba(154,52,18,0.88)' : 'rgba(6,95,70,0.88)',
-        border: p.kind === 'cat' ? '#fb923c' : '#34d399',
+        bg: pl.kind === 'cat' ? 'rgba(154,52,18,0.88)' : 'rgba(6,95,70,0.88)',
+        border: pl.kind === 'cat' ? '#fb923c' : '#34d399',
         scale: 0.38,
       });
       sp.position.set(0, outerR + 0.36, 0);
@@ -198,8 +203,8 @@ export function buildIonicScene(engine, opts = {}) {
     });
 
     // Electron transfer Bezier arcs (always from metal to non-metal!)
-    const catPlacements = placements.filter((p) => p.kind === 'cat');
-    const anPlacements = placements.filter((p) => p.kind === 'an');
+    const catPlacements = placements.filter((pl) => pl.kind === 'cat');
+    const anPlacements = placements.filter((pl) => pl.kind === 'an');
     const arcCount = Math.min(pair.transferredTotal, 6);
     for (let k = 0; k < arcCount; k++) {
       const cP = catPlacements[k % catPlacements.length];
@@ -210,9 +215,9 @@ export function buildIonicScene(engine, opts = {}) {
       const curve = new THREE.QuadraticBezierCurve3(start, ctrl, end);
       const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.018, 8, false);
       const tubeMat = new THREE.MeshBasicMaterial({
-        color: transferred ? 0x38bdf8 : 0xfacc15,
+        color: isIonic ? 0x38bdf8 : 0xfacc15,
         transparent: true,
-        opacity: transferred ? 0.35 : 0.72,
+        opacity: isIonic ? 0.35 : 0.72,
       });
       group.add(new THREE.Mesh(tubeGeo, tubeMat));
       const packet = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 14), eMat);
@@ -221,7 +226,7 @@ export function buildIonicScene(engine, opts = {}) {
     }
 
     // Electrostatic attraction dashed line between cation and anion once transferred
-    if (transferred) {
+    if (isIonic) {
       group.add(buildDashedLine(
         new THREE.Vector3(catPlacements[0].x + catR, catPlacements[0].y, 0),
         new THREE.Vector3(anPlacements[0].x - anR, anPlacements[0].y, 0),
@@ -232,29 +237,29 @@ export function buildIonicScene(engine, opts = {}) {
     engine.setContent(group, { pedestalY: -Math.max(2.15, total * 0.55 + 1.0) });
     engine.flyTo([0, 1.5, Math.max(7.6, total * 1.4 + 4.4)], [0, 0, 0]);
     const legend = [
-      { color: '#f97316', label: transferred ? `${pair.m.sym}${pair.mChargeDisp}` : pair.m.sym },
-      { color: '#10b981', label: transferred ? `${pair.nm.sym}${pair.nmChargeDisp}` : pair.nm.sym },
+      { color: '#f97316', label: isIonic ? `${pair.m.sym}${pair.mChargeDisp}` : pair.m.sym },
+      { color: '#10b981', label: isIonic ? `${pair.nm.sym}${pair.nmChargeDisp}` : pair.nm.sym },
       { color: '#facc15', label: lang === 'zh' ? '轉移電子 e⁻' : 'transferred e⁻' },
     ];
     return {
       update: ({ simTime, pulseTime }) => {
         for (const it of ions) it.ePivot.rotation.z = simTime * (0.6 + it.idx * 0.1);
         for (const a of arcs) {
-          const u = transferred ? 0.98 : ((pulseTime * 0.55 + a.phase) % 1);
+          const u = isIonic ? 0.98 : (p > 0.01 ? p : ((pulseTime * 0.55 + a.phase) % 1));
           a.packet.position.copy(a.curve.getPoint(u));
           a.packet.visible = true;
         }
       },
-      meta: { sub, pair, transferred, legend },
+      meta: { sub, pair, transferred: isIonic, transferProgress: p, legend },
     };
   }
 
-  // ───────── SUB-MODE 2: Polyatomic Ion 3D Showcase (ALL 11 EXACT GEOMETRIES) ─────────
+  // ───────── SUB-MODE 2: Ionic Naming & 3D Ion Showcase (10 Polyatomic + 3 Monatomic Anions) ─────────
   if (sub === 'naming') {
     const cat = NAMING_CATIONS.find((x) => x.key === cationKey) || NAMING_CATIONS[1];
-    const an = NAMING_ANIONS.find((x) => x.key === anionKey) || NAMING_ANIONS[9];
+    const an = NAMING_ANIONS.find((x) => x.key === anionKey) || NAMING_ANIONS.find((x) => x.key === 'Cr2O7') || NAMING_ANIONS[0];
     const formulaRes = buildPolyFormula(cat, an);
-    const polyDef = POLYATOMIC_IONS[an.ionKey || an.key] || POLYATOMIC_IONS.Cr2O7;
+    const polyDef = an.poly !== false ? (POLYATOMIC_IONS[an.ionKey || an.key] || null) : null;
 
     const buildIonMesh = (def, posX) => {
       const holder = new THREE.Group();
@@ -291,11 +296,44 @@ export function buildIonicScene(engine, opts = {}) {
       return holder;
     };
 
-    const anionGroup = buildIonMesh(polyDef, 1.35);
+    let anionGroup;
+    let anHex = '#22c55e';
+    let anLabel = an.disp;
+    let anNote = '';
+    if (polyDef) {
+      anionGroup = buildIonMesh(polyDef, 1.35);
+      const anRepAtom = polyDef.atoms.find((a) => a.sym !== 'O' && a.sym !== 'H') || polyDef.atoms[0];
+      anHex = anRepAtom ? anRepAtom.col : '#f97316';
+      anLabel = polyDef.sym;
+      anNote = `${lang === 'zh' ? polyDef.nameZh : polyDef.nameEn} (${polyDef.atoms.length} ${lang === 'zh' ? '原子' : 'atoms'})`;
+    } else {
+      const monoCols = { Cl: 0x22c55e, F: 0x4ade80, O: 0xef4444 };
+      const col = monoCols[an.key] ?? 0x10b981;
+      anHex = `#${col.toString(16).padStart(6, '0')}`;
+      anionGroup = new THREE.Group();
+      anionGroup.position.set(1.35, 0.1, 0);
+      const sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.68, 36, 26),
+        new THREE.MeshPhysicalMaterial({ color: col, metalness: 0.1, roughness: 0.18, clearcoat: 0.85, clearcoatRoughness: 0.12 }),
+      );
+      sphere.castShadow = true;
+      sphere.userData.pickInfo = {
+        kind: 'ion',
+        title: an.disp,
+        detail: `${lang === 'zh' ? an.nameZh : an.nameEn} · ${lang === 'zh' ? '單原子陰離子 (-ide)' : 'Monatomic anion (-ide)'}`,
+      };
+      anionGroup.add(sphere);
+      const symTag = makeSpriteLabel(an.disp, {
+        color: '#f8fafc',
+        bg: 'rgba(15,23,42,0.78)',
+        border: anHex,
+        scale: 0.28,
+      });
+      symTag.position.set(0, 0, 0.80);
+      anionGroup.add(symTag);
+      anNote = `${lang === 'zh' ? an.nameZh : an.nameEn} (${lang === 'zh' ? '單原子陰離子' : 'monatomic anion'})`;
+    }
     group.add(anionGroup);
-
-    const anRepAtom = polyDef.atoms.find((a) => a.sym !== 'O' && a.sym !== 'H') || polyDef.atoms[0];
-    const anHex = anRepAtom ? anRepAtom.col : '#f97316';
 
     let cationGroup;
     let catHex = '#3b82f6';
@@ -304,13 +342,18 @@ export function buildIonicScene(engine, opts = {}) {
     } else {
       cationGroup = new THREE.Group();
       cationGroup.position.set(-1.95, 0.1, 0);
-      const col = cat.key === 'Cu2' ? 0x38bdf8 : cat.key === 'Fe2' ? 0x4ade80 : cat.key === 'Al' ? 0xcbd5e1 : 0xa78bfa;
+      const col = cat.key === 'Cu2' ? 0x38bdf8 : cat.key === 'Fe2' ? 0x4ade80 : cat.key === 'Fe3' ? 0xd97706 : cat.key === 'Al' ? 0xcbd5e1 : 0xa78bfa;
       catHex = `#${col.toString(16).padStart(6, '0')}`;
       const sphere = new THREE.Mesh(
         new THREE.SphereGeometry(0.62, 36, 26),
         new THREE.MeshPhysicalMaterial({ color: col, metalness: 0.65, roughness: 0.22, clearcoat: 0.8 }),
       );
       sphere.castShadow = true;
+      sphere.userData.pickInfo = {
+        kind: 'ion',
+        title: cat.disp,
+        detail: `${lang === 'zh' ? cat.nameZh : cat.nameEn}`,
+      };
       cationGroup.add(sphere);
     }
     group.add(cationGroup);
@@ -323,15 +366,15 @@ export function buildIonicScene(engine, opts = {}) {
       : '';
     engine.setContent(group, { pedestalY: -2.05 });
     engine.labels.add(cationGroup, `${cat.disp}`, { anchor: [0, 0.58, 0], note: lang === 'zh' ? cat.nameZh : cat.nameEn, accent: catHex });
-    engine.labels.add(anionGroup, `${polyDef.sym}`, {
+    engine.labels.add(anionGroup, anLabel, {
       anchor: [0, 0.68, 0],
-      note: `${lang === 'zh' ? polyDef.nameZh : polyDef.nameEn} (${polyDef.atoms.length} ${lang === 'zh' ? '原子' : 'atoms'})${pairNote}`,
+      note: `${anNote}${pairNote}`,
       accent: anHex,
     });
     engine.flyTo([0.3, 2.1, 10.8], [0.15, 0.1, 0]);
     const namingLegend = [
       { color: catHex, label: cat.disp },
-      { color: anHex, label: polyDef.sym },
+      { color: anHex, label: anLabel },
     ];
     return {
       update: ({ simTime }) => {
