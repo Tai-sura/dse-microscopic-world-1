@@ -1,23 +1,5 @@
-/* Microscopic World I V4 — Dark Scientific Studio (3D-Motor baseline) + Light Textbook Mode */
+/* Microscopic World I V4 — Light Textbook Studio (default) + Dark Scientific Mode */
 :root,
-[data-theme="dark"] {
-  --bg: #070d19;
-  --surface: #0d1526;
-  --bg-card: rgba(17, 26, 46, 0.9);
-  --bg-elevated: rgba(24, 36, 61, 0.94);
-  --border: rgba(148, 163, 184, 0.18);
-  --border-strong: rgba(148, 163, 184, 0.34);
-  --fg: #f1f5f9;
-  --fg-muted: #94a3b8;
-  --accent-cyan: #38bdf8;
-  --accent-soft: rgba(56, 189, 248, 0.16);
-  --accent-warn: #facc15;
-  --accent-green: #10b981;
-  --accent-orange: #f97316;
-  --accent-red: #ef4444;
-  --shadow: 0 12px 32px rgba(2, 6, 23, 0.55);
-}
-
 [data-theme="light"] {
   --bg: #e2e8f0;
   --surface: #f8fafc;
@@ -34,6 +16,24 @@
   --accent-orange: #c2410c;
   --accent-red: #dc2626;
   --shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="dark"] {
+  --bg: #070d19;
+  --surface: #0d1526;
+  --bg-card: rgba(17, 26, 46, 0.9);
+  --bg-elevated: rgba(24, 36, 61, 0.94);
+  --border: rgba(148, 163, 184, 0.18);
+  --border-strong: rgba(148, 163, 184, 0.34);
+  --fg: #f1f5f9;
+  --fg-muted: #94a3b8;
+  --accent-cyan: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.16);
+  --accent-warn: #facc15;
+  --accent-green: #10b981;
+  --accent-orange: #f97316;
+  --accent-red: #ef4444;
+  --shadow: 0 12px 32px rgba(2, 6, 23, 0.55);
 }
 
 *, *::before, *::after {
@@ -516,6 +516,10 @@ button, select, input {
   color: #fca5a5;
 }
 
+[data-theme="light"] .ctrl-btn.danger.active {
+  color: #b91c1c;
+}
+
 .ctrl-row {
   display: flex;
   align-items: center;
@@ -578,6 +582,7 @@ button, select, input {
 .meta-badge.warn { background: rgba(250, 204, 21, 0.16); color: var(--accent-warn); }
 .meta-badge.good { background: rgba(16, 185, 129, 0.16); color: var(--accent-green); }
 .meta-badge.bad { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+[data-theme="light"] .meta-badge.bad { color: #b91c1c; }
 
 .poe-box {
   padding: 8px 10px;

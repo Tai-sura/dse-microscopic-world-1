@@ -407,7 +407,7 @@ export function disposeObject(root) {
   });
 }
 
-export function createStudioEngine({ canvas, stageEl, labelsEl, theme = 'dark', captureMode = false, onPick = null }) {
+export function createStudioEngine({ canvas, stageEl, labelsEl, theme = 'light', captureMode = false, onPick = null }) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,

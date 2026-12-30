@@ -78,7 +78,7 @@ export function createInitialState() {
     },
     // 4. User preferences
     preferences: {
-      theme: 'dark', // Default Dark Scientific Studio matching 3D-Motor
+      theme: 'light', // Default Light Textbook Studio (1-click toggle to Dark)
       lang: 'zh',    // Default HK Traditional Chinese
     },
   };
