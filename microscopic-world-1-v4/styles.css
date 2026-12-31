@@ -82,6 +82,18 @@ button, select, input {
   min-height: 520px;
 }
 
+@media (min-width: 901px) and (min-height: 481px) {
+  .app-shell[data-tour="open"] .studio-workspace {
+    height: clamp(460px, calc(100dvh - 392px), 740px);
+    min-height: 460px;
+  }
+
+  .app-shell[data-tour="open"][data-pt="closed"] .studio-workspace {
+    height: calc(100dvh - 178px);
+    min-height: 480px;
+  }
+}
+
 /* ── Single-Row Topbar ── */
 .topbar {
   grid-area: topbar;
@@ -354,13 +366,151 @@ button, select, input {
   z-index: 12;
 }
 
+/* ── Compact Top Story-Map Ribbon (visible ONLY when Guided Tour is open) ── */
+.tour-story-ribbon {
+  flex-shrink: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-strong);
+  padding: 5px max(12px, env(safe-area-inset-right)) 5px max(12px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 38;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.ribbon-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: max-content;
+}
+
+.ribbon-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 2px 5px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.ribbon-act.is-active {
+  border-color: var(--accent-cyan);
+  background: var(--accent-soft);
+}
+
+.ribbon-act-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--fg-muted);
+  white-space: nowrap;
+  padding: 0 3px;
+}
+
+.ribbon-act.is-active .ribbon-act-label {
+  color: var(--accent-cyan);
+}
+
+.ribbon-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ribbon-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg-muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.ribbon-step:hover {
+  border-color: var(--accent-cyan);
+  color: var(--fg);
+}
+
+.ribbon-step.done {
+  border-color: rgba(5, 150, 105, 0.45);
+  color: var(--accent-green);
+}
+
+[data-theme="dark"] .ribbon-step.done {
+  border-color: rgba(16, 185, 129, 0.48);
+}
+
+.ribbon-step.active {
+  background: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .ribbon-step.active {
+  color: #061321;
+}
+
+.ribbon-step-num {
+  font-size: 10px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+
+.ribbon-arrow {
+  font-size: 10px;
+  color: var(--fg-muted);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.ribbon-link-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  line-height: 1.25;
+  color: var(--fg-muted);
+  white-space: nowrap;
+  padding: 0 2px;
+}
+
+.ribbon-link-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ribbon-link-item strong {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.ribbon-link-sep {
+  color: var(--accent-cyan);
+  font-weight: 800;
+}
+
 /* ── Guided Tour Dock (clears 76px bottom-right WhatsApp safe zone!) ── */
 .tour-dock {
   position: absolute;
   left: 14px;
   bottom: 14px;
   right: 88px;
-  max-width: 560px;
+  max-width: 590px;
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--bg-elevated);
@@ -395,6 +545,47 @@ button, select, input {
   white-space: nowrap;
 }
 
+.tour-cue-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--accent-soft);
+  border: 1px solid rgba(2, 132, 199, 0.28);
+  color: var(--accent-cyan);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .tour-cue-badge {
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.tour-cue-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+}
+
+.tour-cue-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.tour-cue-dot.active {
+  background: var(--accent-cyan);
+}
+
 .tour-sub {
   margin: 0 0 8px;
   font-size: 12px;
@@ -422,6 +613,7 @@ button, select, input {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
 }
 
 .dock-btn {
@@ -441,8 +633,28 @@ button, select, input {
   color: var(--accent-cyan);
 }
 
+.dock-quiz-cta {
+  background: var(--accent-green);
+  border-color: var(--accent-green);
+  color: #ffffff;
+  font-size: 11.5px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .dock-quiz-cta {
+  color: #052e16;
+}
+
 .dock-close {
   margin-left: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ribbon-step,
+  .tour-progress-fill {
+    transition: none;
+  }
 }
 
 /* ── Desktop Sidebar / Inspector ── */
@@ -1316,6 +1528,41 @@ button, select, input {
     overflow: hidden;
   }
 
+  .app-shell[data-tour="open"] {
+    grid-template-rows: 94px 48px minmax(0, 1fr);
+    grid-template-areas:
+      "topbar"
+      "ribbon"
+      "workspace";
+  }
+
+  .tour-story-ribbon {
+    grid-area: ribbon;
+    height: 48px;
+    padding: 0 8px;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ribbon-link-strip {
+    display: none;
+  }
+
+  .ribbon-act {
+    padding: 0 4px 0 6px;
+    height: 44px;
+  }
+
+  .ribbon-step {
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
+    padding: 0 9px;
+  }
+
   .studio-workspace {
     grid-area: workspace;
     display: grid;
@@ -1520,9 +1767,19 @@ button, select, input {
   .tour-dock {
     left: 8px;
     right: 84px; /* Strict 76px+ bottom-right WhatsApp safe zone! */
-    bottom: 10px;
-    padding: 8px 10px;
+    bottom: 8px;
+    padding: 7px 9px;
     max-width: none;
+  }
+
+  .tour-sub {
+    font-size: 11.5px;
+    margin-bottom: 6px;
+  }
+
+  .tour-controls .dock-btn {
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 
@@ -1544,6 +1801,42 @@ button, select, input {
       "topbar"
       "workspace";
     overflow: hidden;
+  }
+
+  .app-shell[data-tour="open"],
+  .app-shell[data-tour="open"][data-sheet="open"] {
+    grid-template-rows: 48px 46px minmax(0, 1fr);
+    grid-template-areas:
+      "topbar"
+      "ribbon"
+      "workspace";
+  }
+
+  .tour-story-ribbon {
+    grid-area: ribbon;
+    height: 46px;
+    padding: 0 8px;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ribbon-link-strip {
+    display: none;
+  }
+
+  .ribbon-act {
+    padding: 0 4px 0 6px;
+    height: 44px;
+  }
+
+  .ribbon-step {
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
+    padding: 0 8px;
   }
 
   .studio-workspace,
@@ -1710,8 +2003,33 @@ button, select, input {
   .tour-dock {
     left: 8px;
     right: 84px; /* Keep 76px bottom-right WA safe zone clear in landscape too */
-    bottom: 8px;
-    max-width: 520px;
+    bottom: 6px;
+    max-width: 560px;
+    padding: 6px 9px;
+  }
+
+  .tour-head {
+    margin-bottom: 2px;
+  }
+
+  .tour-cue-badge {
+    margin-bottom: 3px;
+    font-size: 10px;
+    padding: 1px 7px;
+  }
+
+  .tour-sub {
+    font-size: 11px;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+
+  .tour-progress {
+    margin-bottom: 5px;
+  }
+
+  .tour-controls {
+    gap: 5px;
   }
 }
 
