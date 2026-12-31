@@ -1940,8 +1940,8 @@ export const ELEMENTS = [
     "atomicRadiusPm": 175,
     "ionicRadiusPm": 119,
     "isExtension": true,
-    "noteZh": "DSE 2016 1A Q20 核心陷阱：Pb 基態為 [Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²（2,8,18,32,18,4）；失去 2 粒 6p 電子形成 Pb²⁺（2,8,18,32,18,2），兩者皆有 6 層已佔據電子層！",
-    "noteEn": "DSE 2016 1A Q20 Trap: Pb is [Xe] 4f¹⁴ 5d¹⁰ 6s² 6p² (2,8,18,32,18,4); losing 2 e⁻ gives Pb²⁺ (2,8,18,32,18,2) — BOTH retain 6 occupied electron shells!",
+    "noteZh": "DSE 2016 1A Q20 核心陷阱：Pb 的電子排布為 2, 8, 18, 32, 18, 4；失去最外層 2 粒電子形成 Pb²⁺（2, 8, 18, 32, 18, 2），兩者皆有 6 層已佔據電子層！",
+    "noteEn": "DSE 2016 1A Q20 Trap: Pb has electronic arrangement 2, 8, 18, 32, 18, 4; losing 2 outermost e⁻ gives Pb²⁺ (2, 8, 18, 32, 18, 2) — BOTH retain 6 occupied electron shells!",
     "pb2Shells": [
       2,
       8,

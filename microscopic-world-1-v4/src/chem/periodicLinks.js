@@ -415,15 +415,15 @@ export function getElementTopicLinks(sym) {
   } else if (el.sym === 'K') {
     links.push(
       { id: 'k-trend', icon: '📈', labelZh: '第 I 族趨勢', labelEn: 'Group I Trend', patch: { mode: 'trends', trendGroup: 'I' }, activeMatch: (sc) => sc.mode === 'trends' && sc.trendGroup === 'I' },
-      { id: 'k-kf', icon: '⚡', labelZh: 'KF 離子半徑對比 (138>133)', labelEn: 'KF Radii (138>133)', patch: { mode: 'ionic', ionicSub: 'transfer', metalSym: 'K', nonMetalSym: 'F', transferred: true }, activeMatch: (sc) => sc.mode === 'ionic' && sc.ionicSub === 'transfer' && sc.metalSym === 'K' && sc.nonMetalSym === 'F' },
+      { id: 'k-kf', icon: '⚡', labelZh: '離子鍵 KF', labelEn: 'Ionic KF', patch: { mode: 'ionic', ionicSub: 'transfer', metalSym: 'K', nonMetalSym: 'F', transferred: true }, activeMatch: (sc) => sc.mode === 'ionic' && sc.ionicSub === 'transfer' && sc.metalSym === 'K' && sc.nonMetalSym === 'F' },
       { id: 'k-mig', icon: '🧪', labelZh: 'KMnO₄ 離子遷移', labelEn: 'KMnO₄ Migration', patch: { mode: 'ionic', ionicSub: 'migration', migExp: 'KMnO4' }, activeMatch: (sc) => sc.mode === 'ionic' && sc.ionicSub === 'migration' && sc.migExp === 'KMnO4' },
     );
   } else if (el.sym === 'C') {
     links.push(
-      { id: 'c-co', icon: '🔗', labelZh: 'CO 配位共價鍵', labelEn: 'CO Dative Bond', patch: { mode: 'covalent', covSub: 'covalent', molKey: 'CO' }, activeMatch: (sc) => sc.mode === 'covalent' && sc.molKey === 'CO' },
+      { id: 'c-co', icon: '🔗', labelZh: 'CO 配位鍵 (延伸)', labelEn: 'CO Dative (Ext.)', patch: { mode: 'covalent', covSub: 'covalent', molKey: 'CO' }, activeMatch: (sc) => sc.mode === 'covalent' && sc.molKey === 'CO' },
       { id: 'c-ch4', icon: '🔗', labelZh: 'CH₄ 四面體', labelEn: 'CH₄ Tetrahedral', patch: { mode: 'covalent', covSub: 'covalent', molKey: 'CH4' }, activeMatch: (sc) => sc.mode === 'covalent' && sc.molKey === 'CH4' },
       { id: 'c-dia', icon: '💎', labelZh: '金剛石 (GC)', labelEn: 'Diamond (GC)', patch: { mode: 'structures', structKey: 'diamond', tempC: 25 }, activeMatch: (sc) => sc.mode === 'structures' && sc.structKey === 'diamond' },
-      { id: 'c-gra', icon: '💎', labelZh: '石墨 AB 層', labelEn: 'Graphite AB', patch: { mode: 'structures', structKey: 'graphite', tempC: 25 }, activeMatch: (sc) => sc.mode === 'structures' && sc.structKey === 'graphite' },
+      { id: 'c-gra', icon: '💎', labelZh: '石墨層狀結構', labelEn: 'Graphite Layers', patch: { mode: 'structures', structKey: 'graphite', tempC: 25 }, activeMatch: (sc) => sc.mode === 'structures' && sc.structKey === 'graphite' },
       { id: 'c-co2', icon: '💎', labelZh: '乾冰 CO₂ (SM)', labelEn: 'Dry Ice CO₂', patch: { mode: 'structures', structKey: 'CO2', tempC: -100 }, activeMatch: (sc) => sc.mode === 'structures' && sc.structKey === 'CO2' },
     );
   } else if (el.sym === 'Si') {
@@ -460,7 +460,7 @@ export function getElementTopicLinks(sym) {
     );
   } else if (el.sym === 'Cs') {
     links.push(
-      { id: 'cs-struct', icon: '💎', labelZh: 'CsCl (8:8 非 BCC)', labelEn: 'CsCl (8:8, not BCC)', patch: { mode: 'structures', structKey: 'CsCl', tempC: 25 }, activeMatch: (sc) => sc.mode === 'structures' && sc.structKey === 'CsCl' },
+      { id: 'cs-struct', icon: '💎', labelZh: 'CsCl (8:8 晶格)', labelEn: 'CsCl (8:8 Lattice)', patch: { mode: 'structures', structKey: 'CsCl', tempC: 25 }, activeMatch: (sc) => sc.mode === 'structures' && sc.structKey === 'CsCl' },
     );
   } else if (el.sym === 'I') {
     links.push(

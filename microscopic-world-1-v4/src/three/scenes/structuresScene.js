@@ -1,5 +1,9 @@
-// Hero Showcase: Procedural 3D PBR Crystal Structures, Brittle Cleavage Hammer,
-// Unit-Cell Slicer, Exploded View, WeakMap Ghosting & Live 3D Glass Conductivity Bulb
+// Hero Showcase: Procedural 3D PBR Crystal Structures (Aristo HKDSE Ch. 9 Aligned)
+//  - Diamond: textbook 14-atom adamantane cage + 3-phase BFS force-dispersal hammer test
+//  - SiO2: textbook 8-Si closed Si-O-Si chair-ring network + 3-phase BFS force-dispersal hammer test
+//  - NaCl & CsCl: ZERO solid sticks between ions + smooth 3-phase vertical V3/Fig 9.9 cleavage hammer test
+//  - I2 & CO2: solid simple molecular + 3-phase weak vdW snap & intact molecule scatter hammer test
+//  - Graphite / Cu: smooth sliding hammer test + live 3D glass conductivity bulb rig
 import * as THREE from 'three';
 import { STRUCTURES } from '../../chem/bondingData.js';
 import { getStructureConductivity } from '../../chem/chemSolver.js';
@@ -13,6 +17,13 @@ import {
   makeSpriteLabel,
 } from '../studioEngine.js';
 
+const easeOutCubic = (x) => 1 - Math.pow(1 - THREE.MathUtils.clamp(x, 0, 1), 3);
+const easeInQuad = (x) => {
+  const t = THREE.MathUtils.clamp(x, 0, 1);
+  return t * t;
+};
+
+// Horizontal-swing hammer rig used for metallic Cu slab
 function createHammerRig(microRough) {
   const rig = new THREE.Group();
   rig.name = 'crystal-hammer';
@@ -29,6 +40,130 @@ function createHammerRig(microRough) {
   return rig;
 }
 
+// Top-down vertical strike hammer rig matching V3 & Aristo Fig 9.9
+function createVerticalHammerRig(microRough) {
+  const rig = new THREE.Group();
+  rig.name = 'vertical-hammer';
+  const oakMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.72, roughnessMap: microRough, metalness: 0.04 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.24, metalness: 0.92 });
+  const faceMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.14, metalness: 0.96 });
+  const head = new THREE.Mesh(new RoundedBoxGeometry(1.05, 0.54, 0.68, 3, 0.07), steelMat);
+  head.castShadow = true;
+  rig.add(head);
+  const face = new THREE.Mesh(new RoundedBoxGeometry(1.10, 0.10, 0.72, 2, 0.02), faceMat);
+  face.position.y = -0.25;
+  face.castShadow = true;
+  rig.add(face);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 2.0, 16), oakMat);
+  handle.rotation.z = -Math.PI * 0.42;
+  handle.position.set(1.22, 0.28, 0);
+  handle.castShadow = true;
+  rig.add(handle);
+  return rig;
+}
+
+function createForceArrowRig(color = 0xf59e0b, length = 0.95) {
+  const rig = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.55, roughness: 0.25 });
+  const shaftLen = Math.max(0.25, length - 0.30);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, shaftLen, 14), mat);
+  shaft.position.y = 0.30 + shaftLen / 2;
+  rig.add(shaft);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.32, 16), mat);
+  cone.rotation.z = Math.PI; // points -Y
+  cone.position.y = 0.16;
+  rig.add(cone);
+  return rig;
+}
+
+function createRepulsionArrowRig(width = 0.88) {
+  const rig = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.75, transparent: true, opacity: 0.0, roughness: 0.2,
+  });
+  const half = width * 0.5;
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, Math.max(0.2, width - 0.32), 10), mat);
+  shaft.rotation.z = Math.PI / 2;
+  rig.add(shaft);
+  const leftCone = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.20, 12), mat);
+  leftCone.rotation.z = Math.PI / 2;
+  leftCone.position.x = -half + 0.08;
+  rig.add(leftCone);
+  const rightCone = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.20, 12), mat);
+  rightCone.rotation.z = -Math.PI / 2;
+  rightCone.position.x = half - 0.08;
+  rig.add(rightCone);
+  rig.userData.mat = mat;
+  return rig;
+}
+
+function createImpactHalo(radius = 0.85, color = 0xf59e0b) {
+  const mat = new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false,
+  });
+  const mesh = new THREE.Mesh(new THREE.RingGeometry(radius * 0.42, radius, 32), mat);
+  mesh.rotation.x = Math.PI / 2;
+  mesh.visible = false;
+  return mesh;
+}
+
+function createPhaseBannerGroup(texts, style, pos) {
+  const holder = new THREE.Group();
+  holder.position.set(pos[0], pos[1], pos[2]);
+  const sprites = texts.map((txt, idx) => {
+    const sp = makeSpriteLabel(txt, style);
+    sp.visible = idx === 0;
+    holder.add(sp);
+    return sp;
+  });
+  return {
+    holder,
+    setPhase: (phaseIdx) => {
+      sprites.forEach((sp, i) => { sp.visible = i === phaseIdx; });
+    },
+  };
+}
+
+// Compute exact BFS hop distances from startNode over undirected bond edges
+function computeBfsBondHops(numNodes, bondDefs, startNode) {
+  const adj = Array.from({ length: numNodes }, () => []);
+  for (const [a, b] of bondDefs) {
+    adj[a].push(b);
+    adj[b].push(a);
+  }
+  const dist = new Array(numNodes).fill(99);
+  dist[startNode] = 0;
+  const q = [startNode];
+  while (q.length) {
+    const cur = q.shift();
+    for (const nxt of adj[cur]) {
+      if (dist[nxt] > dist[cur] + 1) {
+        dist[nxt] = dist[cur] + 1;
+        q.push(nxt);
+      }
+    }
+  }
+  return bondDefs.map(([a, b]) => {
+    const da = dist[a];
+    const db = dist[b];
+    const from = da <= db ? a : b;
+    const to = da <= db ? b : a;
+    return { from, to, hop: Math.min(da, db) };
+  });
+}
+
+// Shared exact [111]-vertical tetrahedral unit vectors (+Y up — Aristo Fig 9.17 & 9.22)
+function getTetraBasis() {
+  const rH = Math.sqrt(8 / 9);
+  const phis = [0.32, 0.32 + (2 * Math.PI) / 3, 0.32 + (4 * Math.PI) / 3];
+  return [
+    new THREE.Vector3(0, 1, 0),
+    new THREE.Vector3(rH * Math.cos(phis[0]), -1 / 3, rH * Math.sin(phis[0])),
+    new THREE.Vector3(rH * Math.cos(phis[1]), -1 / 3, rH * Math.sin(phis[1])),
+    new THREE.Vector3(rH * Math.cos(phis[2]), -1 / 3, rH * Math.sin(phis[2])),
+  ];
+}
+
 // Built with local y=0 as exact bottom contact plane so it rests flush on the pedestal top!
 function createConductivityBulbRig(conducts, theme, lang, microRough) {
   const rig = new THREE.Group();
@@ -37,7 +172,6 @@ function createConductivityBulbRig(conducts, theme, lang, microRough) {
   rig.scale.setScalar(0.84);
 
   const isLight = theme === 'light';
-  // 1. Bevelled ceramic/bakelite instrument base + metallic lower bezel trim
   const bezelMat = new THREE.MeshStandardMaterial({ color: isLight ? 0x64748b : 0x475569, roughness: 0.32, metalness: 0.85 });
   const bezel = new THREE.Mesh(new RoundedBoxGeometry(1.62, 0.07, 1.12, 3, 0.02), bezelMat);
   bezel.position.y = 0.035;
@@ -64,7 +198,6 @@ function createConductivityBulbRig(conducts, theme, lang, microRough) {
   };
   rig.add(ceramic);
 
-  // 2. Twin binding posts (+ RED / - BLUE) mounted on front deck + curved probe leads
   const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4a017, roughness: 0.24, metalness: 0.92 });
   const postConfigs = [
     { x: -0.46, col: ELECTRODE_COLORS.anode, tipX: -1.18, tipZ: 0.42 },
@@ -101,7 +234,6 @@ function createConductivityBulbRig(conducts, theme, lang, microRough) {
     rig.add(probeTip);
   }
 
-  // 3. Porcelain socket collar & 4-ring threaded Edison brass screw base
   const socketCollar = new THREE.Mesh(
     new THREE.CylinderGeometry(0.37, 0.42, 0.18, 28),
     new THREE.MeshStandardMaterial({ color: isLight ? 0xcbd5e1 : 0x334155, roughness: 0.45, roughnessMap: microRough, metalness: 0.16 }),
@@ -120,7 +252,6 @@ function createConductivityBulbRig(conducts, theme, lang, microRough) {
     rig.add(thread);
   }
 
-  // 4. Glass pinch stem + twin vertical lead wires + coiled tungsten filament
   const stem = new THREE.Mesh(
     new THREE.CylinderGeometry(0.06, 0.11, 0.36, 16),
     new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.52, roughness: 0.1, clearcoat: 1.0, depthWrite: false }),
@@ -151,7 +282,6 @@ function createConductivityBulbRig(conducts, theme, lang, microRough) {
   );
   rig.add(filament);
 
-  // 5. Pear-shaped Edison bulb envelope (single-pass LatheGeometry glass!)
   const profile = [
     new THREE.Vector2(0.27, 0.86),
     new THREE.Vector2(0.29, 0.98),
@@ -192,7 +322,6 @@ function createConductivityBulbRig(conducts, theme, lang, microRough) {
     rig.add(bulbLight);
   }
 
-  // Theme-aware high-contrast status pill (V4-P1-05)
   const statusTag = makeSpriteLabel(
     conducts ? (lang === 'zh' ? '導電 ON' : 'Conducts ON') : (lang === 'zh' ? '絕緣 OFF' : 'Non-conductor OFF'),
     {
@@ -236,7 +365,6 @@ export function buildStructureScene(engine, opts = {}) {
   const group = new THREE.Group();
   group.name = `structure-${deduceOverride || s.key}`;
 
-  // Planar clipping plane for Unit-Cell Slicer (enabled when slice > 0.02)
   const clipPlane = slice > 0.02 ? new THREE.Plane(new THREE.Vector3(0, 0, -1), THREE.MathUtils.lerp(3.2, -0.2, slice)) : null;
   const applyClip = (mat) => {
     if (clipPlane) {
@@ -255,13 +383,372 @@ export function buildStructureScene(engine, opts = {}) {
   let legend = [];
   let topHalf = null;
   let hammerRig = null;
-  let cleavagePlane = null;
   let shearTarget = 0;
   let piElectrons = null;
   let vapourGroup = null;
   let vapourSeeds = [];
+  let hammerController = null; // dedicated 3-phase hammer animator
 
-  // ───────── NaCl (6:6 FCC — ZERO solid sticks between ions!) ─────────
+  const isLight = theme === 'light';
+  const bannerStyleRed = {
+    color: isLight ? '#991b1b' : '#fecaca',
+    bg: isLight ? 'rgba(254,242,242,0.95)' : 'rgba(127,29,29,0.92)',
+    border: '#ef4444',
+    scale: 0.30,
+    maxWidth: 4.9,
+  };
+  const bannerStyleAmber = {
+    color: isLight ? '#92400e' : '#fef08a',
+    bg: isLight ? 'rgba(255,251,235,0.96)' : 'rgba(120,53,15,0.92)',
+    border: '#f59e0b',
+    scale: 0.30,
+    maxWidth: 5.0,
+  };
+  const bannerStyleCyan = {
+    color: isLight ? '#0c4a6e' : '#e0f2fe',
+    bg: isLight ? 'rgba(240,249,255,0.96)' : 'rgba(12,74,110,0.92)',
+    border: '#0284c7',
+    scale: 0.30,
+    maxWidth: 5.2,
+  };
+
+  // Helper to attach 3-phase BFS network force-dispersal hammer test for Diamond & SiO₂
+  const attachNetworkHammer = (targetApexPos, bondRecords, maxHop, structureZh, structureEn) => {
+    const vHammer = createVerticalHammerRig(microRough);
+    const baseY = targetApexPos.y + 1.48;
+    const hitY = targetApexPos.y + 0.56;
+    vHammer.position.set(targetApexPos.x, baseY, targetApexPos.z);
+    group.add(vHammer);
+
+    const forceArrow = createForceArrowRig(0xf59e0b, 0.90);
+    forceArrow.position.set(targetApexPos.x, baseY + 0.42, targetApexPos.z);
+    group.add(forceArrow);
+
+    const halo = createImpactHalo(0.75, 0xf59e0b);
+    halo.position.set(targetApexPos.x, targetApexPos.y + 0.14, targetApexPos.z);
+    group.add(halo);
+
+    const pulseGeo = new THREE.SphereGeometry(0.11, 14, 10);
+    const pulses = bondRecords.map((rec) => {
+      const mat = new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.95 });
+      const bead = new THREE.Mesh(pulseGeo, mat);
+      bead.visible = false;
+      latticeGroup.add(bead);
+      return { ...rec, bead, pMat: mat };
+    });
+
+    const banner = createPhaseBannerGroup(
+      lang === 'zh'
+        ? [
+          `① 鐵鎚敲擊${structureZh}頂端原子`,
+          `② 外力經 3D 強共價鍵網絡向四面八方分散`,
+          `③ 所有共價鍵完好無損 → 極高硬度！`,
+        ]
+        : [
+          `① Hammer strikes top ${structureEn} atom`,
+          `② Force disperses across 3D covalent network`,
+          `③ All covalent bonds intact → extremely hard!`,
+        ],
+      bannerStyleAmber,
+      [0.2, targetApexPos.y + 2.50, 0.3],
+    );
+    group.add(banner.holder);
+
+    const cycleSec = 5.2;
+    const tmpColor = new THREE.Color();
+    const cAmber = new THREE.Color(0xf59e0b);
+    const cCyan = new THREE.Color(0x38bdf8);
+
+    hammerController = (u) => {
+      let phase = 0;
+      if (u < 0.22) {
+        phase = 0;
+        const k = easeInQuad(u / 0.22);
+        vHammer.position.y = THREE.MathUtils.lerp(baseY, hitY, k);
+        forceArrow.position.y = vHammer.position.y + 0.42;
+        forceArrow.visible = true;
+        latticeGroup.position.y = u > 0.17 ? -0.055 * Math.sin(((u - 0.17) / 0.05) * Math.PI) : 0;
+        halo.visible = u > 0.17;
+        halo.material.opacity = u > 0.17 ? 0.85 * Math.sin(((u - 0.17) / 0.05) * Math.PI * 0.5) : 0;
+        halo.scale.setScalar(1 + Math.max(0, u - 0.17) * 5.0);
+        for (const p of pulses) {
+          p.bead.visible = false;
+          p.mesh.material.emissive.setHex(0x000000);
+          p.mesh.material.emissiveIntensity = 0;
+        }
+      } else if (u < 0.72) {
+        phase = 1;
+        const k = (u - 0.22) / 0.50;
+        const rebound = easeOutCubic(Math.min(1, k * 2.2));
+        vHammer.position.y = THREE.MathUtils.lerp(hitY, baseY + 0.15, rebound);
+        forceArrow.visible = k < 0.24;
+        forceArrow.position.y = vHammer.position.y + 0.42;
+        latticeGroup.position.y = k < 0.18 ? -0.055 * (1 - k / 0.18) : 0;
+        halo.visible = k < 0.28;
+        halo.material.opacity = k < 0.28 ? 0.72 * (1 - k / 0.28) : 0;
+        halo.scale.setScalar(1.25 + k * 2.8);
+
+        const wave = k * (maxHop + 1.35);
+        for (const p of pulses) {
+          const local = wave - p.hop;
+          if (local >= 0 && local <= 1.15) {
+            const frac = THREE.MathUtils.clamp(local, 0, 1);
+            p.bead.visible = true;
+            p.bead.position.lerpVectors(p.va, p.vb, frac);
+            const fade = local <= 1 ? 1 : Math.max(0, 1 - (local - 1) / 0.15);
+            tmpColor.copy(cAmber).lerp(cCyan, frac);
+            p.pMat.color.copy(tmpColor);
+            p.bead.scale.setScalar(0.85 + 0.45 * fade);
+            p.mesh.material.emissive.copy(tmpColor);
+            p.mesh.material.emissiveIntensity = 1.25 * fade;
+          } else {
+            p.bead.visible = false;
+            const trailFade = local > 1.15 ? Math.max(0, 0.35 * (1 - (local - 1.15) / 1.4)) : 0;
+            p.mesh.material.emissive.copy(cCyan);
+            p.mesh.material.emissiveIntensity = trailFade;
+          }
+        }
+      } else {
+        phase = 2;
+        const k = (u - 0.72) / 0.28;
+        vHammer.position.y = THREE.MathUtils.lerp(baseY + 0.15, baseY, easeOutCubic(k));
+        forceArrow.visible = false;
+        latticeGroup.position.y = 0;
+        halo.visible = false;
+        for (const p of pulses) {
+          p.bead.visible = false;
+          p.mesh.material.emissive.copy(cCyan);
+          p.mesh.material.emissiveIntensity = Math.max(0, 0.25 * (1 - k));
+        }
+      }
+      banner.setPhase(phase);
+    };
+
+    return { cycleSec, showcaseU: 0.46 };
+  };
+
+  // Helper to attach V3 / Aristo Fig 9.9 smooth 3-phase vertical cleavage hammer test for NaCl & CsCl
+  const attachIonicCleavageHammer = (leftGroup, rightGroup, planeX, shiftDist, hitTopX, hitTopY, repulsionCoords, labelName) => {
+    const vHammer = createVerticalHammerRig(microRough);
+    const baseY = hitTopY + 1.50;
+    const strikeY = hitTopY + 0.34;
+    vHammer.position.set(hitTopX, baseY, 0);
+    group.add(vHammer);
+
+    const forceArrow = createForceArrowRig(0xf59e0b, 0.92);
+    forceArrow.position.set(hitTopX, baseY + 0.42, 0);
+    group.add(forceArrow);
+
+    const halo = createImpactHalo(0.95, 0xf59e0b);
+    halo.position.set(hitTopX, hitTopY, 0);
+    group.add(halo);
+
+    const cleavagePlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.2, 3.6),
+      new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    cleavagePlane.rotation.y = Math.PI / 2;
+    cleavagePlane.position.set(planeX, -shiftDist * 0.25, 0);
+    group.add(cleavagePlane);
+
+    const repArrows = repulsionCoords.map((pt) => {
+      const rig = createRepulsionArrowRig(0.96);
+      rig.position.set(planeX, pt.y, pt.z);
+      rig.visible = false;
+      group.add(rig);
+      return rig;
+    });
+
+    const banner = createPhaseBannerGroup(
+      lang === 'zh'
+        ? [
+          `① 鐵鎚垂直敲擊 ${labelName} 離子層`,
+          `② 右柱下移 1 格 → 同性電荷正面對齊！`,
+          `③ 同性相斥 → 沿切面脆裂斷開！`,
+        ]
+        : [
+          `① Hammer strikes ${labelName} ion column`,
+          `② Column shifts 1 step → like charges align!`,
+          `③ Like charges repel → brittle cleavage!`,
+        ],
+      bannerStyleRed,
+      [0.35, baseY + 1.08, 0.3],
+    );
+    group.add(banner.holder);
+
+    const cycleSec = 6.5;
+    hammerController = (u, pulseTime) => {
+      let phase = 0;
+      let effShift = 0;
+      let effCleave = 0;
+      if (u < 0.20) {
+        phase = 0;
+        const k = easeInQuad(u / 0.20);
+        vHammer.position.y = THREE.MathUtils.lerp(baseY, strikeY, k);
+        forceArrow.visible = true;
+        forceArrow.position.y = vHammer.position.y + 0.42;
+        halo.visible = u > 0.16;
+        halo.material.opacity = u > 0.16 ? 0.78 * ((u - 0.16) / 0.04) : 0;
+        halo.scale.setScalar(1 + Math.max(0, u - 0.16) * 4.5);
+      } else if (u < 0.48) {
+        phase = 1;
+        effShift = easeOutCubic((u - 0.20) / 0.28);
+        const follow = u < 0.29 ? (u - 0.20) / 0.09 : 1;
+        const retract = u > 0.29 ? easeOutCubic((u - 0.29) / 0.19) : 0;
+        vHammer.position.y = THREE.MathUtils.lerp(strikeY, strikeY - shiftDist * 0.42, follow) + retract * 1.42;
+        forceArrow.visible = u < 0.33;
+        forceArrow.position.y = vHammer.position.y + 0.42;
+        halo.visible = u < 0.30;
+        halo.material.opacity = u < 0.30 ? 0.72 * (1 - (u - 0.20) / 0.10) : 0;
+      } else if (u < 0.88) {
+        phase = 2;
+        effShift = 1;
+        effCleave = easeOutCubic((u - 0.48) / 0.26);
+        vHammer.position.y = baseY + 0.12;
+        forceArrow.visible = false;
+        halo.visible = false;
+      } else {
+        phase = 2;
+        const fade = Math.max(0, 1 - (u - 0.88) / 0.12);
+        effShift = fade;
+        effCleave = fade;
+        vHammer.position.y = THREE.MathUtils.lerp(baseY, baseY + 0.12, fade);
+        forceArrow.visible = false;
+        halo.visible = false;
+      }
+
+      rightGroup.position.set(1.38 * effCleave, -shiftDist * effShift, 0);
+      rightGroup.rotation.z = -0.075 * effCleave;
+      const showRep = effShift > 0.50;
+      const repAlpha = showRep ? Math.min(1, (effShift - 0.50) / 0.35) : 0;
+      const pulse = 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(pulseTime * 5.0));
+      cleavagePlane.material.opacity = repAlpha * 0.28 * pulse;
+      for (const r of repArrows) {
+        r.visible = showRep;
+        r.userData.mat.opacity = repAlpha * pulse;
+        r.scale.setScalar(0.92 + 0.22 * effCleave + 0.08 * Math.sin(pulseTime * 6.0));
+      }
+      banner.setPhase(phase);
+    };
+
+    return { cycleSec, showcaseU: 0.62 };
+  };
+
+  // Helper to attach 3-phase simple molecular hammer test for solid I₂ & CO₂
+  const attachSimpleMolecularHammer = (molRecords, vdwLines, topY, formulaLabel, bondLabel, vdwHex) => {
+    const vHammer = createVerticalHammerRig(microRough);
+    const baseY = topY + 1.55;
+    const hitY = topY + 0.52;
+    vHammer.position.set(0, baseY, 0);
+    group.add(vHammer);
+
+    const forceArrow = createForceArrowRig(0xf59e0b, 0.88);
+    forceArrow.position.set(0, baseY + 0.42, 0);
+    group.add(forceArrow);
+
+    const halo = createImpactHalo(1.15, vdwHex);
+    halo.position.set(0, topY + 0.05, 0);
+    group.add(halo);
+
+    const banner = createPhaseBannerGroup(
+      lang === 'zh'
+        ? [
+          `① 鐵鎚輕敲固態 ${formulaLabel}（虛線＝弱范德華力）`,
+          `② 撞擊瞬間：分子間弱范德華力斷開！`,
+          `③ 獨立 ${formulaLabel} 完整散開（${bondLabel} 完好不斷！）`,
+        ]
+        : [
+          `① Hammer taps solid ${formulaLabel} (dashes = weak vdW)`,
+          `② Weak intermolecular van der Waals' forces snap!`,
+          `③ Intact ${formulaLabel} molecules scatter (${bondLabel} unbroken!)`,
+        ],
+      bannerStyleCyan,
+      [0.2, baseY + 1.08, 0.3],
+    );
+    group.add(banner.holder);
+
+    const cVdwOrig = new THREE.Color(vdwHex);
+    const cSnapRed = new THREE.Color(0xef4444);
+    const cBondGlow = new THREE.Color(0x10b981);
+    const cycleSec = 5.5;
+
+    hammerController = (u) => {
+      let phase = 0;
+      let scatter = 0;
+      let vdwVisible = true;
+      let vdwOpacity = 0.72;
+      let vdwColor = cVdwOrig;
+      let bondEmissive = 0;
+
+      if (u < 0.22) {
+        phase = 0;
+        const k = easeInQuad(u / 0.22);
+        vHammer.position.y = THREE.MathUtils.lerp(baseY, hitY, k);
+        forceArrow.visible = true;
+        forceArrow.position.y = vHammer.position.y + 0.42;
+        halo.visible = u > 0.17;
+        halo.material.opacity = u > 0.17 ? 0.65 * ((u - 0.17) / 0.05) : 0;
+      } else if (u < 0.45) {
+        phase = 1;
+        const k = (u - 0.22) / 0.23;
+        vHammer.position.y = THREE.MathUtils.lerp(hitY, baseY + 0.15, easeOutCubic(k));
+        forceArrow.visible = k < 0.30;
+        forceArrow.position.y = vHammer.position.y + 0.42;
+        halo.visible = k < 0.65;
+        halo.material.opacity = k < 0.65 ? 0.65 * (1 - k / 0.65) : 0;
+        halo.scale.setScalar(1 + k * 2.2);
+        vdwColor = cSnapRed;
+        vdwOpacity = Math.max(0, 0.85 * (1 - k * 1.9));
+        vdwVisible = k < 0.55;
+        bondEmissive = Math.sin(k * Math.PI) * 1.15;
+        scatter = easeOutCubic(Math.max(0, (k - 0.35) / 0.65)) * 0.35;
+      } else if (u < 0.88) {
+        phase = 2;
+        const k = (u - 0.45) / 0.43;
+        vHammer.position.y = baseY + 0.15;
+        forceArrow.visible = false;
+        halo.visible = false;
+        vdwVisible = false;
+        scatter = 0.35 + 1.30 * easeOutCubic(Math.min(1, k * 1.4));
+        bondEmissive = 0.65 * (1 - k * 0.45);
+      } else {
+        phase = 2;
+        const fade = Math.max(0, 1 - (u - 0.88) / 0.12);
+        vHammer.position.y = THREE.MathUtils.lerp(baseY, baseY + 0.15, fade);
+        forceArrow.visible = false;
+        halo.visible = false;
+        vdwVisible = fade < 0.35;
+        vdwOpacity = 0.72 * Math.max(0, 1 - fade / 0.35);
+        scatter = 1.65 * fade;
+        bondEmissive = 0.2 * fade;
+      }
+
+      for (const ln of vdwLines) {
+        ln.visible = vdwVisible;
+        ln.material.opacity = vdwOpacity;
+        ln.material.color.copy(vdwColor);
+      }
+      for (const rec of molRecords) {
+        rec.mol.position.copy(rec.base).addScaledVector(rec.dir, scatter);
+        rec.mol.rotation.set(
+          rec.baseRot.x + rec.tumble.x * scatter,
+          rec.baseRot.y + rec.tumble.y * scatter,
+          rec.baseRot.z + rec.tumble.z * scatter,
+        );
+        for (const bm of rec.bondMats) {
+          bm.emissive.copy(cBondGlow);
+          bm.emissiveIntensity = bondEmissive;
+        }
+      }
+      banner.setPhase(phase);
+    };
+
+    return { cycleSec, showcaseU: 0.62 };
+  };
+
+  let hammerMeta = null;
+
+  // ───────── NaCl (6:6 Cubic Ionic Lattice — ZERO solid sticks between ions!) ─────────
   if (s.key === 'NaCl') {
     const gap = 1.18;
     const naColor = theme === 'light' ? 0x7c3aed : 0xa78bfa;
@@ -275,14 +762,16 @@ export function buildStructureScene(engine, opts = {}) {
     const naGeo = new THREE.SphereGeometry(0.27, 28, 22);
     const clGeo = new THREE.SphereGeometry(0.46, 28, 22);
 
-    topHalf = new THREE.Group();
-    topHalf.name = 'nacl-top-half';
-    const botHalf = new THREE.Group();
-    botHalf.name = 'nacl-bottom-half';
-    latticeGroup.add(botHalf, topHalf);
+    const leftStable = new THREE.Group();
+    leftStable.name = 'nacl-left-stable';
+    const rightMobile = new THREE.Group();
+    rightMobile.name = 'nacl-right-mobile';
+    topHalf = rightMobile;
+    latticeGroup.add(leftStable, rightMobile);
 
     const raysGroup = new THREE.Group();
     const coordMeshes = [];
+    const ex = explode * 0.55;
     for (let ix = -1; ix <= 1; ix++) {
       for (let iy = -1; iy <= 1; iy++) {
         for (let iz = -1; iz <= 1; iz++) {
@@ -291,34 +780,30 @@ export function buildStructureScene(engine, opts = {}) {
           const bx = ix * gap;
           const by = iy * gap;
           const bz = iz * gap;
-          const ex = explode * 0.55;
           m.position.set(bx * (1 + ex), by * (1 + ex), bz * (1 + ex));
           m.castShadow = true;
           m.receiveShadow = true;
-          m.userData.base = new THREE.Vector3(bx, by, bz);
           m.userData.pickInfo = {
             kind: 'ion',
             title: isNa ? 'Na⁺ (6:6)' : 'Cl⁻ (6:6)',
-            detail: lang === 'zh' ? '氯化鈉 FCC 晶格；離子間為無方向性靜電引力，絕無實線共價棒！' : 'NaCl FCC lattice; non-directional electrostatic attraction — NO covalent sticks!',
+            detail: lang === 'zh' ? '氯化鈉 6:6 立方離子晶格；離子間為無方向性靜電引力，絕無實線共價棒！' : 'NaCl 6:6 cubic ionic lattice; non-directional electrostatic attraction — NO covalent sticks!',
           };
           const isCenter = ix === 0 && iy === 0 && iz === 0;
           const isNeighbour = (Math.abs(ix) + Math.abs(iy) + Math.abs(iz)) === 1;
           if (isCenter || isNeighbour) coordMeshes.push(m);
           if (isNeighbour) {
-            raysGroup.add(buildDashedLine(
-              new THREE.Vector3(0, 0, 0),
-              m.position,
-              0xfacc15, 0.12, 0.08, 0.95,
-            ));
+            raysGroup.add(buildDashedLine(new THREE.Vector3(0, 0, 0), m.position, 0xfacc15, 0.12, 0.08, 0.95));
           }
-          if (iy >= 1) topHalf.add(m);
-          else botHalf.add(m);
+          if (ix === 1) rightMobile.add(m);
+          else leftStable.add(m);
           driftNodes.push({ m, base: m.position.clone(), seed: ix * 11 + iy * 7 + iz * 13 });
         }
       }
     }
-    latticeGroup.add(buildDashedBox(gap * 2.15 * (1 + explode * 0.55), gap * 2.15 * (1 + explode * 0.55), gap * 2.15 * (1 + explode * 0.55), theme === 'dark' ? 0x94a3b8 : 0x334155, 0.78));
-    if (highlightUnit) {
+    if (!shear) {
+      latticeGroup.add(buildDashedBox(gap * 2.15 * (1 + ex), gap * 2.15 * (1 + ex), gap * 2.15 * (1 + ex), theme === 'dark' ? 0x94a3b8 : 0x334155, 0.78));
+    }
+    if (highlightUnit && !shear) {
       latticeGroup.add(raysGroup);
       latticeGroup.traverse((o) => {
         if (o.isMesh && !coordMeshes.includes(o)) {
@@ -326,41 +811,25 @@ export function buildStructureScene(engine, opts = {}) {
         }
       });
     }
-    // 1.0 × gap shift aligns Na⁺ over Na⁺ and Cl⁻ over Cl⁻!
-    shearTarget = shear ? gap : 0;
-    cleavagePlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.8, 3.2),
-      new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: shear ? 0.34 : 0, side: THREE.DoubleSide, depthWrite: false }),
-    );
-    cleavagePlane.rotation.x = Math.PI / 2;
-    cleavagePlane.position.y = gap * 0.5;
-    latticeGroup.add(cleavagePlane);
-
-    if (shear) {
-      const repTag = makeSpriteLabel(lang === 'zh' ? '同號相斥 → 脆裂！' : 'Like charges repel → cleavage!', {
-        color: '#fecaca', bg: 'rgba(153,27,27,0.9)', border: '#f87171', scale: 0.36, maxWidth: 3.8,
-      });
-      repTag.position.set(0, gap * 0.5 + 0.15, 2.05);
-      latticeGroup.add(repTag);
+    if (shear && !melted) {
+      const repCoords = [];
+      for (const iy of [0, -1]) {
+        for (const iz of [-1, 0, 1]) repCoords.push({ y: iy * gap, z: iz * gap });
+      }
+      hammerMeta = attachIonicCleavageHammer(leftStable, rightMobile, gap * 0.5, gap, gap, gap + 0.46, repCoords, 'NaCl');
     }
-
-    hammerRig = createHammerRig(microRough);
-    hammerRig.position.set(-2.9, gap * 0.9, 0);
-    hammerRig.rotation.z = Math.PI * 0.32;
-    hammerRig.visible = shear;
-    latticeGroup.add(hammerRig);
     legend = [
-      { color: theme === 'light' ? '#7c3aed' : '#a78bfa', label: 'Na⁺ (r≈102 pm)' },
-      { color: theme === 'light' ? '#059669' : '#10b981', label: 'Cl⁻ (r≈181 pm)' },
+      { color: theme === 'light' ? '#7c3aed' : '#a78bfa', label: 'Na⁺' },
+      { color: theme === 'light' ? '#059669' : '#10b981', label: 'Cl⁻' },
     ];
     pendingLabels.push([
       latticeGroup,
-      lang === 'zh' ? 'NaCl (6:6 立方密堆積)' : 'NaCl (6:6 FCC)',
+      lang === 'zh' ? 'NaCl (6:6 立方晶格)' : 'NaCl (6:6 cubic lattice)',
       { anchor: [1.3, 1.35, 0], note: lang === 'zh' ? '離子間無共價實棒！' : 'NO covalent sticks!', accent: theme === 'light' ? '#059669' : '#10b981' },
     ]);
   }
 
-  // ───────── CsCl (8:8 Simple Cubic + 2-ion basis — NOT BCC!) ─────────
+  // ───────── CsCl (8:8 Cubic Ionic Lattice — 1:1 ratio, ZERO solid sticks!) ─────────
   else if (s.key === 'CsCl') {
     const gap = 1.95;
     const csMat = applyClip(new THREE.MeshPhysicalMaterial({
@@ -369,21 +838,17 @@ export function buildStructureScene(engine, opts = {}) {
     const clMat = applyClip(new THREE.MeshPhysicalMaterial({
       color: theme === 'light' ? 0x059669 : 0x10b981, roughness: 0.22, roughnessMap: microRough, metalness: 0.1, clearcoat: 0.9, clearcoatRoughness: 0.08,
     }));
-    // V4-10 FIX: Cs⁺ (167 pm) is slightly SMALLER than Cl⁻ (181 pm)!
     const csGeo = new THREE.SphereGeometry(0.42, 30, 22);
     const clGeo = new THREE.SphereGeometry(0.46, 30, 22);
 
-    topHalf = new THREE.Group();
-    const botHalf = new THREE.Group();
-    latticeGroup.add(botHalf, topHalf);
+    const leftStable = new THREE.Group();
+    const rightMobile = new THREE.Group();
+    topHalf = rightMobile;
+    latticeGroup.add(leftStable, rightMobile);
     const raysGroup = new THREE.Group();
     const ex = 1 + explode * 0.45;
 
-    // V4-05 FIX: Show a mixed (110)-style vertical checkerboard cleavage slice:
-    // shifting the upper half along X by 1.0 * stepX aligns Cs⁺ over Cs⁺ and Cl⁻ over Cl⁻!
-    const stepX = gap * 0.72;
-    const stepY = gap * 0.62;
-    if (!shear) {
+    if (!shear || melted) {
       for (let cx = 0; cx < 2; cx++) {
         const offX = (cx - 0.5) * gap;
         const centerCs = new THREE.Mesh(csGeo, csMat.clone());
@@ -391,9 +856,9 @@ export function buildStructureScene(engine, opts = {}) {
         centerCs.castShadow = true;
         centerCs.userData.pickInfo = {
           kind: 'ion', title: 'Cs⁺ (8:8)',
-          detail: lang === 'zh' ? '簡單立方晶格配雙離子基元（非 BCC！），被 8 個 Cl⁻ 包圍。' : 'Simple cubic lattice + 2-ion basis (NOT BCC!), 8 nearest Cl⁻.',
+          detail: lang === 'zh' ? 'CsCl 8:8 立方離子晶格：每個 Cs⁺ 被 8 個 Cl⁻ 包圍，比例 1:1（非 CsCl₈）。' : 'CsCl 8:8 cubic ionic lattice: each Cs⁺ surrounded by 8 Cl⁻ (1:1 ratio, NOT CsCl₈).',
         };
-        botHalf.add(centerCs);
+        leftStable.add(centerCs);
         driftNodes.push({ m: centerCs, base: centerCs.position.clone(), seed: cx * 7 + 1 });
 
         for (const ix of [-0.5, 0.5]) {
@@ -406,9 +871,9 @@ export function buildStructureScene(engine, opts = {}) {
               cornerCl.castShadow = true;
               cornerCl.userData.pickInfo = {
                 kind: 'ion', title: 'Cl⁻ (8:8)',
-                detail: lang === 'zh' ? '頂角 Cl⁻ 離子（切勿用實線棒連向 Cs⁺！）' : 'Corner Cl⁻ ion (ZERO solid sticks to Cs⁺!)',
+                detail: lang === 'zh' ? '頂角 Cl⁻ 離子（切勿畫實線共價棒連向 Cs⁺！）' : 'Corner Cl⁻ ion (ZERO solid sticks to Cs⁺!)',
               };
-              botHalf.add(cornerCl);
+              leftStable.add(cornerCl);
               driftNodes.push({ m: cornerCl, base: cornerCl.position.clone(), seed: ix * 17 + iy * 19 + iz * 23 + cx });
             }
           }
@@ -432,56 +897,42 @@ export function buildStructureScene(engine, opts = {}) {
       }
       if (highlightUnit) latticeGroup.add(raysGroup);
     } else {
-      for (let ix = -1; ix <= 2; ix++) {
+      const stepX = gap * 0.68;
+      const stepY = gap * 0.60;
+      for (let ix = -1; ix <= 1; ix++) {
         for (let iy = -1; iy <= 1; iy++) {
-          for (const iz of [-0.65, 0.65]) {
+          for (const iz of [-0.62, 0.62]) {
             const isCs = (Math.abs(ix + iy) % 2) === 0;
             const m = new THREE.Mesh(isCs ? csGeo : clGeo, isCs ? csMat.clone() : clMat.clone());
-            m.position.set((ix - 0.5) * stepX * ex, iy * stepY * ex, iz * ex);
+            m.position.set(ix * stepX, iy * stepY, iz);
             m.castShadow = true;
             m.userData.pickInfo = {
               kind: 'ion',
-              title: isCs ? 'Cs⁺ (110 滑移面)' : 'Cl⁻ (110 滑移面)',
-              detail: lang === 'zh'
-                ? '沿 (110) 混合面滑移 1 格距後，同號離子對齊產生強靜電排斥令晶體脆裂！'
-                : 'After 1-step (110) shear, like charges align and repel, causing brittle cleavage!',
+              title: isCs ? 'Cs⁺' : 'Cl⁻',
+              detail: lang === 'zh' ? '滑移 1 格距後同號離子對齊相斥，令晶體沿切面脆裂！' : 'After a 1-step shift, like charges align and repel → brittle cleavage!',
             };
-            if (iy >= 1) topHalf.add(m);
-            else botHalf.add(m);
+            if (ix === 1) rightMobile.add(m);
+            else leftStable.add(m);
           }
         }
       }
-      const repTag = makeSpriteLabel(lang === 'zh' ? '(110) 滑移 1 格 → Cs⁺對Cs⁺ / Cl⁻對Cl⁻ 相斥！' : '(110) shift: Cs⁺↔Cs⁺ & Cl⁻↔Cl⁻ repel!', {
-        color: '#fecaca', bg: 'rgba(153,27,27,0.9)', border: '#f87171', scale: 0.34, maxWidth: 4.4,
-      });
-      repTag.position.set(0, stepY * 0.5 + 0.15, 1.5);
-      latticeGroup.add(repTag);
+      const repCoords = [];
+      for (const iy of [0, -1]) {
+        for (const iz of [-0.62, 0.62]) repCoords.push({ y: iy * stepY, z: iz });
+      }
+      hammerMeta = attachIonicCleavageHammer(leftStable, rightMobile, stepX * 0.5, stepY, stepX, stepY + 0.46, repCoords, 'CsCl');
     }
 
-    shearTarget = shear ? stepX : 0;
-    cleavagePlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(5.6, 2.8),
-      new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: shear ? 0.34 : 0, side: THREE.DoubleSide, depthWrite: false }),
-    );
-    cleavagePlane.rotation.x = Math.PI / 2;
-    cleavagePlane.position.y = stepY * 0.5;
-    latticeGroup.add(cleavagePlane);
-
-    hammerRig = createHammerRig(microRough);
-    hammerRig.position.set(-3.45, 0.9, 0);
-    hammerRig.rotation.z = Math.PI * 0.32;
-    hammerRig.visible = shear;
-    latticeGroup.add(hammerRig);
     legend = [
-      { color: '#f59e0b', label: 'Cs⁺ (r≈167 pm)' },
-      { color: theme === 'light' ? '#059669' : '#10b981', label: 'Cl⁻ (r≈181 pm)' },
+      { color: '#f59e0b', label: 'Cs⁺' },
+      { color: theme === 'light' ? '#059669' : '#10b981', label: 'Cl⁻' },
     ];
     pendingLabels.push([
       latticeGroup,
-      shear ? (lang === 'zh' ? 'CsCl (110) 滑移脆裂' : 'CsCl (110) Cleavage') : (lang === 'zh' ? 'CsCl (8:8 簡單立方+雙基元)' : 'CsCl (8:8 SC+basis)'),
+      shear && !melted ? (lang === 'zh' ? 'CsCl 脆裂測試' : 'CsCl Brittle Test') : (lang === 'zh' ? 'CsCl (8:8 立方晶格)' : 'CsCl (8:8 lattice)'),
       {
-        anchor: shear ? [1.25, 1.45, 0] : [0, 1.35, 0],
-        note: shear ? (lang === 'zh' ? '同號離子對齊相斥！' : 'Like charges aligned!') : (lang === 'zh' ? 'r(Cs⁺)<r(Cl⁻) · 非 BCC' : 'r(Cs⁺) < r(Cl⁻) · NOT BCC'),
+        anchor: [0, 1.35, 0],
+        note: shear && !melted ? (lang === 'zh' ? '同號離子對齊相斥！' : 'Like charges repel!') : (lang === 'zh' ? '1:1 比例 · 非 CsCl₈' : '1:1 ratio · NOT CsCl₈'),
         accent: '#f59e0b',
       },
     ]);
@@ -540,62 +991,96 @@ export function buildStructureScene(engine, opts = {}) {
     ]);
   }
 
-  // ───────── Diamond (High-Gloss Refractive-Look Tetrahedral Network, Single-Pass WebGL2!) ─────────
+  // ───────── Diamond (Textbook 14-Atom Adamantane Cage + Force-Dispersal Hammer Test!) ─────────
   else if (s.key === 'diamond') {
-    const sc = 0.85;
-    const rawPts = [
-      [0, 0, 0], [1, 1, 1], [-1, -1, 1], [-1, 1, -1], [1, -1, -1],
-      [2, 2, 0], [2, 0, 2], [0, 2, 2], [-2, -2, 0], [-2, 0, 2],
-      [0, -2, 2], [-2, 2, 0], [0, 2, -2], [2, -2, 0], [2, 0, -2],
-      [-2, 0, -2], [0, -2, -2],
-    ];
-    const pts = rawPts.map(([x, y, z]) => new THREE.Vector3(x * sc * (1 + explode * 0.25), y * sc * (1 + explode * 0.25), z * sc * (1 + explode * 0.25)));
+    const [u0, u1, u2, u3] = getTetraBasis();
+    const d = 1.18 * (1 + explode * 0.25);
+    const addV = (a, dir, len) => a.clone().addScaledVector(dir, len);
+
+    const p0 = new THREE.Vector3(0, 0, 0);
+    const p1 = addV(p0, u0, d);
+    const p2 = addV(p0, u1, d);
+    const p3 = addV(p0, u2, d);
+    const p4 = addV(p0, u3, d);
+    const p5 = addV(p2, u0, -d);
+    const p6 = addV(p3, u0, -d);
+    const p7 = addV(p4, u0, -d);
+    const p8 = addV(p5, u2, d);
+    const p9 = addV(p6, u3, d);
+    const p10 = addV(p7, u1, d);
+    const p11 = addV(p5, u1, d);
+    const p12 = addV(p6, u2, d);
+    const p13 = addV(p7, u3, d);
+
+    const raw = [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13];
+    const center = raw.reduce((acc, p) => acc.add(p), new THREE.Vector3()).multiplyScalar(1 / raw.length);
+    const pts = raw.map((p) => p.sub(center));
+
     const cMat = applyClip(new THREE.MeshPhysicalMaterial({
       color: theme === 'dark' ? 0xdbeafe : 0x334155,
       transparent: theme === 'dark',
-      opacity: theme === 'dark' ? 0.84 : 1.0,
-      roughness: 0.06,
-      metalness: 0.25,
-      ior: 2.41,
+      opacity: theme === 'dark' ? 0.88 : 1.0,
+      roughness: 0.08,
+      metalness: 0.28,
       reflectivity: 1.0,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
-      envMapIntensity: 1.85,
+      clearcoatRoughness: 0.05,
+      envMapIntensity: 1.75,
     }));
-    const bondMat = applyClip(new THREE.MeshStandardMaterial({ color: theme === 'dark' ? 0x94a3b8 : 0x475569, metalness: 0.82, roughness: 0.2 }));
-    const cGeo = new THREE.SphereGeometry(0.28, 24, 18);
-    const meshes = pts.map((p, i) => {
+    const cGeo = new THREE.SphereGeometry(0.25, 24, 18);
+    pts.forEach((p, i) => {
       const m = new THREE.Mesh(cGeo, cMat.clone());
       m.position.copy(p);
       m.castShadow = true;
       m.userData.pickInfo = {
-        kind: 'atom', title: 'C (sp³, 109.5°)',
-        detail: lang === 'zh' ? '每個碳以 4 條強共價鍵連至 4 個鄰近碳；無離域電子 → 不導電。' : 'Each C forms 4 strong covalent bonds tetrahedrally; no delocalised e⁻.',
+        kind: 'atom',
+        title: lang === 'zh' ? 'C（4 條共價鍵）' : 'C (4 covalent bonds)',
+        detail: lang === 'zh' ? '每個碳以 4 條強共價鍵連成四面體 3D 網狀結構；無離域電子 → 不導電。' : 'Each C forms 4 strong covalent bonds tetrahedrally in a 3D network; no delocalised e⁻.',
       };
       latticeGroup.add(m);
-      if (highlightUnit && i > 4) engine.xray.apply(m, { transparent: true, opacity: 0.18, depthWrite: false });
-      return m;
-    });
-    const maxD = sc * Math.sqrt(3) * 1.18 * (1 + explode * 0.25);
-    for (let i = 0; i < pts.length; i++) {
-      for (let j = i + 1; j < pts.length; j++) {
-        if (pts[i].distanceTo(pts[j]) <= maxD) {
-          const b = buildCylinderBetween(pts[i], pts[j], 0.068, bondMat.clone(), 10);
-          latticeGroup.add(b);
-          if (highlightUnit && (i > 4 || j > 4)) engine.xray.apply(b, { transparent: true, opacity: 0.14, depthWrite: false });
-        }
+      if (highlightUnit && !shear && i > 4) {
+        engine.xray.apply(m, { transparent: true, opacity: 0.18, depthWrite: false });
       }
+      if (highlightUnit && !shear && i === 0) {
+        engine.xray.apply(m, { emissiveHex: 0x38bdf8, emissiveIntensity: 0.75 });
+      }
+    });
+
+    const dPairs = [
+      [0, 1], [0, 2], [0, 3], [0, 4],
+      [2, 5], [3, 6], [4, 7],
+      [5, 8], [6, 8], [6, 9], [7, 9], [7, 10], [5, 10],
+      [5, 11], [6, 12], [7, 13],
+    ];
+    const bfs = computeBfsBondHops(pts.length, dPairs, 1);
+    const bondRecords = [];
+    dPairs.forEach(([a, b], idx) => {
+      const bMat = applyClip(new THREE.MeshStandardMaterial({
+        color: theme === 'dark' ? 0x94a3b8 : 0x475569, metalness: 0.80, roughness: 0.22,
+      }));
+      const mesh = buildCylinderBetween(pts[a], pts[b], 0.068, bMat, 10);
+      latticeGroup.add(mesh);
+      if (highlightUnit && !shear && (a > 4 || b > 4)) {
+        engine.xray.apply(mesh, { transparent: true, opacity: 0.14, depthWrite: false });
+      }
+      const info = bfs[idx];
+      bondRecords.push({ va: pts[info.from], vb: pts[info.to], hop: info.hop, mesh });
+    });
+
+    if (shear && !melted) {
+      const maxHop = Math.max(...bondRecords.map((r) => r.hop));
+      hammerMeta = attachNetworkHammer(pts[1], bondRecords, maxHop, '金剛石', 'diamond');
     }
-    if (highlightUnit) engine.xray.apply(meshes[0], { emissiveHex: 0x38bdf8, emissiveIntensity: 0.75 });
-    legend = [{ color: theme === 'dark' ? '#dbeafe' : '#334155', label: 'C (sp³, 109.5°)' }];
+
+    legend = [{ color: theme === 'dark' ? '#dbeafe' : '#334155', label: lang === 'zh' ? 'C（4 條共價鍵）' : 'C (4 covalent bonds)' }];
     pendingLabels.push([
       latticeGroup,
-      lang === 'zh' ? '金剛石 (C)' : 'Diamond (C)',
-      { anchor: [0, 1.5, 0], note: lang === 'zh' ? '每個 C 連 4 條強共價鍵' : '4 covalent bonds / C', accent: '#38bdf8' },
+      lang === 'zh' ? '金剛石 (14 原子金剛烷籠狀)' : 'Diamond (4 tetrahedral units)',
+      { anchor: [0, pts[1].y - 0.1, 0], note: lang === 'zh' ? '每個 C 連 4 條強共價鍵' : '4 covalent bonds / C', accent: '#38bdf8' },
     ]);
   }
 
-  // ───────── Graphite (AB Staggered Layers + π Cloud) OR Insulating h-BN (AA′ Eclipsed B/N!) ─────────
+  // ───────── Graphite (Flat Hexagonal Layers + Delocalised e⁻) OR Insulating h-BN ─────────
   else if (s.key === 'graphite') {
     const isHBN = deduceOverride === 'hBN';
     const grSublimed = !isHBN && isGas;
@@ -611,12 +1096,11 @@ export function buildStructureScene(engine, opts = {}) {
     const makeHexSheet = (layerIdx) => {
       const sheet = new THREE.Group();
       const y = (layerIdx - 1) * layerGap;
-      // h-BN uses AA′ eclipsed stacking (abShiftX = 0, B directly over N!); graphite uses AB staggered stacking.
-      const abShiftX = (!isHBN && layerIdx % 2 === 1) ? aLen : 0;
+      const shiftX = (!isHBN && layerIdx % 2 === 1) ? aLen : 0;
       const pts = [];
       for (let q = -1; q <= 1; q++) {
         for (let r = -1; r <= 1; r++) {
-          const cx = aLen * 1.5 * q + abShiftX;
+          const cx = aLen * 1.5 * q + shiftX;
           const cz = aLen * Math.sqrt(3) * (r + q / 2);
           for (let k = 0; k < 6; k++) {
             const ang = (Math.PI / 3) * k;
@@ -628,7 +1112,7 @@ export function buildStructureScene(engine, opts = {}) {
           }
         }
       }
-      const trimmed = pts.filter((p) => Math.hypot(p.v.x - abShiftX * 0.3, p.v.z) < 2.65);
+      const trimmed = pts.filter((p) => Math.hypot(p.v.x - shiftX * 0.3, p.v.z) < 2.65);
       trimmed.forEach((p) => {
         const isBoron = isHBN && p.alt === 0;
         const m = new THREE.Mesh(cGeo, isHBN ? (isBoron ? bMat : nMat) : cMat);
@@ -637,17 +1121,17 @@ export function buildStructureScene(engine, opts = {}) {
         m.userData.pickInfo = isHBN
           ? {
             kind: 'atom',
-            title: isBoron ? 'B (h-BN · AA′)' : 'N (h-BN · AA′)',
+            title: isBoron ? 'B (h-BN)' : 'N (h-BN)',
             detail: lang === 'zh'
-              ? '六方氮化硼為 AA′ 重疊層狀結構（B 正對 N），層內強共價鍵但電子局域 → 絕緣體！'
-              : 'h-BN adopts AA′ eclipsed stacking (B over N); localised e⁻ → electrical insulator!',
+              ? '六方氮化硼為層狀巨型共價結構，無離域電子 → 絕緣體！'
+              : 'h-BN has a layered giant covalent structure with NO delocalised e⁻ → insulator!',
           }
           : {
             kind: 'atom',
-            title: 'C (sp², Graphite)',
+            title: lang === 'zh' ? 'C（3 條共價鍵）' : 'C (3 covalent bonds)',
             detail: lang === 'zh'
-              ? '層內每個 C 連 3 個鄰近 C；第 4 粒外層電子離域化形成層間 π 電子雲 → 導電。'
-              : 'Each C bonds to 3 neighbours in-plane; 4th valence e⁻ is delocalised → conducts.',
+              ? '層內每個 C 連 3 個鄰近 C；第 4 粒最外層電子為沿層自由移動的離域電子 (delocalised electrons) → 導電。'
+              : 'Each C bonds to 3 neighbours in-plane; 4th outermost e⁻ is a delocalised electron moving along layers → conducts.',
           };
         sheet.add(m);
       });
@@ -662,7 +1146,6 @@ export function buildStructureScene(engine, opts = {}) {
     };
 
     if (grSublimed) {
-      // Sublimation at >= 3652°C breaks strong in-plane C–C bonds into gaseous C / C₂ / C₃ species (no intact sheets!)
       const gGeo = new THREE.SphereGeometry(0.22, 20, 14);
       const bondGeoMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.35, metalness: 0.55 });
       const glowMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.14, depthWrite: false });
@@ -682,8 +1165,7 @@ export function buildStructureScene(engine, opts = {}) {
           frag.add(atom1);
           frag.add(buildCylinderBetween(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.54, 0, 0), 0.05, bondGeoMat, 8));
         }
-        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), glowMat);
-        frag.add(puff);
+        frag.add(new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), glowMat));
         latticeGroup.add(frag);
         driftNodes.push({ m: frag, base: frag.position.clone(), seed: i * 1.37 });
       }
@@ -706,7 +1188,6 @@ export function buildStructureScene(engine, opts = {}) {
       topHalf = layerGroups[2];
       shearTarget = shear ? 1.05 : 0;
 
-      // Interlayer weak van der Waals' forces (dashed lines)
       for (let li = 0; li < 2; li++) {
         const sA = sheets[li];
         const sB = sheets[li + 1];
@@ -746,74 +1227,137 @@ export function buildStructureScene(engine, opts = {}) {
       }
       legend = isHBN
         ? [{ color: '#f472b6', label: 'B' }, { color: '#3b82f6', label: 'N' }]
-        : [{ color: '#334155', label: 'C (sp²)' }, { color: '#38bdf8', label: lang === 'zh' ? '離域 π e⁻' : 'π e⁻' }];
+        : [{ color: '#334155', label: lang === 'zh' ? 'C（3 條共價鍵）' : 'C (3 bonds)' }, { color: '#38bdf8', label: lang === 'zh' ? '離域 e⁻' : 'deloc. e⁻' }];
       pendingLabels.push([
         latticeGroup,
-        isHBN ? (lang === 'zh' ? 'h-BN (層狀絕緣體)' : 'h-BN (Layered Insulator)') : (lang === 'zh' ? '石墨 (AB 錯層堆積)' : 'Graphite (AB layers)'),
+        isHBN ? (lang === 'zh' ? 'h-BN（層狀絕緣體）' : 'h-BN (Layered Insulator)') : (lang === 'zh' ? '石墨（平面六角層狀）' : 'Graphite (hexagonal layers)'),
         {
           anchor: [1.6, layerGap, 0],
           note: isHBN
-            ? (lang === 'zh' ? 'AA′ 重疊 · B/N 無離域 e⁻' : 'AA′ eclipsed · NO delocalised e⁻')
-            : (lang === 'zh' ? '層間弱范德華力 + π 電子' : "Weak interlayer vdW + π e⁻"),
+            ? (lang === 'zh' ? '無離域電子 · 絕緣體' : 'NO delocalised e⁻')
+            : (lang === 'zh' ? '層間弱范德華力 + 離域電子' : "Weak interlayer vdW + delocalised e⁻"),
           accent: isHBN ? '#f472b6' : '#38bdf8',
         },
       ]);
     }
   }
 
-  // ───────── SiO₂ Quartz (Tan/Silver-Blue CPK Si, NOT Yellow!) ─────────
+  // ───────── SiO₂ Quartz (Textbook 8-Si Closed Chair-Ring Network + Force-Dispersal Hammer Test!) ─────────
   else if (s.key === 'SiO2') {
+    const [u0, u1, u2, u3] = getTetraBasis();
+    const d = 1.50 * (1 + explode * 0.22);
+    const addV = (a, dir, len) => a.clone().addScaledVector(dir, len);
+
+    const s0 = new THREE.Vector3(0, 0, 0);
+    const s1 = addV(s0, u0, d);
+    const s2 = addV(s0, u1, d);
+    const s3 = addV(s0, u2, d);
+    const s4 = addV(s0, u3, d);
+    const s5 = addV(s2, u0, -d);
+    const s6 = addV(s3, u0, -d);
+    const s7 = addV(s5, u2, d);
+
+    const rawSi = [s0, s1, s2, s3, s4, s5, s6, s7];
+    const center = rawSi.reduce((acc, p) => acc.add(p), new THREE.Vector3()).multiplyScalar(1 / rawSi.length);
+    const allPts = rawSi.map((p) => p.sub(center));
+
     const siMat = applyClip(new THREE.MeshPhysicalMaterial({
-      color: 0xc4b5a0,
-      roughness: 0.25, roughnessMap: microRough, metalness: 0.48, clearcoat: 0.75,
+      color: 0xc4b5a0, roughness: 0.24, roughnessMap: microRough, metalness: 0.48, clearcoat: 0.78,
     }));
     const oMat = applyClip(new THREE.MeshPhysicalMaterial({
       color: 0xef4444, roughness: 0.18, metalness: 0.1, clearcoat: 0.85,
     }));
-    const bondMat = applyClip(new THREE.MeshStandardMaterial({ color: theme === 'dark' ? 0xcbd5e1 : 0x475569, metalness: 0.7, roughness: 0.26 }));
-    const siGeo = new THREE.SphereGeometry(0.36, 26, 20);
-    const oGeo = new THREE.SphereGeometry(0.24, 22, 16);
+    const siGeo = new THREE.SphereGeometry(0.28, 26, 20);
+    const oGeo = new THREE.SphereGeometry(0.18, 20, 14);
 
-    const siNodes = [
-      new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(1.5, 1.5, 1.5),
-      new THREE.Vector3(-1.5, -1.5, 1.5),
-      new THREE.Vector3(-1.5, 1.5, -1.5),
-      new THREE.Vector3(1.5, -1.5, -1.5),
-    ].map((p) => p.multiplyScalar(0.86 * (1 + explode * 0.25)));
-
-    siNodes.forEach((p, idx) => {
+    // 8 Si nodes (indices 0..7)
+    allPts.forEach((p, idx) => {
       const m = new THREE.Mesh(siGeo, siMat.clone());
       m.position.copy(p);
       m.castShadow = true;
       m.userData.pickInfo = {
-        kind: 'atom', title: 'Si (4-coordinated)',
-        detail: lang === 'zh' ? '每個 Si（棕灰 CPK）連 4 個 O，每個 O 連 2 個 Si → 1:2 比例，無獨立 SiO₂ 分子！' : 'Each Si (tan CPK) bonds to 4 O; each O to 2 Si → 1:2 ratio, NOT discrete SiO₂ molecules!',
+        kind: 'atom',
+        title: 'Si (4 O)',
+        detail: lang === 'zh' ? '每個 Si 連 4 個 O，每個 O 連 2 個 Si → 最簡比例 1:2，無獨立 SiO₂ 分子！' : 'Each Si bonds to 4 O; each O to 2 Si → 1:2 ratio, NOT discrete SiO₂ molecules!',
       };
       latticeGroup.add(m);
-      if (highlightUnit && idx > 0) engine.xray.apply(m, { transparent: true, opacity: 0.22, depthWrite: false });
+      if (highlightUnit && !shear && idx > 0) {
+        engine.xray.apply(m, { transparent: true, opacity: 0.22, depthWrite: false });
+      }
     });
 
-    for (let i = 1; i < siNodes.length; i++) {
-      const mid = siNodes[0].clone().add(siNodes[i]).multiplyScalar(0.5);
+    const bondDefs = [];
+    // 8 bridging O atoms closing a full 6-Si (12-atom Si-O-Si) tetrahedral chair ring
+    const bridges = [[0, 1], [0, 2], [0, 3], [0, 4], [2, 5], [3, 6], [5, 7], [6, 7]];
+    bridges.forEach(([a, b], bi) => {
+      const oIdx = allPts.length;
+      const mid = allPts[a].clone().add(allPts[b]).multiplyScalar(0.5);
+      allPts.push(mid);
       const oMesh = new THREE.Mesh(oGeo, oMat.clone());
       oMesh.position.copy(mid);
       oMesh.castShadow = true;
       latticeGroup.add(oMesh);
-      latticeGroup.add(buildCylinderBetween(siNodes[0], mid, 0.06, bondMat.clone(), 10));
-      const b2 = buildCylinderBetween(mid, siNodes[i], 0.06, bondMat.clone(), 10);
-      latticeGroup.add(b2);
-      if (highlightUnit) engine.xray.apply(b2, { transparent: true, opacity: 0.18, depthWrite: false });
+      if (highlightUnit && !shear && bi >= 4) {
+        engine.xray.apply(oMesh, { transparent: true, opacity: 0.18, depthWrite: false });
+      }
+      bondDefs.push([a, oIdx, bi < 4]);
+      bondDefs.push([oIdx, b, bi < 4]);
+    });
+
+    // 16 outward terminal O atoms completing 4-bond tetrahedral coordination on outer Si atoms
+    const termSpecs = [
+      [1, u1, -1], [1, u2, -1], [1, u3, -1],
+      [2, u2, -1], [2, u3, -1],
+      [3, u1, -1], [3, u3, -1],
+      [4, u0, -1], [4, u1, -1], [4, u2, -1],
+      [5, u1, 1], [5, u3, 1],
+      [6, u2, 1], [6, u3, 1],
+      [7, u0, -1], [7, u3, -1],
+    ];
+    termSpecs.forEach(([siIdx, dir, sign]) => {
+      const oIdx = allPts.length;
+      const pos = allPts[siIdx].clone().addScaledVector(dir, sign * d * 0.48);
+      allPts.push(pos);
+      const oMesh = new THREE.Mesh(oGeo, oMat.clone());
+      oMesh.position.copy(pos);
+      oMesh.castShadow = true;
+      latticeGroup.add(oMesh);
+      if (highlightUnit && !shear) {
+        engine.xray.apply(oMesh, { transparent: true, opacity: 0.16, depthWrite: false });
+      }
+      bondDefs.push([siIdx, oIdx, false]);
+    });
+
+    const pairOnly = bondDefs.map(([a, b]) => [a, b]);
+    const bfs = computeBfsBondHops(allPts.length, pairOnly, 1);
+    const bondRecords = [];
+    bondDefs.forEach(([a, b, isCore], idx) => {
+      const bMat = applyClip(new THREE.MeshStandardMaterial({
+        color: theme === 'dark' ? 0xcbd5e1 : 0x475569, metalness: 0.68, roughness: 0.25,
+      }));
+      const mesh = buildCylinderBetween(allPts[a], allPts[b], 0.056, bMat, 10);
+      latticeGroup.add(mesh);
+      if (highlightUnit && !shear && !isCore) {
+        engine.xray.apply(mesh, { transparent: true, opacity: 0.14, depthWrite: false });
+      }
+      const info = bfs[idx];
+      bondRecords.push({ va: allPts[info.from], vb: allPts[info.to], hop: info.hop, mesh });
+    });
+
+    if (shear && !melted) {
+      const maxHop = Math.max(...bondRecords.map((r) => r.hop));
+      hammerMeta = attachNetworkHammer(allPts[1], bondRecords, maxHop, '石英 SiO₂', 'SiO₂');
     }
+
     legend = [{ color: '#c4b5a0', label: 'Si' }, { color: '#ef4444', label: 'O' }];
     pendingLabels.push([
       latticeGroup,
-      lang === 'zh' ? '石英 SiO₂ (4:2 網狀)' : 'SiO₂ (4:2 network)',
-      { anchor: [0, 1.4, 0], note: lang === 'zh' ? '無獨立 SiO₂ 分子！' : 'NO discrete molecules!', accent: '#c4b5a0' },
+      lang === 'zh' ? '石英 SiO₂ (閉合 Si–O 環網)' : 'SiO₂ (4:2 closed ring network)',
+      { anchor: [0, allPts[1].y - 0.1, 0], note: lang === 'zh' ? '無獨立 SiO₂ 分子！' : 'NO discrete molecules!', accent: '#c4b5a0' },
     ]);
   }
 
-  // ───────── I₂ (Lustrous BLACK solid <114°C -> dark-violet liquid + purple vapour -> PURPLE gas >=184°C!) ─────────
+  // ───────── I₂ (Lustrous BLACK solid <114°C + NEW 3-Phase Simple Molecular Hammer Test!) ─────────
   else if (s.key === 'I2') {
     const heated = tempC >= s.mpC || forceMolten;
     const isBoiling = tempC >= s.bpC;
@@ -827,36 +1371,54 @@ export function buildStructureScene(engine, opts = {}) {
       clearcoat: 0.9,
       clearcoatRoughness: 0.12,
     }));
-    const bondMat = new THREE.MeshStandardMaterial({ color: isBoiling ? 0xc084fc : (heated ? 0x7c3aed : 0x52525b), metalness: 0.65, roughness: 0.25 });
     const iGeo = new THREE.SphereGeometry(0.32, 22, 16);
     const positions = [
       [-1.35, -1.0, -0.8], [1.35, -1.0, -0.8], [-1.35, 1.0, -0.8], [1.35, 1.0, -0.8],
       [-1.35, -1.0, 0.8], [1.35, -1.0, 0.8], [-1.35, 1.0, 0.8], [1.35, 1.0, 0.8],
     ];
+    const molRecords = [];
     positions.forEach(([x, y, z], idx) => {
       const mol = new THREE.Group();
       const spread = (isBoiling ? 1.56 : (heated ? 1.24 : 1.0)) + explode * 0.45;
-      mol.position.set(x * spread, y * spread, z * spread);
-      mol.rotation.set(0.35 * (idx % 2 ? 1 : -1), 0.4, idx % 2 ? 0.52 : -0.52);
-      const a1 = new THREE.Mesh(iGeo, iMat);
-      a1.position.x = -0.34;
-      a1.castShadow = true;
-      const a2 = new THREE.Mesh(iGeo, iMat);
-      a2.position.x = 0.34;
-      a2.castShadow = true;
+      const base = new THREE.Vector3(x * spread, y * spread, z * spread);
+      mol.position.copy(base);
+      const baseRot = new THREE.Euler(0.35 * (idx % 2 ? 1 : -1), 0.4, idx % 2 ? 0.52 : -0.52);
+      mol.rotation.copy(baseRot);
+      const bondMat = new THREE.MeshStandardMaterial({
+        color: isBoiling ? 0xc084fc : (heated ? 0x7c3aed : 0x52525b), metalness: 0.65, roughness: 0.25,
+      });
+      const a1 = new THREE.Mesh(iGeo, iMat); a1.position.x = -0.34; a1.castShadow = true;
+      const a2 = new THREE.Mesh(iGeo, iMat); a2.position.x = 0.34; a2.castShadow = true;
       const bond = buildCylinderBetween(new THREE.Vector3(-0.34, 0, 0), new THREE.Vector3(0.34, 0, 0), 0.08, bondMat, 10);
       mol.add(a1, a2, bond);
       latticeGroup.add(mol);
-      driftNodes.push({ m: mol, base: mol.position.clone(), seed: idx * 3.7 });
+      driftNodes.push({ m: mol, base: base.clone(), seed: idx * 3.7 });
+      molRecords.push({
+        mol,
+        base,
+        dir: base.clone().normalize(),
+        baseRot,
+        tumble: new THREE.Vector3((idx % 2 ? 1 : -1) * 0.45, ((idx % 3) - 1) * 0.55, (idx % 2 ? -1 : 1) * 0.40),
+        bondMats: [bondMat],
+      });
     });
 
     if (!heated) {
-      latticeGroup.add(buildDashedBox(4.3, 3.6, 3.2, theme === 'dark' ? 0x64748b : 0x334155, 0.78));
+      if (shear) {
+        const edges = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+        const vdwLines = edges.map(([a, b]) => {
+          const ln = buildDashedLine(molRecords[a].base, molRecords[b].base, 0xc084fc, 0.16, 0.12, 0.72);
+          latticeGroup.add(ln);
+          return ln;
+        });
+        hammerMeta = attachSimpleMolecularHammer(molRecords, vdwLines, 1.32, 'I₂', 'I–I 鍵', 0xc084fc);
+      } else {
+        latticeGroup.add(buildDashedBox(4.3, 3.6, 3.2, theme === 'dark' ? 0x64748b : 0x334155, 0.78));
+      }
     } else {
       vapourGroup = new THREE.Group();
       const vc = document.createElement('canvas');
-      vc.width = 128;
-      vc.height = 128;
+      vc.width = 128; vc.height = 128;
       const vctx = vc.getContext('2d');
       const vgrad = vctx.createRadialGradient(64, 64, 4, 64, 64, 62);
       vgrad.addColorStop(0, 'rgba(192, 132, 252, 0.42)');
@@ -887,29 +1449,32 @@ export function buildStructureScene(engine, opts = {}) {
       : (heated ? (lang === 'zh' ? 'I₂(l/g) 熔化及紫蒸氣' : 'I₂(l/g) Liquid + Purple Vapour') : (lang === 'zh' ? 'I₂(s) 黑色光澤固體' : 'I₂(s) (BLACK solid)'));
     pendingLabels.push([latticeGroup, i2Title, {
       anchor: [1.5, 1.5, 0],
-      note: heated ? (lang === 'zh' ? '克服范德華力 · I–I 鍵不斷' : 'vdW overcome · I–I intact!') : (lang === 'zh' ? '8 分子示意 · 弱范德華力' : '8-mol schematic · weak vdW'),
+      note: heated || shear ? (lang === 'zh' ? '克服范德華力 · I–I 鍵不斷' : 'vdW overcome · I–I intact!') : (lang === 'zh' ? '8 分子示意 · 弱范德華力' : '8-mol schematic · weak vdW'),
       accent: heated ? '#c084fc' : '#94a3b8',
     }]);
   }
 
-  // ───────── Dry Ice CO₂ (Linear O=C=O, Sublimes >= −78.5°C @ 1 atm) ─────────
+  // ───────── Dry Ice CO₂ (Linear O=C=O + NEW 3-Phase Simple Molecular Hammer Test!) ─────────
   else if (s.key === 'CO2') {
     const isAltSm = deduceOverride === 'glucose' || deduceOverride === 'HCl';
     const subliming = tempC >= s.mpC || forceMolten;
     const cMat = applyClip(new THREE.MeshPhysicalMaterial({ color: 0x475569, roughness: 0.24, metalness: 0.25, clearcoat: 0.8 }));
     const oMat = applyClip(new THREE.MeshPhysicalMaterial({ color: 0xef4444, roughness: 0.18, metalness: 0.08, clearcoat: 0.85 }));
-    const bMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.72, roughness: 0.26 });
     const cGeo = new THREE.SphereGeometry(0.24, 20, 14);
     const oGeo = new THREE.SphereGeometry(0.22, 20, 14);
     const positions = [
       [-1.4, -1.0, -0.8], [1.4, -1.0, -0.8], [-1.4, 1.0, -0.8], [1.4, 1.0, -0.8],
       [-1.4, -1.0, 0.8], [1.4, -1.0, 0.8], [-1.4, 1.0, 0.8], [1.4, 1.0, 0.8],
     ];
+    const molRecords = [];
     positions.forEach(([x, y, z], idx) => {
       const mol = new THREE.Group();
       const spread = (subliming && !isAltSm ? 1.42 : 1.0) + explode * 0.4;
-      mol.position.set(x * spread, y * spread, z * spread);
-      mol.rotation.set(idx * 0.52, idx * 0.71, idx * 0.35);
+      const base = new THREE.Vector3(x * spread, y * spread, z * spread);
+      mol.position.copy(base);
+      const baseRot = new THREE.Euler(idx * 0.52, idx * 0.71, idx * 0.35);
+      mol.rotation.copy(baseRot);
+      const bMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.72, roughness: 0.26 });
       const cMesh = new THREE.Mesh(cGeo, cMat);
       const oL = new THREE.Mesh(oGeo, oMat); oL.position.x = -0.58;
       const oR = new THREE.Mesh(oGeo, oMat); oR.position.x = 0.58;
@@ -918,9 +1483,25 @@ export function buildStructureScene(engine, opts = {}) {
       }
       mol.add(cMesh, oL, oR);
       latticeGroup.add(mol);
-      driftNodes.push({ m: mol, base: mol.position.clone(), seed: idx * 2.9 });
+      driftNodes.push({ m: mol, base: base.clone(), seed: idx * 2.9 });
+      molRecords.push({
+        mol,
+        base,
+        dir: base.clone().normalize(),
+        baseRot,
+        tumble: new THREE.Vector3((idx % 2 ? 1 : -1) * 0.45, ((idx % 3) - 1) * 0.52, (idx % 2 ? -1 : 1) * 0.42),
+        bondMats: [bMat],
+      });
     });
-    if (!subliming || isAltSm) {
+    if (!subliming && !isAltSm && shear) {
+      const edges = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+      const vdwLines = edges.map(([a, b]) => {
+        const ln = buildDashedLine(molRecords[a].base, molRecords[b].base, 0x38bdf8, 0.16, 0.12, 0.72);
+        latticeGroup.add(ln);
+        return ln;
+      });
+      hammerMeta = attachSimpleMolecularHammer(molRecords, vdwLines, 1.32, 'CO₂', 'C=O 雙鍵', 0x38bdf8);
+    } else if (!subliming || isAltSm) {
       latticeGroup.add(buildDashedBox(4.3, 3.6, 3.2, theme === 'dark' ? 0x38bdf8 : 0x0284c7, 0.72));
     }
     legend = [{ color: '#475569', label: 'C' }, { color: '#ef4444', label: 'O' }];
@@ -936,45 +1517,45 @@ export function buildStructureScene(engine, opts = {}) {
     }]);
   }
 
-  // Immediate shear placement so frozen captures & first frame show aligned like charges!
-  if (shear && topHalf) {
-    topHalf.position.x = shearTarget;
-  }
-
-  // Mount live 3D Glass Conductivity Bulb rig right beside crystal (y=0 rests flush on pedestal top y=-2.32!)
+  // Mount live 3D Glass Conductivity Bulb rig right beside crystal
   const bulb = createConductivityBulbRig(cond.conducts, theme, lang, microRough);
   group.add(bulb.rig);
 
   engine.setContent(group, { pedestalY: -2.45 });
-  // Register labels AFTER setContent so labels.clear() never wipes them!
   for (const args of pendingLabels) {
     engine.labels.add(...args);
   }
-  if (s.key === 'CsCl' && shear) {
-    engine.flyTo([3.8, 3.1, 12.6], [0.45, -0.1, 0]);
+  if (hammerMeta) {
+    engine.flyTo([2.4, 3.0, 14.8], [0.45, 0.55, 0]);
   } else {
     engine.flyTo([3.6, 3.0, 11.4], [0.45, -0.1, 0]);
   }
 
+  let shearOriginTime = null;
   const dummy = new THREE.Object3D();
   return {
-    update: ({ simTime, pulseTime }) => {
-      // Smooth hammer strike & brittle/malleable layer shift
-      if (topHalf) {
+    update: ({ dt = 0, simTime, pulseTime }) => {
+      if (hammerController && hammerMeta) {
+        if (dt === 0) {
+          // Frame-0 / capture showcase snapshot
+          hammerController(hammerMeta.showcaseU, pulseTime);
+        } else {
+          if (shearOriginTime === null) shearOriginTime = simTime;
+          const elapsed = Math.max(0, simTime - shearOriginTime);
+          const u = (elapsed % hammerMeta.cycleSec) / hammerMeta.cycleSec;
+          hammerController(u, pulseTime);
+        }
+      } else if (topHalf && (s.key === 'Cu' || s.key === 'graphite')) {
         if (shear && hammerRig) {
-          const cyc = (simTime * 0.72) % 2.4;
-          const strike = cyc < 0.8 ? Math.sin((cyc / 0.8) * Math.PI) : 0;
+          const cyc = (simTime * 0.85) % 2.0;
+          const strike = cyc < 1 ? Math.sin(cyc * Math.PI) : 0;
           hammerRig.rotation.z = Math.PI * 0.34 - strike * 0.56;
-          topHalf.position.x = THREE.MathUtils.lerp(topHalf.position.x, shearTarget, 0.14);
+          topHalf.position.x = shearTarget * Math.min(1, strike * 1.35);
         } else {
           topHalf.position.x = THREE.MathUtils.lerp(topHalf.position.x, shearTarget, 0.14);
         }
       }
-      if (cleavagePlane && shear) {
-        cleavagePlane.material.opacity = 0.22 + 0.16 * (0.5 + 0.5 * Math.sin(pulseTime * 3.8));
-      }
 
-      // Thermal motion: fixed vibration (solid) vs mobile drift (molten/gas)
       if (melted || isGas) {
         const amp = isGas ? 0.55 : 0.26;
         for (const n of driftNodes) {
@@ -987,7 +1568,6 @@ export function buildStructureScene(engine, opts = {}) {
         }
       }
 
-      // Drifting delocalised π or metallic e⁻ sea
       if (piElectrons) {
         for (let i = 0; i < vapourSeeds.length; i++) {
           const sItem = vapourSeeds[i];
@@ -999,7 +1579,6 @@ export function buildStructureScene(engine, opts = {}) {
         piElectrons.instanceMatrix.needsUpdate = true;
       }
 
-      // Volumetric purple I₂ vapour drift
       if (vapourGroup) {
         for (const vs of vapourSeeds) {
           vs.puff.position.y = vs.base.y + Math.sin(pulseTime * 0.9 + vs.ph) * 0.45;
@@ -1007,7 +1586,6 @@ export function buildStructureScene(engine, opts = {}) {
         }
       }
 
-      // Gentle ambient rotation for non-shearing views
       if (!shear && !melted) {
         latticeGroup.rotation.y = Math.sin(simTime * 0.22) * 0.24;
       }

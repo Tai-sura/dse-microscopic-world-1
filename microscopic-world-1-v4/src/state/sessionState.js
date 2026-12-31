@@ -37,7 +37,7 @@ export function createInitialState() {
       ethanol: false,
       reversed: false,
       // Covalent & RMM
-      molKey: 'CO',
+      molKey: 'H2O',
       rmmKey: 'CH3COOH',
       showLonePairs: true,
       showDative: true,

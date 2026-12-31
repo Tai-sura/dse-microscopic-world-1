@@ -84,6 +84,13 @@ syncHtmlLangAndTheme(state);
 const stateStack = new SessionStateStack();
 let activeSceneHandle = null;
 let lastPickTimer = 0;
+let transferAnimRafId = 0;
+function cancelTransferAnim() {
+  if (transferAnimRafId) {
+    cancelAnimationFrame(transferAnimRafId);
+    transferAnimRafId = 0;
+  }
+}
 
 // DOM refs
 const shellEl = document.getElementById('app-shell');
@@ -267,6 +274,7 @@ function rebuildScene(preserveCamera = false) {
       nonMetalSym: sc.nonMetalSym,
       transferred: sc.transferred,
       transferProgress: sc.transferProgress,
+      allShells: sc.ionicAllShells,
       cationKey: sc.cationKey,
       anionKey: sc.anionKey,
       migExp: sc.migExp,
@@ -1157,7 +1165,7 @@ function renderSidebar() {
         <div class="panel-card">
           ${renderCovalentVennSVG(mol, state.preferences.lang)}
           <div class="kpi-grid" style="margin-top:8px">
-            <div class="kpi-cell"><small>${t('立體構型', '3D Shape')}</small><b style="font-size:12px">${esc(t(mol.shapeZh, mol.shapeEn))}</b></div>
+            <div class="kpi-cell"><small>${t('3D 構型（Topic VI 預覽）', '3D Shape (Topic VI preview)')}</small><b style="font-size:12px">${esc(t(mol.shapeZh, mol.shapeEn))}</b></div>
             <div class="kpi-cell"><small>${mol.massType === 'rmm' ? t('RMM (無單位)', 'RMM (unitless)') : t('式量 (無單位)', 'Formula mass (unitless)')}</small><b>${mol.rmm.toFixed(1)}</b></div>
           </div>
           <p style="font-size:12px;line-height:1.45;margin:8px 0 0">${esc(t(mol.noteZh, mol.noteEn))}</p>
@@ -1241,7 +1249,17 @@ function renderSidebar() {
           <input id="sl-sslice" type="range" min="0" max="1" step="0.05" value="${sc.structSlice}" />
         </div>
         <div class="ctrl-row" style="flex-wrap:wrap">
-          ${['NaCl', 'CsCl', 'Cu', 'graphite'].includes(s.key) ? `<button type="button" class="ctrl-btn ${sc.structShear ? 'danger active' : ''}" id="toggle-shear">${s.key === 'graphite' ? t('滑移石墨層', 'Slide Layers') : t('3D 鐵鎚滑移 (1.0×格)', 'Hammer Shear (1.0×gap)')}</button>` : ''}
+          <button type="button" class="ctrl-btn ${sc.structShear ? 'danger active' : ''}" id="toggle-shear">${
+            s.key === 'graphite'
+              ? t('滑移石墨層', 'Slide Layers')
+              : (s.key === 'Cu'
+                ? t('3D 鐵鎚滑移（延展性）', 'Hammer Shear (Malleability)')
+                : ((s.key === 'diamond' || s.key === 'SiO2')
+                  ? t('3D 鐵鎚測試（網絡分散外力）', 'Hammer Test (Force Dispersal)')
+                  : ((s.key === 'I2' || s.key === 'CO2')
+                    ? t('3D 鐵鎚測試（克服弱范德華力）', 'Hammer Test (Weak vdW)')
+                    : t('3D 鐵鎚測試（脆裂）', 'Hammer Test (Brittle)'))))
+          }</button>
           ${['NaCl', 'CsCl', 'diamond', 'SiO2'].includes(s.key) ? `<button type="button" class="ctrl-btn ${sc.highlightUnit ? 'active' : ''}" id="toggle-hl">${t('配位／X光聚焦', 'Focus Unit / X-Ray')}</button>` : ''}
           ${s.type === 'GI' ? `<button type="button" class="ctrl-btn ${sc.forceMolten ? 'active' : ''}" id="toggle-melt">${t('一鍵熔融', 'Melt State')}</button>` : ''}
         </div>
@@ -1279,7 +1297,7 @@ function renderSidebar() {
             <table class="ref-table">
               <thead><tr><th>${t('晶體 (點擊切換)', 'Crystal (Click)')}</th><th>${t('類型', 'Type')}</th><th>m.p. / Subl.</th><th>${t('固/熔導電', 'Cond. s/l')}</th></tr></thead>
               <tbody>
-                ${Object.values(STRUCTURES).map((st) => `<tr class="clickable ${st.key === sc.structKey ? 'active-row' : ''}" data-struct-row="${st.key}"><td><b>${esc(st.key === 'diamond' ? t('金剛石 C', 'Diamond') : st.key === 'graphite' ? t('石墨 C', 'Graphite') : st.formula)}</b></td><td>${esc(st.type)}</td><td>${st.mpC}°C${st.sublimes1Atm ? '*' : ''}</td><td>${st.condSolid ? '✓' : '✗'} / ${st.condMolten ? '✓' : '✗'}</td></tr>`).join('')}
+                ${Object.values(STRUCTURES).map((st) => `<tr class="clickable ${st.key === sc.structKey ? 'active-row' : ''}" data-struct-row="${st.key}"><td><b>${esc(st.key === 'diamond' ? t('金剛石 C', 'Diamond') : st.key === 'graphite' ? t('石墨 C', 'Graphite') : st.formula)}</b></td><td>${esc(st.type)}</td><td>${st.mpC}°C${st.sublimes1Atm ? '*' : ''}</td><td>${st.condSolid ? '✓' : '✗'} / ${st.key === 'graphite' ? t('昇華', 'subl.') : (st.condMolten ? '✓' : '✗')}</td></tr>`).join('')}
               </tbody>
             </table>
           </div>
@@ -1454,6 +1472,7 @@ function bindSidebarEvents() {
     rebuildScene(); renderAllUI();
   });
   sidebarBody.querySelector('#sl-transfer')?.addEventListener('input', (e) => {
+    cancelTransferAnim();
     const val = Number(e.target.value);
     state.scientific.transferProgress = val;
     state.scientific.transferred = val >= 0.98;
@@ -1467,13 +1486,40 @@ function bindSidebarEvents() {
     rebuildScene(true);
   });
   sidebarBody.querySelector('#toggle-transfer')?.addEventListener('click', () => {
-    const next = (state.scientific.transferProgress ?? (state.scientific.transferred ? 1 : 0)) >= 0.98 ? 0 : 1;
-    state.scientific.transferProgress = next;
-    state.scientific.transferred = next >= 0.98;
-    rebuildScene(); renderAllUI();
+    cancelTransferAnim();
+    const cur = state.scientific.transferProgress ?? (state.scientific.transferred ? 1 : 0);
+    if (cur >= 0.98) {
+      state.scientific.transferProgress = 0;
+      state.scientific.transferred = false;
+      rebuildScene(); renderAllUI();
+      return;
+    }
+    const startP = cur;
+    const startMs = performance.now();
+    const durMs = Math.max(240, 950 * (1 - startP));
+    const step = (now) => {
+      const frac = Math.min(1, (now - startMs) / durMs);
+      const ease = 1 - Math.pow(1 - frac, 3);
+      const val = startP + (1 - startP) * ease;
+      state.scientific.transferProgress = val;
+      state.scientific.transferred = val >= 0.98;
+      const sl = document.getElementById('sl-transfer');
+      if (sl) sl.value = String(val);
+      const pctEl = document.getElementById('transfer-pct-val');
+      if (pctEl) pctEl.textContent = `${Math.round(val * 100)}%`;
+      rebuildScene(true);
+      if (frac < 1 && state.scientific.mode === 'ionic' && state.scientific.ionicSub === 'transfer') {
+        transferAnimRafId = requestAnimationFrame(step);
+      } else {
+        transferAnimRafId = 0;
+        renderAllUI();
+      }
+    };
+    transferAnimRafId = requestAnimationFrame(step);
   });
   sidebarBody.querySelector('#toggle-ionic-shells')?.addEventListener('click', () => {
     state.scientific.ionicAllShells = !state.scientific.ionicAllShells;
+    rebuildScene(true);
     renderAllUI();
   });
   sidebarBody.querySelector('#sel-cat')?.addEventListener('change', (e) => {
@@ -1548,7 +1594,25 @@ function bindSidebarEvents() {
   });
   sidebarBody.querySelector('#sl-sexp')?.addEventListener('input', (e) => { state.scientific.structExplode = Number(e.target.value); rebuildScene(true); });
   sidebarBody.querySelector('#sl-sslice')?.addEventListener('input', (e) => { state.scientific.structSlice = Number(e.target.value); rebuildScene(true); });
-  sidebarBody.querySelector('#toggle-shear')?.addEventListener('click', () => { state.scientific.structShear = !state.scientific.structShear; rebuildScene(); renderAllUI(); });
+  sidebarBody.querySelector('#toggle-shear')?.addEventListener('click', () => {
+    const nextShear = !state.scientific.structShear;
+    state.scientific.structShear = nextShear;
+    if (nextShear) {
+      const s = STRUCTURES[state.scientific.structKey] || STRUCTURES.NaCl;
+      if (state.scientific.structKey === 'CO2' && (state.scientific.tempC >= -78.5 || state.scientific.forceMolten)) {
+        state.scientific.tempC = -100;
+        state.scientific.forceMolten = false;
+      } else if (state.scientific.structKey === 'I2' && (state.scientific.tempC >= 114 || state.scientific.forceMolten)) {
+        state.scientific.tempC = 25;
+        state.scientific.forceMolten = false;
+      } else if ((state.scientific.structKey === 'NaCl' || state.scientific.structKey === 'CsCl') && (state.scientific.tempC >= s.mpC || state.scientific.forceMolten)) {
+        state.scientific.tempC = 25;
+        state.scientific.forceMolten = false;
+      }
+    }
+    rebuildScene();
+    renderAllUI();
+  });
   sidebarBody.querySelector('#toggle-hl')?.addEventListener('click', () => { state.scientific.highlightUnit = !state.scientific.highlightUnit; rebuildScene(); renderAllUI(); });
   sidebarBody.querySelector('#toggle-melt')?.addEventListener('click', () => { state.scientific.forceMolten = !state.scientific.forceMolten; rebuildScene(); renderAllUI(); });
 
@@ -1648,6 +1712,7 @@ function closeQuiz(silent = false) {
 }
 
 function resetAll() {
+  cancelTransferAnim();
   if (state.learning.tourActive) closeTour(true);
   if (state.learning.quizOpen) closeQuiz(true);
   const prevTheme = state.preferences.theme;
@@ -1667,6 +1732,7 @@ function resetAll() {
 // Topbar & HUD listeners
 document.querySelectorAll('.nav-pill').forEach((btn) => {
   btn.addEventListener('click', () => {
+    cancelTransferAnim();
     if (state.learning.tourActive) closeTour(true);
     if (state.learning.quizOpen) closeQuiz(true);
     state.scientific.mode = btn.dataset.mode;

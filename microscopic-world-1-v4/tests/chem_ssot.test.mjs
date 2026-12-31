@@ -263,6 +263,7 @@ test('All 118 elements Bridge Bar links resolve to valid SSOT keys', () => {
 });
 
 import { TOUR_ACTS, TOUR_CHAPTERS } from '../src/tour/guidedTour.js';
+import { renderCovalentVennSVG, renderIonicDotCrossSVG } from '../src/diagrams/diagrams2d.js';
 
 test('10-chapter bilingual story tour: 4 acts, valid SSOT cue keys, audio paths & British spelling', () => {
   assert.equal(TOUR_ACTS.length, 4);
@@ -316,6 +317,76 @@ test('10-chapter bilingual story tour: 4 acts, valid SSOT cue keys, audio paths 
     }
   }
   assert.equal(coveredModes.size, 7, 'Tour must cover all 7 Chemistry modes');
+});
+
+function parseElectronMarks(svg) {
+  const marks = [];
+  for (const m of svg.matchAll(/<circle cx="([\d.-]+)" cy="([\d.-]+)" r="3\.4"/g)) {
+    marks.push({ kind: 'dot', x: Number(m[1]), y: Number(m[2]) });
+  }
+  for (const g of svg.matchAll(/<g stroke="[^"]+" stroke-width="2"[^>]*>[\s\S]*?<line x1="([\d.-]+)" y1="([\d.-]+)" x2="([\d.-]+)" y2="([\d.-]+)"/g)) {
+    marks.push({ kind: 'cross', x: (Number(g[1]) + Number(g[3])) / 2, y: (Number(g[2]) + Number(g[4])) / 2 });
+  }
+  return marks;
+}
+
+test('All 14 covalent/dative 2D Venn SVGs have exact electron counts & CCl4/BF4 have 32 non-overlapping marks', () => {
+  const molList = Object.values(COV_MOLS);
+  assert.equal(molList.length, 14);
+  for (const mol of molList) {
+    const svg = renderCovalentVennSVG(mol, 'zh');
+    const marks = parseElectronMarks(svg);
+    const expected = 2 * (mol.bpTotal + mol.lpTotal);
+    assert.equal(marks.length, expected, `${mol.key} electron count mismatch: got ${marks.length}, expected ${expected}`);
+    for (let i = 0; i < marks.length; i++) {
+      for (let j = i + 1; j < marks.length; j++) {
+        const d = Math.hypot(marks[i].x - marks[j].x, marks[i].y - marks[j].y);
+        assert.ok(d > 2.0, `${mol.key} overlapping marks #${i} & #${j}: d=${d.toFixed(2)} px`);
+      }
+    }
+    if (mol.key === 'CCl4' || mol.key === 'BF4') {
+      assert.equal(marks.length, 32, `${mol.key} must have exactly 32 valence electrons`);
+      const crosses = marks.filter((m) => m.kind === 'cross').length;
+      const dots = marks.filter((m) => m.kind === 'dot').length;
+      assert.equal(crosses, mol.key === 'CCl4' ? 28 : 29, `${mol.key} cross count`);
+      assert.equal(dots, mol.key === 'CCl4' ? 4 : 3, `${mol.key} dot count`);
+    }
+  }
+});
+
+test('All 10 ionic dot-and-cross 2D SVGs enforce Fig 7.11 [M]+ & Fig 7.7 all-shells conservation', () => {
+  for (const ip of REF_DATA.IONIC_TRANSFER_PRESETS) {
+    const pair = computeIonicPair(ip.m, ip.nm);
+    assert.ok(pair, `Valid pair required for ${ip.label}`);
+    const outerSvg = renderIonicDotCrossSVG(pair, 'zh', false);
+    const outerMarks = parseElectronMarks(outerSvg);
+    assert.equal(outerMarks.length, 8, `${ip.label} outermost-only must have exact 8 electron marks`);
+    assert.equal(outerMarks.filter((m) => m.kind === 'dot').length, pair.cNM, `${ip.label} dot count`);
+    assert.equal(outerMarks.filter((m) => m.kind === 'cross').length, 8 - pair.cNM, `${ip.label} cross count`);
+
+    const allSvg = renderIonicDotCrossSVG(pair, 'zh', true);
+    const allMarks = parseElectronMarks(allSvg);
+    const sumM = pair.mIonShells.reduce((a, b) => a + b, 0);
+    const sumNM = pair.nmIonShells.reduce((a, b) => a + b, 0);
+    assert.equal(allMarks.length, sumM + sumNM, `${ip.label} all-shells mark count mismatch`);
+  }
+});
+
+test('Out-of-syllabus guard: zero university/AL/Elective-B jargon in shipped chemistry modules', () => {
+  const banned = /sp³|sp²|4f¹⁴|\bCmca\b|\bPa-3\b|共振模型|π 離域|π-electron/i;
+  for (const rel of [
+    '../src/chem/bondingData.js',
+    '../src/chem/elementsData.js',
+    '../src/chem/referenceData.js',
+    '../src/three/scenes/structuresScene.js',
+    '../src/diagrams/diagrams2d.js',
+  ]) {
+    const txt = fs.readFileSync(new URL(rel, import.meta.url), 'utf8');
+    const match = txt.match(banned);
+    assert.equal(match, null, `Banned out-of-syllabus term "${match?.[0]}" found in ${rel}`);
+  }
+  assert.equal(STRUCTURES.graphite.condMolten, false);
+  assert.equal(STRUCTURES.I2.solubleWater, 'slight');
 });
 
 console.log(JSON.stringify({ ok: true, testsPassed: passed }));

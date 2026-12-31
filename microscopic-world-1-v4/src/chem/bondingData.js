@@ -111,8 +111,8 @@ export const COV_MOLS = {
       { sym: 'H', x: 0.65, y: -0.65, z: -0.65, r: 0.29, col: '#f1f5f9', lp: [] },
     ],
     bonds: [{ a: 0, b: 1, order: 1 }, { a: 0, b: 2, order: 1 }, { a: 0, b: 3, order: 1 }, { a: 0, b: 4, order: 1 }],
-    noteZh: '4 對成鍵電子互相最遠排斥成正四面體 (109.5°)；鍵極性互相抵消（bond polarities cancel each other）。',
-    noteEn: '4 bond pairs repel to form a tetrahedral shape (109.5°); bond polarities cancel each other (non-polar).',
+    noteZh: '中心 C (2,4) 與 4 個 H 共用 4 對電子，形成 4 條單共價鍵，達致八隅體，無孤對電子。',
+    noteEn: 'Central C (2,4) shares 4 electron pairs with 4 H atoms to form 4 single covalent bonds (octet, 0 lone pairs).',
     venn2d: { kind: 'poly', center: 'C', centerLP: 0, ligs: [{ sym: 'H', order: 1, lp: 0 }, { sym: 'H', order: 1, lp: 0 }, { sym: 'H', order: 1, lp: 0 }, { sym: 'H', order: 1, lp: 0 }] },
   },
   CCl4: {
@@ -126,8 +126,8 @@ export const COV_MOLS = {
       { sym: 'Cl', x: 0.85, y: -0.85, z: -0.85, r: 0.46, col: '#22c55e', lp: [[1.35, -1.45, -0.75], [1.45, -0.75, -1.35], [0.75, -1.35, -1.45]] },
     ],
     bonds: [{ a: 0, b: 1, order: 1 }, { a: 0, b: 2, order: 1 }, { a: 0, b: 3, order: 1 }, { a: 0, b: 4, order: 1 }],
-    noteZh: '2D 考試電子圖必畫齊 4 個 Cl 上共 12 對孤對電子！對稱四面體令鍵極性互相抵消，屬非極性分子。',
-    noteEn: '2D exam electron diagrams MUST show all 12 lone pairs across 4 Cl atoms! Bond polarities cancel each other (non-polar).',
+    noteZh: '2D 考試電子圖必須畫齊 4 個 Cl 上共 12 對孤對電子（每個 Cl 各有 3 對孤對電子與 1 對鍵合電子對）！',
+    noteEn: '2D exam electron diagrams MUST show all 12 lone pairs across the 4 Cl atoms (3 lone pairs + 1 bond pair per Cl)!',
     venn2d: { kind: 'poly', center: 'C', centerLP: 0, ligs: [{ sym: 'Cl', order: 1, lp: 3 }, { sym: 'Cl', order: 1, lp: 3 }, { sym: 'Cl', order: 1, lp: 3 }, { sym: 'Cl', order: 1, lp: 3 }] },
   },
   CO2: {
@@ -139,8 +139,8 @@ export const COV_MOLS = {
       { sym: 'O', x: 1.16, y: 0, z: 0, r: 0.44, col: '#ef4444', lp: [[1.55, 0.68, 0], [1.55, -0.68, 0]] },
     ],
     bonds: [{ a: 0, b: 1, order: 2 }, { a: 0, b: 2, order: 2 }],
-    noteZh: '含兩條 C=O 雙鍵（線性 180°），鍵極性互相抵消（切勿寫「極性鍵互相抵消」！K01）。',
-    noteEn: 'Two C=O double bonds (linear 180°); bond polarities cancel each other (NEVER write "polar bonds cancel"! K01).',
+    noteZh: '中心 C 與 2 個 O 各共用 2 對電子形成 2 條雙共價鍵 (O=C=O)，每個 O 保留 2 對孤對電子，全部達致八隅體。',
+    noteEn: 'Central C forms two C=O double covalent bonds; each O retains 2 lone pairs so all atoms attain octets.',
     venn2d: { kind: 'poly', center: 'C', centerLP: 0, ligs: [{ sym: 'O', order: 2, lp: 2 }, { sym: 'O', order: 2, lp: 2 }] },
   },
   NH4: {
@@ -195,8 +195,8 @@ export const COV_MOLS = {
       { sym: 'O', x: 0.60, y: 0, z: 0, r: 0.44, col: '#ef4444', lp: [[1,0,0]] },
     ],
     bonds: [{ a: 0, b: 1, order: 3, dativeLast: true }],
-    noteZh: '經典配位共價鍵分子 (:C≡O:)：除 2 條普通共價鍵外，第 3 對共用電子由 O 提供予 C (O→C)，兩者皆達八隅體！',
-    noteEn: 'Classic dative molecule (:C≡O:): alongside 2 normal covalent bonds, O donates a lone pair to C (O→C) so both achieve octets.',
+    noteZh: '【延伸例題】配位共價鍵分子 (:C≡O:)：除 2 條普通共價鍵外，第 3 對共用電子由 O 提供予 C (O→C)，兩者皆達八隅體！',
+    noteEn: '[Extension example] Dative covalent molecule (:C≡O:): alongside 2 normal covalent bonds, O donates a lone pair to C (O→C) so both achieve octets.',
     venn2d: { kind: 'diatomic', a: 'C', b: 'O', aKind: 'dot', bKind: 'cross', shared: 3, aLP: 1, bLP: 1, dativeFromB: true },
   },
 };
@@ -217,8 +217,8 @@ export const POLYATOMIC_IONS = {
       { sym: 'O', x: 0.91, y: -0.52, z: 0, r: 0.40, col: '#ef4444' },
     ],
     bonds: [{ a: 0, b: 1, order: 2 }, { a: 0, b: 2, order: 1 }, { a: 0, b: 3, order: 1 }],
-    noteZh: '共振模型：3 條 N–O 鍵等長等強；第 2 週期 N 不能擴展八隅體（Lewis 結構含 1 條 N=O 雙鍵、1 條 N–O⁻ 單鍵與 1 條 N→O 配位鍵共振平均）。',
-    noteEn: 'Resonance: all 3 N–O bonds are equivalent; Period 2 N cannot expand its octet (1 N=O, 1 N–O⁻, and 1 N→O dative bond averaged).',
+    noteZh: '由 1 個 N 原子與 3 個 O 原子以共價鍵相連，整體帶 1− 電荷。',
+    noteEn: '1 N atom covalently bonded to 3 O atoms, carrying an overall 1− charge.',
   },
   NO2: {
     key: 'NO2', sym: 'NO₂⁻', nameZh: '亞硝酸根離子', nameEn: 'Nitrite ion', charge: -1,
@@ -311,8 +311,8 @@ export const POLYATOMIC_IONS = {
       { a: 1, b: 3, order: 2 }, { a: 1, b: 4, order: 2 }, { a: 1, b: 5, order: 1 },
       { a: 2, b: 6, order: 2 }, { a: 2, b: 7, order: 2 }, { a: 2, b: 8, order: 1 },
     ],
-    noteZh: '共振模型：6 條末端 Cr–O 鍵因共振而等長等強；兩端 CrO₄ 四面體共用 1 粒橋連 O 原子。',
-    noteEn: 'Resonance: all 6 terminal Cr–O bonds are equivalent by resonance; two CrO₄ tetrahedra share 1 bridging O atom.',
+    noteZh: '由 2 個 Cr 原子與 7 個 O 原子以共價鍵相連，水溶液呈橙色，整體帶 2− 電荷。',
+    noteEn: '2 Cr atoms covalently bonded to 7 O atoms; orange in aqueous solution, carrying an overall 2− charge.',
   },
   NH4: {
     key: 'NH4', sym: 'NH₄⁺', nameZh: '銨離子', nameEn: 'Ammonium ion', charge: 1,
@@ -517,13 +517,13 @@ export const STRUCTURES = {
   NaCl: {
     key: 'NaCl', type: 'GI', formula: 'NaCl', nameZh: '氯化鈉', nameEn: 'Sodium chloride',
     mpC: 801, bpC: 1413, solidBondSticksAllowed: false,
-    coordination: '6:6', unitCellLabel: 'FCC (4 Na⁺ : 4 Cl⁻)', unitCellLabelZh: '面心立方 FCC（4 Na⁺ : 4 Cl⁻）',
+    coordination: '6:6', unitCellLabel: 'Cubic ionic lattice (6:6)', unitCellLabelZh: '立方離子晶格（6:6 配位）',
     condSolid: false, condMolten: true, condAq: true, solubleWater: true,
     bondZh: '強離子鍵（異號離子間靜電引力）', bondEn: 'Strong ionic bonds (electrostatic attraction)',
-    coordZh: '面心立方交替晶格，配位數 6:6（每個 Na⁺ 被 6 個 Cl⁻ 包圍）。切勿在離子之間畫實線棒！',
-    coordEn: 'Alternating FCC lattice, 6:6 coordination (each Na⁺ surrounded by 6 Cl⁻). NO solid sticks between ions!',
-    dseCite: 'DSE 2019 1B Q2 (4 Na⁺ + 4 Cl⁻ unit cell & Avogadro constant L)',
-    dseCiteZh: 'DSE 2019 1B Q2（4 Na⁺ + 4 Cl⁻ 晶胞與亞佛加德羅常數 L）',
+    coordZh: '規則立方交替離子晶格，配位數 6:6（每個 Na⁺ 被 6 個 Cl⁻ 包圍，每個 Cl⁻ 亦被 6 個 Na⁺ 包圍；最簡化學式為 NaCl）。切勿在離子之間畫實線共價棒！',
+    coordEn: 'Regular alternating cubic ionic lattice, 6:6 coordination (each Na⁺ surrounded by 6 Cl⁻ and vice versa; formula NaCl). NO solid covalent sticks between ions!',
+    dseCite: 'DSE 2019 1B Q2 (NaCl 6:6 ionic lattice)',
+    dseCiteZh: 'DSE 2019 1B Q2（NaCl 6:6 立方離子晶格）',
     propZh: '高熔點、硬而脆（外力滑移令同號離子對齊排斥裂開）；固態不導電，熔融或水溶液含自由流動離子故導電。',
     propEn: 'High m.p., hard & brittle (shearing aligns like charges → repulsion); conducts when molten or aqueous via mobile ions.',
     solWaterZh: '易溶於水（離子—水引力克服晶格離子鍵；註：並非所有離子化合物皆溶，如 BaSO₄、AgCl、CaCO₃ 不溶）',
@@ -536,15 +536,15 @@ export const STRUCTURES = {
   CsCl: {
     key: 'CsCl', type: 'GI', formula: 'CsCl', nameZh: '氯化銫', nameEn: 'Caesium chloride',
     mpC: 645, bpC: 1297, solidBondSticksAllowed: false,
-    coordination: '8:8', unitCellLabel: 'Simple Cubic + 2-ion basis (1 Cs⁺ : 1 Cl⁻)', unitCellLabelZh: '簡單立方配雙離子基元（1 Cs⁺ : 1 Cl⁻）',
+    coordination: '8:8', unitCellLabel: 'Cubic ionic lattice (8:8, 1:1 ratio)', unitCellLabelZh: '立方離子晶格（8:8 配位，1:1 比例）',
     condSolid: false, condMolten: true, condAq: true, solubleWater: true,
     bondZh: '強離子鍵（異號離子間靜電引力）', bondEn: 'Strong ionic bonds (electrostatic attraction)',
-    coordZh: '簡單立方晶格配雙離子基元（註：非體心立方 BCC！），配位數 8:8，每個 Cs⁺ 被 8 個 Cl⁻ 包圍（DSE 2013 1B Q8）。',
-    coordEn: 'Simple cubic lattice with a 2-ion basis (NOT BCC!), 8:8 coordination — each Cs⁺ surrounded by 8 Cl⁻ (DSE 2013 1B Q8).',
+    coordZh: '規則立方離子晶格，配位數 8:8（每個 Cs⁺ 被 8 個位於立方體頂點的 Cl⁻ 包圍，每個 Cl⁻ 亦被 8 個 Cs⁺ 包圍 → 1:1 比例，化學式為 CsCl 而非 CsCl₈；切勿畫共價實棒！）。',
+    coordEn: 'Regular cubic ionic lattice, 8:8 coordination (each Cs⁺ surrounded by 8 corner Cl⁻ and vice versa → 1:1 ratio, formula CsCl, NOT CsCl₈; NO covalent sticks!).',
     dseCite: 'DSE 2013 1B Q8 (8:8 lattice & brittleness)',
     dseCiteZh: 'DSE 2013 1B Q8（8:8 晶格與脆性）',
-    propZh: '高熔點、硬而脆（沿 (110) 混合離子面滑移 1 格距使同號離子對齊相斥裂開）；熔融或水溶液含自由流動離子。',
-    propEn: 'High m.p., hard & brittle (shearing along mixed (110) plane by 1 ion step aligns like charges → repulsion); mobile ions when molten/aq.',
+    propZh: '高熔點、硬而脆（外力滑移令同號離子對齊產生強靜電排斥裂開）；熔融或水溶液含自由流動離子。',
+    propEn: 'High m.p., hard & brittle (shearing aligns like charges → strong electrostatic repulsion → cleavage); mobile ions when molten/aq.',
     solWaterZh: '易溶於水（形成自由移動的 Cs⁺(aq) 與 Cl⁻(aq)）',
     solWaterEn: 'Soluble in water (forms mobile Cs⁺(aq) and Cl⁻(aq))',
     solOrgZh: '通常不溶於非極性有機溶劑（如庚烷、CCl₄）',
@@ -555,11 +555,11 @@ export const STRUCTURES = {
   Cu: {
     key: 'Cu', type: 'GM', formula: 'Cu', nameZh: '銅', nameEn: 'Copper',
     mpC: 1085, bpC: 2562, solidBondSticksAllowed: false,
-    coordination: '12 (FCC)', unitCellLabel: 'Schematic 2-layer metallic slab (net charge = 0)', unitCellLabelZh: '電中性雙層金屬切片示意（淨電荷 = 0）',
+    coordination: 'Close-packed', unitCellLabel: 'Schematic 2-layer metallic slab (net charge = 0)', unitCellLabelZh: '電中性雙層金屬切片示意（淨電荷 = 0）',
     condSolid: true, condMolten: true, condAq: false, solubleWater: false,
     bondZh: '強金屬鍵（正金屬離子與離域電子海間靜電引力）', bondEn: 'Strong metallic bonds (electrostatic attraction between cations & delocalised e⁻)',
-    coordZh: '銅真實晶格為面心立方密排 (FCC)；此 3D 模型為電中性雙層金屬切片示意（16 Cu²⁺ + 32 離域 e⁻）。',
-    coordEn: 'Real Cu is FCC close-packed; this 3D view is a schematic electrically neutral 2-layer slab (16 Cu²⁺ + 32 delocalised e⁻).',
+    coordZh: '規則排列的正金屬離子晶格，被自由移動的離域電子海包圍（此 3D 模型為電中性雙層金屬切片示意：16 Cu²⁺ + 32 離域 e⁻）。',
+    coordEn: 'Regular lattice of positive metal ions surrounded by a sea of delocalised electrons (schematic neutral 2-layer slab: 16 Cu²⁺ + 32 delocalised e⁻).',
     dseCite: 'DSE 2025 1B Q1 (malleability — layers slide without breaking metallic bonds)',
     dseCiteZh: 'DSE 2025 1B Q1（延展性 — 離子層滑移而不斷裂金屬鍵）',
     propZh: '良好導電導熱（離域電子）、延展性極佳（受敲打時離子層滑移而不斷裂非方向性金屬鍵）。',
@@ -577,8 +577,8 @@ export const STRUCTURES = {
     coordination: '4', unitCellLabel: 'Tetrahedral 3D Network', unitCellLabelZh: '四面體 3D 網狀結構',
     condSolid: false, condMolten: false, condAq: false, solubleWater: false,
     bondZh: '強共價鍵（遍佈整個 3D 網絡）', bondEn: 'Strong covalent bonds throughout 3D network',
-    coordZh: '每個 C 與 4 個鄰近 C 以四面體 (109.5°) 強共價鍵相連；無離域電子 → 絕緣體。',
-    coordEn: 'Each C bonds tetrahedrally (109.5°) to 4 C atoms; no delocalised electrons → insulator.',
+    coordZh: '每個 C 與 4 個鄰近 C 以四面體強共價鍵連成 3D 網狀結構（繪圖須展示不少於 4 個四面體單元）；受敲擊時外力經整個 3D 共價鍵網絡分散 → 極堅硬；無離域電子 → 絕緣體。',
+    coordEn: 'Each C bonds tetrahedrally to 4 neighbouring C atoms in a 3D network (draw ≥ 4 tetrahedral units); impact force disperses across the 3D covalent network → extremely hard; no delocalised electrons → insulator.',
     dseCite: 'DSE 2024 1B Q1 (4 covalent bonds per C vs 3 in graphite)',
     dseCiteZh: 'DSE 2024 1B Q1（每 C 連 4 鍵 vs 石墨 3 鍵）',
     propZh: '極硬（用於切割鑽頭）、高熔點、不溶於水、不導電（無離域電子亦無流動離子）。',
@@ -593,11 +593,11 @@ export const STRUCTURES = {
   graphite: {
     key: 'graphite', type: 'GC', formula: 'C', nameZh: '石墨', nameEn: 'Graphite',
     mpC: 3652, bpC: 4827, solidBondSticksAllowed: true, sublimes1Atm: true,
-    coordination: '3', unitCellLabel: 'AB Staggered Hexagonal Layers', unitCellLabelZh: 'AB 錯位堆疊六角層',
-    condSolid: true, condMolten: true, condAq: false, solubleWater: false,
+    coordination: '3', unitCellLabel: 'Hexagonal layered network', unitCellLabelZh: '平面六角形層狀網絡',
+    condSolid: true, condMolten: false, condAq: false, solubleWater: false,
     bondZh: '層內強共價鍵 ＋ 層間微弱范德華力', bondEn: "Strong covalent bonds in layers + weak van der Waals' forces between layers",
-    coordZh: '真實 AB 錯位堆疊六角層（每 C 連 3 C）；第 4 粒價電子形成層間 π 離域電子雲，故沿層導電且質軟可滑動。',
-    coordEn: "AB staggered hexagonal layers (each C bonds to 3 C); 4th valence e⁻ forms delocalised π-electron sea between layers (conducts & slippery).",
+    coordZh: '平面六角形層狀結構（每個 C 只連 3 個鄰近 C）；第 4 粒最外層電子成為沿層自由移動的離域電子 (delocalised electrons) → 固態導電；層間僅靠微弱范德華力相連 → 軟滑易剝落。',
+    coordEn: "Flat hexagonal layers (each C bonds to 3 C); 4th outermost e⁻ is a delocalised electron moving along layers (conducts); layers held by weak van der Waals' forces (soft & slippery).",
     dseCite: 'DSE 2014 1B Q1 & 2024 1B Q1 (must write "delocalised electrons"!)',
     dseCiteZh: 'DSE 2014 1B Q1 及 2024 1B Q1（必寫「離域電子」！）',
     propZh: '層內極強（高熔點），層間范德華力微弱易滑動（作潤滑劑／鉛筆芯）；含離域電子可導電。',
@@ -615,8 +615,8 @@ export const STRUCTURES = {
     coordination: '4:2', unitCellLabel: 'Tetrahedral [SiO₄] Network', unitCellLabelZh: '四面體 [SiO₄] 網狀結構',
     condSolid: false, condMolten: false, condAq: false, solubleWater: false,
     bondZh: '強 Si–O 共價鍵（3D 巨型網狀）', bondEn: 'Strong Si–O covalent bonds (3D giant network)',
-    coordZh: '每個 Si（棕灰 CPK）連 4 個 O，每個 O 連 2 個 Si → 最簡比例 1:2（絕無獨立 SiO₂ 分子！）。模型註：Si–O–Si 以 180° 簡化示意（α-石英實為 ~144°）。',
-    coordEn: 'Each Si (tan/silver-blue CPK) bonds to 4 O; each O to 2 Si → ratio 1:2 (NOT discrete SiO₂ molecules!). Model note: idealised 180° Si–O–Si (α-quartz ≈ 144°).',
+    coordZh: '每個 Si 連 4 個 O，每個 O 連 2 個 Si → 最簡比例 1:2（絕無獨立 SiO₂ 分子！）。外力經整個 3D 強 Si–O 共價鍵網絡分散 → 非常堅硬。',
+    coordEn: 'Each Si bonds to 4 O and each O bonds to 2 Si → simplest ratio 1:2 (NOT discrete SiO₂ molecules!). Impact force disperses through the strong 3D Si–O covalent network → very hard.',
     dseCite: 'DSE 2020 1A Q2 (68%) & 2021 1B Q3',
     dseCiteZh: 'DSE 2020 1A Q2 (68%) 及 2021 1B Q3',
     propZh: '熔點極高（1713°C；沸點 2950°C）、堅硬、不溶於水、不導電。',
@@ -631,11 +631,11 @@ export const STRUCTURES = {
   I2: {
     key: 'I2', type: 'SM', formula: 'I₂', nameZh: '碘', nameEn: 'Iodine',
     mpC: 114, bpC: 184, solidBondSticksAllowed: false,
-    coordination: 'diatomic', unitCellLabel: '8-molecule corner schematic (real: orthorhombic Cmca)', unitCellLabelZh: '8 分子簡化示意（真實：正交晶系 Cmca）',
-    condSolid: false, condMolten: false, condAq: false, solubleWater: false,
+    coordination: 'diatomic', unitCellLabel: '8-molecule simple molecular schematic', unitCellLabelZh: '8 分子簡單分子晶格示意',
+    condSolid: false, condMolten: false, condAq: false, solubleWater: 'slight',
     bondZh: "分子內 I–I 共價鍵；分子間微弱范德華力", bondEn: "Intramolecular I–I covalent; weak intermolecular van der Waals' forces",
-    coordZh: '固體碘 I₂(s) 常溫為「黑色」具金屬光澤晶體；受熱昇華／沸騰成「紫色」蒸氣（只克服分子間弱范德華力，不斷 I–I 共價鍵！）。註：真實 I₂ 屬正交晶系 Cmca，圖示 8 分子簡化示意。',
-    coordEn: "Solid I₂(s) is a BLACK lustrous solid at r.t.p.; forms PURPLE vapour on heating/subliming (overcomes weak van der Waals' forces, NOT I–I bonds!). Real I₂ is orthorhombic Cmca; 8-molecule corner schematic.",
+    coordZh: "固體碘 I₂(s) 常溫為「黑色」具金屬光澤晶體，質地易碎（受敲擊或加熱時只需克服分子間弱范德華力，分子內強 I–I 共價鍵完好不斷！）；受熱產生「紫色」蒸氣。",
+    coordEn: "Solid I₂(s) is a BLACK lustrous solid at r.t.p., brittle on impact (striking or heating only overcomes weak intermolecular van der Waals' forces while strong I–I covalent bonds stay intact!); produces PURPLE vapour when heated.",
     dseCite: 'HKDSE 核心考點：固體 I₂(s) 黑色晶體 vs 紫色蒸氣',
     dseCiteZh: 'HKDSE 核心考點：固體 I₂(s) 黑色晶體 vs 紫色蒸氣',
     propZh: '易昇華（m.p. 114°C、b.p. 184°C）、微溶於水（棕色溶液）、易溶於非極性溶劑（紫紅色）；不導電。',
@@ -650,11 +650,11 @@ export const STRUCTURES = {
   CO2: {
     key: 'CO2', type: 'SM', formula: 'CO₂', nameZh: '乾冰（二氧化碳）', nameEn: 'Dry ice (Carbon dioxide)',
     mpC: -78.5, bpC: -56.6, solidBondSticksAllowed: false, sublimes1Atm: true,
-    coordination: 'linear', unitCellLabel: '8-molecule cubic schematic (real: Pa-3)', unitCellLabelZh: '8 分子立方簡化示意（真實：Pa-3）',
+    coordination: 'linear', unitCellLabel: '8-molecule simple molecular schematic', unitCellLabelZh: '8 分子簡單分子晶格示意',
     condSolid: false, condMolten: false, condAq: false, solubleWater: true,
     bondZh: "分子內強 C=O 雙鍵；分子間微弱范德華力", bondEn: "Strong intramolecular C=O double bonds; weak intermolecular van der Waals' forces",
-    coordZh: '真實立方 Pa-3 分子晶格，分子間僅以微弱范德華力相吸（圖示 8 分子簡化示意；晶胞虛線框絕非化學鍵！）。',
-    coordEn: "Cubic Pa-3 molecular lattice held solely by weak van der Waals' forces (8-molecule schematic; dashed cell box is NOT a bond!).",
+    coordZh: "分子間僅以微弱范德華力相吸（圖示 8 分子簡化示意；虛線框絕非化學鍵！）。受敲擊或昇華時只需克服弱范德華力，分子內強 C=O 共價鍵完好不斷！",
+    coordEn: "Discrete CO₂ molecules held solely by weak van der Waals' forces (8-molecule schematic; dashed box is NOT a bond!). Impact or sublimation only overcomes weak van der Waals' forces — strong C=O covalent bonds stay intact!",
     dseCite: 'DSE 2018 1A Q5 (80%) quartz vs dry ice hardness',
     dseCiteZh: 'DSE 2018 1A Q5 (80%) 石英與乾冰硬度比較',
     propZh: '1 atm 下直接昇華（−78.5°C；三相點 −56.6°C @ 5.1 atm）、不導電；昇華時絕不斷裂 C=O 共價鍵！',
@@ -676,7 +676,7 @@ export const DEDUCE_CASES = [
   { key: 'Cu', chipZh: 'Cu', chipEn: 'Cu', nameZh: '銅 Cu', nameEn: 'Copper (Cu)', mpC: 1085, bpC: 2562, solidCond: true, moltenCond: true, aqCond: false, solWater: false, isMetal: true, expect: 'GM', specimen: 'Cu' },
   { key: 'Al', chipZh: '未知物 Q (Al)', chipEn: 'Unknown Q (Al)', nameZh: '鋁 Al（未知物 Q）', nameEn: 'Aluminium Al (Unknown Q)', mpC: 660, bpC: 2470, solidCond: true, moltenCond: true, aqCond: false, solWater: false, isMetal: true, expect: 'GM', specimen: 'Cu', noteZh: '高熔點 (660°C) 且固態／熔融態皆導電（具延展性，非石墨）→ 巨型金屬結構！', noteEn: 'High m.p. (660°C), conducts when solid & molten (malleable, not graphite) → Giant metallic structure!' },
   { key: 'Hg', chipZh: 'Hg', chipEn: 'Hg', nameZh: '汞 Hg（例外：液態金屬！）', nameEn: 'Mercury Hg (Exception: liquid metal!)', mpC: -39, bpC: 357, solidCond: true, moltenCond: true, aqCond: false, solWater: false, isMetal: true, expect: 'GM', specimen: 'Cu', isException: 'Hg', noteZh: '高頻例外：常溫液態 (m.p. −39°C)，但固／液態均靠離域電子強導電 → 屬巨型金屬結構！', noteEn: 'Classic exception: liquid at r.t.p. (−39°C), yet conducts via delocalised e⁻ → Giant metallic structure!' },
-  { key: 'graphite', chipZh: '石墨', chipEn: 'Graphite', nameZh: '石墨 Graphite（例外：導電非金屬！）', nameEn: 'Graphite (Exception: conducting non-metal!)', mpC: 3652, bpC: 4827, solidCond: true, moltenCond: true, aqCond: false, solWater: false, isMetal: false, expect: 'GC', specimen: 'graphite', isException: 'graphite', noteZh: '高頻例外：固態可導電但屬非金屬碳（非金屬！），具有離域電子 → 屬巨型共價結構。', noteEn: 'Classic exception: conducts electricity as a solid yet is non-metallic carbon → Giant covalent structure!' },
+  { key: 'graphite', chipZh: '石墨', chipEn: 'Graphite', nameZh: '石墨 Graphite（例外：導電非金屬！）', nameEn: 'Graphite (Exception: conducting non-metal!)', mpC: 3652, bpC: 4827, solidCond: true, moltenCond: false, aqCond: false, solWater: false, isMetal: false, expect: 'GC', specimen: 'graphite', isException: 'graphite', noteZh: '高頻例外：固態可導電但屬非金屬碳（非金屬！），具有離域電子 → 屬巨型共價結構（1 atm 下高溫昇華）。', noteEn: 'Classic exception: conducts electricity as a solid yet is non-metallic carbon → Giant covalent structure (sublimes at 1 atm).' },
   { key: 'hBN', chipZh: 'h-BN', chipEn: 'h-BN', sublimes1Atm: true, nameZh: '六方氮化硼 h-BN（DSE 2020 1B Q3b(iii)）', nameEn: 'Hexagonal BN (h-BN, DSE 2020 1B Q3b(iii))', mpC: 2973, bpC: 2973, solidCond: false, moltenCond: false, aqCond: false, solWater: false, isMetal: false, expect: 'GC', specimen: 'graphite', noteZh: 'DSE 2020 1B Q3(b)(iii) 考的是「類石墨層狀」六方氮化硼 h-BN（絕緣體！約 2973°C 昇華）；立方氮化硼 c-BN 才是類金剛石超硬結構。', noteEn: 'DSE 2020 1B Q3(b)(iii) tested graphite-like layered h-BN (insulator! Sublimes ≈ 2973°C). Cubic c-BN is the diamond-like polymorph.' },
   { key: 'I2', chipZh: '未知物 P (I₂)', chipEn: 'Unknown P (I₂)', nameZh: '碘 I₂（未知物 P）', nameEn: 'Iodine I₂ (Unknown P)', mpC: 114, bpC: 184, solidCond: false, moltenCond: false, aqCond: false, solWater: false, isMetal: false, expect: 'SM', specimen: 'I2', noteZh: "低熔點 (114°C) 及低沸點 (184°C)，固／液態均不導電 → 只需克服分子間弱范德華力 → 簡單分子結構！", noteEn: "Low m.p. (114°C) & b.p. (184°C), non-conductor solid & liquid → weak van der Waals' forces → Simple molecular structure!" },
   { key: 'glucose', chipZh: '葡萄糖', chipEn: 'Glucose', nameZh: '葡萄糖 / 未知物 X（DSE 2021 1A Q1）', nameEn: 'Glucose / Solid X (DSE 2021 1A Q1)', mpC: 146, bpC: null, decomposes: true, solidCond: false, moltenCond: false, aqCond: false, solWater: true, isMetal: false, expect: 'SM', specimen: 'CO2', noteZh: 'DSE 2021 1A Q1 (60%)：m.p. 146°C（受熱分解焦化，無常壓沸點）、溶於水但不導電 → 簡單分子結構（非離子！）。', noteEn: 'DSE 2021 1A Q1 (60%): m.p. 146°C (decomposes on further heating, no normal b.p.), soluble non-conductor → Simple molecular structure!' },
@@ -686,19 +686,19 @@ export const DEDUCE_CASES = [
 // P1–P8 POE Teaching Presets (Predict → Manipulate → Observe → Explain → Apply)
 export const POE_PRESETS = [
   { id: 'P1', tag: 'P1 Baseline', titleZh: 'Na 原子基準', titleEn: 'Na Atom Baseline', mode: 'atoms', el: 'Na', predictZh: '預測：Na (Z=11) 電子排布及離子電荷？', predictEn: 'Predict: Na (Z=11) shells & ion charge?' },
-  { id: 'P2', tag: 'P2 Contrast', titleZh: 'NaCl vs CsCl', titleEn: 'NaCl vs CsCl (6:6 vs 8:8)', mode: 'structures', struct: 'CsCl', predictZh: '預測：CsCl 係咪體心立方 BCC？', predictEn: 'Predict: Is CsCl a BCC unit cell?' },
+  { id: 'P2', tag: 'P2 Contrast', titleZh: 'NaCl vs CsCl', titleEn: 'NaCl vs CsCl (6:6 vs 8:8)', mode: 'structures', struct: 'CsCl', predictZh: '預測：CsCl 每個 Cs⁺ 被 8 個 Cl⁻ 包圍，點解化學式係 CsCl 而非 CsCl₈？', predictEn: 'Predict: Each Cs⁺ is surrounded by 8 Cl⁻ — why is the formula CsCl, not CsCl₈?' },
   { id: 'P3', tag: 'P3 Misconception', titleZh: 'Pb 與 Pb²⁺ 層數', titleEn: 'Pb vs Pb²⁺ 6 Shells Trap', mode: 'atoms', el: 'Pb', predictZh: '預測：Pb 變 Pb²⁺ 會唔會少一層電子殼？', predictEn: 'Predict: Does Pb → Pb²⁺ lose an occupied shell?' },
   { id: 'P4', tag: 'P4 Boundary', titleZh: '碘固態→紫蒸氣', titleEn: 'I₂(s) Black → Purple Vapour', mode: 'structures', struct: 'I2', temp: 200, predictZh: '預測：I₂ 加熱超過 114°C／沸騰 184°C 斷乜嘢力？', predictEn: 'Predict: Which forces break on heating/boiling I₂?' },
   { id: 'P5', tag: 'P5 Reverse', titleZh: '2016 離子遷移', titleEn: 'Fe²⁺ + Fe(CN)₆³⁻ Migration', mode: 'ionic', ionicSub: 'migration', migExp: 'FeK3FeCN6', predictZh: '預測：反轉正負極後中央仲會唔會變藍？', predictEn: 'Predict: If polarity reverses, does blue form?' },
-  { id: 'P6', tag: 'P6 Exam App', titleZh: 'CO 配位共價鍵', titleEn: 'CO Dative Covalent Bond', mode: 'covalent', mol: 'CO', predictZh: '預測：CO 入面邊粒原子捐出孤對電子？', predictEn: 'Predict: Which atom donates the lone pair in CO?' },
-  { id: 'P7', tag: 'P7 Cross-Topic', titleZh: '石墨 AB 層與導電', titleEn: 'Graphite Layers & π-e⁻', mode: 'structures', struct: 'graphite', predictZh: '預測：石墨點解又軟又導電？寫咩得分字？', predictEn: 'Predict: Exact HKEAA keyword for graphite conductivity?' },
+  { id: 'P6', tag: 'P6 Exam App', titleZh: 'NH₄⁺ 配位共價鍵', titleEn: 'NH₄⁺ Dative Covalent Bond', mode: 'covalent', mol: 'NH4', predictZh: '預測：NH₃ 邊對電子提供予 H⁺？成形後 4 條鍵等唔等效？', predictEn: 'Predict: Which electrons does NH₃ donate to H⁺? Are all 4 bonds identical?' },
+  { id: 'P7', tag: 'P7 Cross-Topic', titleZh: '石墨層狀與離域電子', titleEn: 'Graphite Layers & Delocalised e⁻', mode: 'structures', struct: 'graphite', predictZh: '預測：石墨點解又軟又導電？寫咩得分字？', predictEn: 'Predict: Exact HKEAA keyword for graphite conductivity?' },
   { id: 'P8', tag: 'P8 Overview', titleZh: '結構推斷例外', titleEn: 'Hg & Graphite Exceptions', mode: 'structures', struct: 'NaCl', showDeduce: true, predictZh: '預測：常溫液態導電體 Hg 屬咩結構？', predictEn: 'Predict: What structure does liquid conductor Hg have?' },
 ];
 
 export const CLICK_QUIZ = [
   { qZh: '【點擊週期表】請點選電子排布為 2, 8, 7 的鹵素元素。', qEn: '[Click PT] Click the halogen with electronic arrangement 2, 8, 7.', ans: 'Cl', expZh: 'Cl (Z=17) 有 3 個電子層 (第 3 週期) 及 7 粒最外層電子 (第 VII 族)：2, 8, 7。', expEn: 'Cl (Z=17) has 3 shells (Period 3) and 7 outermost e⁻ (Group VII): 2, 8, 7.' },
   { qZh: '【點擊週期表】請點選位於第 3 週期的類金屬，具有巨型共價結構與半導體特性。', qEn: '[Click PT] Click the Period 3 metalloid with a giant covalent structure.', ans: 'Si', expZh: '矽 Si (Z=14) 位於第 3 週期第 IV 族，是典型類金屬與半導體。', expEn: 'Silicon Si (Z=14) is the Period 3 Group IV metalloid.' },
-  { qZh: '【點擊週期表】哪一種第 2 週期元素可形成金剛石與石墨兩種同素異形體？', qEn: '[Click PT] Which Period 2 element forms both diamond and graphite?', ans: 'C', expZh: '碳 C (2, 4) 可形成四面體金剛石與 AB 層狀導電石墨。', expEn: 'Carbon C (2, 4) forms diamond and graphite.' },
+  { qZh: '【點擊週期表】哪一種第 2 週期元素可形成金剛石與石墨兩種同素異形體？', qEn: '[Click PT] Which Period 2 element forms both diamond and graphite?', ans: 'C', expZh: '碳 C (2, 4) 可形成四面體金剛石與平面六角層狀導電石墨。', expEn: 'Carbon C (2, 4) forms diamond and layered graphite.' },
   { qZh: '【點擊週期表】請點選形成 2+ 離子且燃燒生成高熔點白色離子固體的第 3 週期鹼土金屬。', qEn: '[Click PT] Click the Period 3 alkaline earth metal that forms a 2+ ion.', ans: 'Mg', expZh: '鎂 Mg (2, 8, 2) 屬第 II 族第 3 週期，失去 2 粒電子形成 Mg²⁺。', expEn: 'Mg (2, 8, 2) is Group II Period 3, losing 2 e⁻ to form Mg²⁺.' },
   { qZh: '【點擊週期表】請點選第 2 週期的貴氣體，最外層具穩定八隅體。', qEn: '[Click PT] Click the Period 2 noble gas with a stable octet.', ans: 'Ne', expZh: '氖 Ne (2, 8) 屬第 0 族，為單原子氣體，極不活潑。', expEn: 'Neon Ne (2, 8) is a Group 0 monatomic gas with a full octet.' },
   { qZh: '【點擊週期表】哪種第 2 週期非金屬元素以雙原子三鍵 (X≡X) 存在？', qEn: '[Click PT] Which Period 2 non-metal forms a diatomic molecule with a triple bond?', ans: 'N', expZh: '氮 N (2, 5) 共用 3 對電子形成 N≡N 三共價鍵。', expEn: 'Nitrogen N (2, 5) shares 3 pairs to form N≡N.' },
@@ -722,13 +722,13 @@ export const MCQ_QUIZ = [
     qEn: '[DSE 2016 1A Q20 · 38% Killer] About Pb atom and Pb²⁺ ion: (1) Pb²⁺ → Pb is reduction (2) Same number of protons (3) Same number of occupied electron shells.',
     optsZh: ['只有 (1) 和 (2)', '只有 (1) 和 (3)', '只有 (2) 和 (3)', '(1)、(2) 和 (3) 全正確'],
     optsEn: ['(1) and (2) only', '(1) and (3) only', '(2) and (3) only', '(1), (2) and (3)'],
-    ans: 3, expZh: '47% 考生錯選 A！實況：Pb 為 [Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²（2,8,18,32,18,4），失 2 粒電子變 Pb²⁺（2,8,18,32,18,2），兩者均佔據 6 層電子殼！', expEn: '47% wrongly chose A! Pb is [Xe] 4f¹⁴ 5d¹⁰ 6s² 6p² (6 shells); Pb²⁺ leaves 2 e⁻ in shell 6 — BOTH have 6 occupied shells!'
+    ans: 3, expZh: '47% 考生錯選 A！實況：Pb 的電子排布為 2, 8, 18, 32, 18, 4，失去最外層 2 粒電子變成 Pb²⁺（2, 8, 18, 32, 18, 2），兩者均佔據 6 層電子殼！', expEn: '47% wrongly chose A! Pb has arrangement 2, 8, 18, 32, 18, 4 and loses 2 outermost e⁻ to form Pb²⁺ (2, 8, 18, 32, 18, 2) — BOTH have 6 occupied shells!'
   },
   {
     qZh: '固體碘 I₂(s) 昇華成為 I₂(g) 時，被克服的是什麼力？',
     qEn: "When solid iodine I₂(s) sublimes to I₂(g), which forces are overcome?",
-    optsZh: ['I–I 強共價鍵', "分子間微弱的范德華力 (van der Waals' forces)", '離子鍵', '氫鍵'],
-    optsEn: ['Strong I–I covalent bonds', "Weak van der Waals' forces between molecules", 'Ionic bonds', 'Hydrogen bonds'],
+    optsZh: ['I–I 強共價鍵', "分子間微弱的范德華力 (van der Waals' forces)", '離子鍵', '金屬鍵'],
+    optsEn: ['Strong I–I covalent bonds', "Weak van der Waals' forces between molecules", 'Ionic bonds', 'Metallic bonds'],
     ans: 1, expZh: '簡單分子物質熔沸／昇華時只克服分子間微弱范德華力，絕不斷裂分子內的強共價鍵！', expEn: "Simple molecular sublimation overcomes weak van der Waals' forces, NEVER covalent bonds inside I₂."
   },
   {
@@ -748,9 +748,9 @@ export const MCQ_QUIZ = [
   {
     qZh: '【DSE 2013 1B Q8】在氯化銫 (CsCl) 與氯化鈉 (NaCl) 晶格中，陽離子周圍分別有幾多個 Cl⁻？',
     qEn: '[DSE 2013 1B Q8] In CsCl and NaCl lattices, how many Cl⁻ ions surround each cation?',
-    optsZh: ['CsCl: 8；NaCl: 6（CsCl 屬簡單立方配雙離子基元）', 'CsCl: 6；NaCl: 8', '兩者皆為 4', '兩者皆為 12'],
-    optsEn: ['CsCl: 8; NaCl: 6 (CsCl is simple cubic + 2-ion basis)', 'CsCl: 6; NaCl: 8', 'Both 4', 'Both 12'],
-    ans: 0, expZh: 'CsCl 為 8:8（註：不是 BCC！）；NaCl 為 6:6（FCC 交替晶格）。', expEn: 'CsCl is 8:8 (NOT BCC!); NaCl is 6:6 (alternating FCC).'
+    optsZh: ['CsCl: 8；NaCl: 6（最簡化學式均為 1:1）', 'CsCl: 6；NaCl: 8', '兩者皆為 4', '兩者皆為 12'],
+    optsEn: ['CsCl: 8; NaCl: 6 (simplest ratio is 1:1 in both)', 'CsCl: 6; NaCl: 8', 'Both 4', 'Both 12'],
+    ans: 0, expZh: 'CsCl 為 8:8 立方離子晶格（每個 Cl⁻ 亦被 8 個 Cs⁺ 包圍 → 1:1）；NaCl 為 6:6 立方離子晶格（最簡式 NaCl）。', expEn: 'CsCl is an 8:8 cubic ionic lattice (each Cl⁻ is also surrounded by 8 Cs⁺ → 1:1); NaCl is a 6:6 cubic ionic lattice (formula NaCl).'
   },
   {
     qZh: '為何固態 NaCl 不導電，而熔融 NaCl(l) 可以導電？',
@@ -851,11 +851,11 @@ export const MCQ_QUIZ = [
     ans: 2, expZh: '10×0.20 + 11×0.80 = 10.8（無單位！切勿選 D）。', expEn: '10×0.20 + 11×0.80 = 10.8 (unitless — NOT option D!).'
   },
   {
-    qZh: '解釋 CO₂ 為何是非極性分子，哪句為 HKEAA 滿分寫法？（K01）',
-    qEn: 'Which is the full-mark HKEAA phrasing for why CO₂ is non-polar? (K01)',
-    optsZh: ['CO₂ 不含極性鍵', '極性鍵互相抵消 (polar bonds cancel each other)', '兩條 C=O 鍵的鍵極性互相抵消 (bond polarities cancel each other)', '分子質量很大'], // trap distractor
-    optsEn: ['CO₂ has no polar bonds', 'The polar bonds cancel each other', 'The bond polarities of the two C=O bonds cancel each other', 'It has high molecular mass'], // trap distractor
-    ans: 2, expZh: 'K01 必背紅線（2022–2026 連考 5 屆！）：必須寫「鍵極性互相抵消 (bond polarities cancel each other)」。', expEn: 'K01 (tested 2022–2026!): MUST write "bond polarities cancel each other", NOT "polar bonds cancel".'
+    qZh: '【Ch. 8 電子圖】在四氯化碳 (CCl₄) 分子的電子圖中，共含有多少對共用電子對（成鍵電子對）及多少對孤電子對？',
+    qEn: '[Ch. 8 Electron Diagram] How many bond pairs and lone pairs of electrons are present in one CCl₄ molecule?',
+    optsZh: ['4 對共用電子對、0 對孤電子對', '4 對共用電子對、4 對孤電子對', '4 對共用電子對、12 對孤電子對', '8 對共用電子對、8 對孤電子對'],
+    optsEn: ['4 bond pairs, 0 lone pairs', '4 bond pairs, 4 lone pairs', '4 bond pairs, 12 lone pairs', '8 bond pairs, 8 lone pairs'],
+    ans: 2, expZh: 'C (2,4) 與 4 個 Cl (2,8,7) 各共用 1 對電子（共 4 對共用電子對）；每個 Cl 仍保留 3 對孤電子對，4 × 3 = 12 對孤電子對（考試必須畫齊！）。', expEn: 'C (2,4) shares 1 pair with each of the 4 Cl (2,8,7) atoms (4 bond pairs); each Cl keeps 3 lone pairs, giving 4 × 3 = 12 lone pairs (MUST draw all in exams!).'
   },
   {
     qZh: '以下哪種物質全由非金屬元素組成，卻屬離子化合物？',
@@ -865,11 +865,11 @@ export const MCQ_QUIZ = [
     ans: 1, expZh: 'NH₄NO₃ 由 NH₄⁺ 與 NO₃⁻ 離子構成（DSE 2014 1A Q2，75%），為經典離子化合物例外！', expEn: 'NH₄NO₃ contains NH₄⁺ and NO₃⁻ ions (DSE 2014 1A Q2, 75%)!'
   },
   {
-    qZh: '比較不同非極性簡單分子的范德華力強弱時，應歸因於：',
-    qEn: "Differences in van der Waals' forces between simple molecules are attributed to:",
-    optsZh: ['分子質量較大', '分子大小／電子雲大小較大 (molecular size)', '共價鍵數目較多', '原子序數總和為偶數'],
-    optsEn: ['Larger molecular mass', 'Larger molecular size / electron cloud size', 'More covalent bonds', 'Even atomic number sum'],
-    ans: 1, expZh: 'K02 紅線：必須寫分子大小 (molecular size)／電子雲大小，切勿只寫 molecular mass！', expEn: 'K02: MUST cite molecular size / electron cloud size (NOT molecular mass).'
+    qZh: '【Ch. 9 結構比較】常溫下二氧化碳 (CO₂) 是氣體，而二氧化矽 (SiO₂) 是高熔點固體，最準確的解釋為：',
+    qEn: '[Ch. 9 Structure Comparison] Why is CO₂ a gas at r.t.p., whereas SiO₂ is a high-melting-point solid?',
+    optsZh: ['C=O 雙鍵比 Si–O 單鍵弱得多', "CO₂ 為簡單分子結構（分子間僅弱范德華力）；SiO₂ 為巨型共價結構（遍佈強 Si–O 共價鍵）", 'SiO₂ 由離子組成，具強離子鍵', 'CO₂ 不含任何共價鍵'],
+    optsEn: ['C=O double bonds are much weaker than Si–O single bonds', "CO₂ is simple molecular (weak van der Waals' forces between molecules); SiO₂ is giant covalent (strong Si–O covalent bonds throughout)", 'SiO₂ consists of ions held by strong ionic bonds', 'CO₂ contains no covalent bonds'],
+    ans: 1, expZh: "CO₂ 分子內 C=O 鍵本身很強，但熔沸只需克服分子間微弱范德華力；SiO₂ 無獨立分子，熔化必須破壞整個 3D 網絡中大量強 Si–O 共價鍵！", expEn: "C=O bonds inside CO₂ are strong, yet boiling only overcomes weak intermolecular van der Waals' forces; SiO₂ has no discrete molecules, so melting requires breaking many strong Si–O covalent bonds throughout the network!"
   },
   {
     qZh: 'Ar (RAM 40.0) 排在 K (RAM 39.1) 之前，且鈹 (Be) 與氯形成什麼類型化合物？',

@@ -73,6 +73,7 @@ export function buildIonicScene(engine, opts = {}) {
     nonMetalSym = 'Cl',
     transferred = false,
     transferProgress = null,
+    allShells = false,
     cationKey = 'K',
     anionKey = 'Cr2O7',
     migExp = 'KMnO4',
@@ -104,27 +105,29 @@ export function buildIonicScene(engine, opts = {}) {
     }
 
     const total = pair.nM + pair.nNM;
-    const spacing = total > 3 ? 2.3 : 2.9;
+    const spacing = allShells ? (total > 3 ? 3.1 : 3.65) : (total > 3 ? 2.55 : 3.1);
     const ions = [];
     const arcs = [];
+    const eSources = [];
+    const eTargets = [];
 
     // Place cations left, anions right
     const placements = [];
     for (let i = 0; i < pair.nM; i++) {
-      const y = (i - (pair.nM - 1) / 2) * 1.9;
+      const y = (i - (pair.nM - 1) / 2) * (allShells ? 2.15 : 1.9);
       placements.push({ kind: 'cat', x: -spacing * 0.58, y, z: 0 });
     }
     for (let j = 0; j < pair.nNM; j++) {
-      const y = (j - (pair.nNM - 1) / 2) * 1.75;
+      const y = (j - (pair.nNM - 1) / 2) * (allShells ? 2.0 : 1.75);
       placements.push({ kind: 'an', x: spacing * 0.58, y, z: 0 });
     }
 
-    // Visual radius smoothly interpolates r(parent) -> r(ion) enforcing r(cation) < r(parent) & r(anion) > r(parent)
-    const pmScale = 0.0046;
+    // Visual radius smoothly interpolates r(parent) -> r(ion) enforcing cation shrink / anion expand
+    const pmScale = 0.0044;
     const catPm = THREE.MathUtils.lerp(pair.m.atomicRadiusPm, pair.mIonRadiusPm, p);
     const anPm = THREE.MathUtils.lerp(pair.nm.atomicRadiusPm, pair.nmIonRadiusPm, p);
-    const catR = THREE.MathUtils.clamp(catPm * pmScale, 0.36, 0.92);
-    const anR = THREE.MathUtils.clamp(anPm * pmScale, 0.42, 1.02);
+    const catR = THREE.MathUtils.clamp(catPm * pmScale, 0.36, 0.86);
+    const anR = THREE.MathUtils.clamp(anPm * pmScale, 0.42, 0.94);
 
     const catMat = new THREE.MeshPhysicalMaterial({
       color: 0xf97316,
@@ -146,111 +149,246 @@ export function buildIonicScene(engine, opts = {}) {
       emissiveIntensity: 1.25,
       roughness: 0.15,
     });
-    const eGeo = new THREE.SphereGeometry(0.095, 18, 14);
+    const anElectronMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0ea5e9,
+      emissiveIntensity: 0.95,
+      roughness: 0.15,
+    });
+    const eGeo = new THREE.SphereGeometry(0.09, 18, 14);
     const shellMat = new THREE.MeshBasicMaterial({
       color: theme === 'dark' ? 0x94a3b8 : 0x475569,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.52,
     });
+    const innerShellMat = new THREE.MeshBasicMaterial({
+      color: theme === 'dark' ? 0x64748b : 0x64748b,
+      transparent: true,
+      opacity: 0.42,
+    });
+    const outerFadeMat = new THREE.MeshBasicMaterial({
+      color: 0xf59e0b,
+      transparent: true,
+      opacity: Math.max(0, 0.55 * (1 - p)),
+    });
+    const slotRingMat = new THREE.MeshBasicMaterial({
+      color: 0xf43f5e,
+      transparent: true,
+      opacity: Math.max(0, 0.65 * (1 - p / 0.92)),
+    });
+    const slotGeo = new THREE.TorusGeometry(0.115, 0.016, 10, 24);
 
-    const anElectronMat = new THREE.MeshStandardMaterial({
-      color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.9, roughness: 0.15,
-    });
+    // Textbook N/E/S/W cardinal paired slots for non-metal outermost octet
+    const getOuterSlots = (cNM) => {
+      const N = Math.PI / 2;
+      const E = 0;
+      const S = -Math.PI / 2;
+      const W = Math.PI;
+      const pairAngs = (a) => [a - 0.13, a + 0.13];
+      const groups = [];
+      if (cNM === 1) {
+        groups.push({ angs: pairAngs(N), kinds: ['x', 'x'] });
+        groups.push({ angs: pairAngs(E), kinds: ['x', 'x'] });
+        groups.push({ angs: pairAngs(S), kinds: ['x', 'x'] });
+        groups.push({ angs: pairAngs(W), kinds: ['x', 'slot'] });
+      } else if (cNM === 2) {
+        groups.push({ angs: pairAngs(N), kinds: ['x', 'x'] });
+        groups.push({ angs: pairAngs(S), kinds: ['x', 'x'] });
+        groups.push({ angs: pairAngs(W), kinds: ['x', 'slot'] });
+        groups.push({ angs: pairAngs(E), kinds: ['x', 'slot'] });
+      } else {
+        groups.push({ angs: pairAngs(E), kinds: ['x', 'x'] });
+        groups.push({ angs: pairAngs(N), kinds: ['x', 'slot'] });
+        groups.push({ angs: pairAngs(W), kinds: ['x', 'slot'] });
+        groups.push({ angs: pairAngs(S), kinds: ['x', 'slot'] });
+      }
+      return groups;
+    };
+
+    const addInnerShells = (holder, shellsArr, baseR, maxOuterOffset, eColorMat) => {
+      const nIn = shellsArr.length;
+      if (nIn <= 0) return null;
+      const pivot = new THREE.Group();
+      shellsArr.forEach((cnt, sIdx) => {
+        const r = nIn === 1
+          ? baseR + maxOuterOffset * 0.55
+          : baseR + 0.14 + (sIdx / (nIn - 1)) * (maxOuterOffset - 0.24);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.012, 10, 48), innerShellMat);
+        holder.add(ring);
+        const eSmallGeo = new THREE.SphereGeometry(0.068, 14, 10);
+        for (let k = 0; k < cnt; k++) {
+          const ang = (sIdx === 0 && cnt === 2)
+            ? (Math.PI / 2 + (k === 0 ? -0.15 : 0.15))
+            : (Math.PI / 2 + (k / cnt) * Math.PI * 2);
+          const em = new THREE.Mesh(eSmallGeo, eColorMat);
+          em.position.set(Math.cos(ang) * r, Math.sin(ang) * r, 0);
+          pivot.add(em);
+        }
+      });
+      holder.add(pivot);
+      return pivot;
+    };
 
     placements.forEach((pl, idx) => {
       const holder = new THREE.Group();
       holder.position.set(pl.x, pl.y, pl.z);
-      const r = pl.kind === 'cat' ? catR : anR;
-      const body = new THREE.Mesh(new THREE.SphereGeometry(r, 36, 26), pl.kind === 'cat' ? catMat : anMat);
+      const isCat = pl.kind === 'cat';
+      const r = isCat ? catR : anR;
+      const body = new THREE.Mesh(new THREE.SphereGeometry(r, 36, 26), isCat ? catMat : anMat);
       body.castShadow = true;
-      const lblText = pl.kind === 'cat'
+      const activeShells = isCat
+        ? (isIonic ? pair.mIonShells : pair.m.shells)
+        : (isIonic ? pair.nmIonShells : pair.nm.shells);
+      const ionSym = isCat
         ? (isIonic ? `${pair.m.sym}${pair.mChargeDisp}` : pair.m.sym)
         : (isIonic ? `${pair.nm.sym}${pair.nmChargeDisp}` : pair.nm.sym);
-      const pmVal = Math.round(pl.kind === 'cat' ? catPm : anPm);
+      const pmVal = Math.round(isCat ? catPm : anPm);
       body.userData.pickInfo = {
         kind: 'ion',
-        title: lblText,
-        detail: `${lang === 'zh' ? '半徑' : 'Radius'} ≈ ${pmVal} pm · ${lang === 'zh' ? '電子排布' : 'Shells'}: ${(pl.kind === 'cat' ? (isIonic ? pair.mIonShells : pair.m.shells) : (isIonic ? pair.nmIonShells : pair.nm.shells)).join(', ')}`,
+        title: `${ionSym} (${activeShells.join(', ')})`,
+        detail: `${lang === 'zh' ? '半徑' : 'Radius'} ≈ ${pmVal} pm · ${lang === 'zh' ? '電子排布' : 'Shells'}: ${activeShells.join(', ')}`,
       };
       holder.add(body);
 
-      const outerR = r + 0.34;
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(outerR, 0.016, 12, 56), shellMat);
-      holder.add(ring);
+      const outerOffset = allShells ? 0.56 : 0.34;
+      const outerR = r + outerOffset;
+      let innerPivot = null;
 
-      const outerCount = pl.kind === 'cat'
-        ? (isIonic ? pair.mIonShells[pair.mIonShells.length - 1] : pair.m.shells[pair.m.shells.length - 1])
-        : (isIonic ? pair.nmIonShells[pair.nmIonShells.length - 1] : pair.nm.shells[pair.nm.shells.length - 1]);
-      const ePivot = new THREE.Group();
-      for (let k = 0; k < outerCount; k++) {
-        const ang = (k / Math.max(1, outerCount)) * Math.PI * 2;
-        const em = new THREE.Mesh(eGeo, pl.kind === 'cat' ? eMat : anElectronMat);
-        em.position.set(Math.cos(ang) * outerR, Math.sin(ang) * outerR, 0);
-        ePivot.add(em);
+      if (isCat) {
+        if (allShells) {
+          innerPivot = addInnerShells(holder, pair.mIonShells, r, outerOffset - 0.08, eMat);
+        }
+        // Metal's old outermost shell ring fades out as p -> 1 and is COMPLETELY GONE at p >= 0.96!
+        // ZERO static electrons placed on it — the exact cM electrons sit in eSources and travel along arcs!
+        if (p < 0.96) {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(outerR, 0.017, 12, 56), outerFadeMat);
+          holder.add(ring);
+        }
+        const mAngs = pair.cM === 1 ? [0] : (pair.cM === 2 ? [-0.55, 0.55] : [-0.85, 0, 0.85]);
+        for (const ang of mAngs) {
+          eSources.push(new THREE.Vector3(
+            pl.x + Math.cos(ang) * outerR,
+            pl.y + Math.sin(ang) * outerR,
+            pl.z,
+          ));
+        }
+      } else {
+        if (allShells) {
+          innerPivot = addInnerShells(holder, pair.nm.shells.slice(0, -1), r, outerOffset - 0.08, anElectronMat);
+        }
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(outerR, 0.017, 12, 56), shellMat);
+        holder.add(ring);
+        // Exact 4 cardinal pairs: (8 - cNM) blue electrons + cNM vacant target slots for incoming yellow electrons!
+        const slotGroups = getOuterSlots(pair.cNM);
+        for (const g of slotGroups) {
+          g.kinds.forEach((kind, ki) => {
+            const ang = g.angs[ki];
+            const lx = Math.cos(ang) * outerR;
+            const ly = Math.sin(ang) * outerR;
+            if (kind === 'x') {
+              const em = new THREE.Mesh(eGeo, anElectronMat);
+              em.position.set(lx, ly, 0);
+              holder.add(em);
+            } else {
+              eTargets.push(new THREE.Vector3(pl.x + lx, pl.y + ly, pl.z));
+              if (p < 0.90) {
+                const slotMarker = new THREE.Mesh(slotGeo, slotRingMat);
+                slotMarker.position.set(lx, ly, 0.01);
+                holder.add(slotMarker);
+              }
+            }
+          });
+        }
       }
-      holder.add(ePivot);
 
-      const sp = makeSpriteLabel(`${lblText} (${pmVal} pm)`, {
+      // Qualitative HKDSE-friendly 3D sprite labels (exact pm kept in pickInfo & sidebar)
+      const labelText = isCat
+        ? (isIonic
+          ? `${ionSym} · ${lang === 'zh' ? '失層縮細' : 'smaller'}`
+          : `${pair.m.sym} (${pair.m.shells.join(',')})`)
+        : (isIonic
+          ? `${ionSym} · ${lang === 'zh' ? '得電子變大' : 'larger'}`
+          : `${pair.nm.sym} (${pair.nm.shells.join(',')})`);
+      const sp = makeSpriteLabel(labelText, {
         color: '#f8fafc',
-        bg: pl.kind === 'cat' ? 'rgba(154,52,18,0.88)' : 'rgba(6,95,70,0.88)',
-        border: pl.kind === 'cat' ? '#fb923c' : '#34d399',
-        scale: 0.38,
+        bg: isCat ? 'rgba(154,52,18,0.88)' : 'rgba(6,95,70,0.88)',
+        border: isCat ? '#fb923c' : '#34d399',
+        scale: 0.36,
+        maxWidth: 3.1,
       });
-      sp.position.set(0, outerR + 0.36, 0);
+      const labelY = isCat && isIonic && !allShells ? r + 0.44 : outerR + 0.36;
+      sp.position.set(0, labelY, 0);
       holder.add(sp);
       group.add(holder);
-      ions.push({ holder, ePivot, idx });
+      ions.push({ holder, innerPivot, idx });
     });
 
-    // Electron transfer Bezier arcs (always from metal to non-metal!)
-    const catPlacements = placements.filter((pl) => pl.kind === 'cat');
-    const anPlacements = placements.filter((pl) => pl.kind === 'an');
-    const arcCount = Math.min(pair.transferredTotal, 6);
-    for (let k = 0; k < arcCount; k++) {
-      const cP = catPlacements[k % catPlacements.length];
-      const aP = anPlacements[k % anPlacements.length];
-      const start = new THREE.Vector3(cP.x + catR + 0.25, cP.y, 0);
-      const end = new THREE.Vector3(aP.x - anR - 0.25, aP.y, 0);
-      const ctrl = new THREE.Vector3(0, (cP.y + aP.y) / 2 + (k % 2 === 0 ? 1.4 : -1.1) + k * 0.18, 0.35 * (k % 2 ? 1 : -1));
+    // Strict 1-to-1 electron transfer Bezier arcs (exact nM × cM === nNM × cNM electrons!)
+    const totalE = Math.min(eSources.length, eTargets.length);
+    for (let k = 0; k < totalE; k++) {
+      const start = eSources[k];
+      const end = eTargets[k];
+      const midY = (start.y + end.y) / 2;
+      const arcLift = Math.abs(end.y - start.y) < 0.3 ? (k % 2 === 0 ? 1.35 : -1.25) : (k % 2 === 0 ? 0.95 : -0.95);
+      const ctrl = new THREE.Vector3((start.x + end.x) / 2, midY + arcLift, 0.25 * (k % 2 === 0 ? 1 : -1));
       const curve = new THREE.QuadraticBezierCurve3(start, ctrl, end);
-      const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.018, 8, false);
-      const tubeMat = new THREE.MeshBasicMaterial({
+
+      // Subtle dashed arc guide (never a glowing solid duplicate!)
+      const guidePts = curve.getPoints(28);
+      const guideGeo = new THREE.BufferGeometry().setFromPoints(guidePts);
+      const guideMat = new THREE.LineDashedMaterial({
         color: isIonic ? 0x38bdf8 : 0xfacc15,
+        dashSize: 0.14,
+        gapSize: 0.1,
         transparent: true,
-        opacity: isIonic ? 0.35 : 0.72,
+        opacity: isIonic ? 0.28 : 0.62,
       });
-      group.add(new THREE.Mesh(tubeGeo, tubeMat));
-      const packet = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 14), eMat);
+      const guideLine = new THREE.Line(guideGeo, guideMat);
+      guideLine.computeLineDistances();
+      group.add(guideLine);
+
+      // Single conserved yellow electron packet: sits on metal at p=0, travels arc at 0<p<1, lands in exact vacant slot at p=1!
+      const packet = new THREE.Mesh(eGeo, eMat);
+      packet.position.copy(curve.getPoint(p));
       group.add(packet);
-      arcs.push({ curve, packet, phase: k / arcCount });
+      arcs.push({ curve, packet });
     }
 
-    // Electrostatic attraction dashed line between cation and anion once transferred
+    // Electrostatic attraction dashed line(s) between cation and anion once transferred
     if (isIonic) {
-      group.add(buildDashedLine(
-        new THREE.Vector3(catPlacements[0].x + catR, catPlacements[0].y, 0),
-        new THREE.Vector3(anPlacements[0].x - anR, anPlacements[0].y, 0),
-        0xf43f5e, 0.16, 0.1, 0.9,
-      ));
+      const catPlacements = placements.filter((pl) => pl.kind === 'cat');
+      const anPlacements = placements.filter((pl) => pl.kind === 'an');
+      const linkCount = Math.min(catPlacements.length, anPlacements.length);
+      for (let li = 0; li < linkCount; li++) {
+        group.add(buildDashedLine(
+          new THREE.Vector3(catPlacements[li].x + catR, catPlacements[li].y, 0),
+          new THREE.Vector3(anPlacements[li].x - anR, anPlacements[li].y, 0),
+          0xf43f5e, 0.16, 0.1, 0.85,
+        ));
+      }
     }
 
-    engine.setContent(group, { pedestalY: -Math.max(2.15, total * 0.55 + 1.0) });
-    engine.flyTo([0, 1.5, Math.max(7.6, total * 1.4 + 4.4)], [0, 0, 0]);
+    engine.setContent(group, { pedestalY: -Math.max(2.25, total * 0.55 + 1.0) });
+    engine.flyTo([0, 1.5, Math.max(8.2, total * 1.45 + 4.8 + (allShells ? 0.8 : 0))], [0, 0, 0]);
     const legend = [
       { color: '#f97316', label: isIonic ? `${pair.m.sym}${pair.mChargeDisp}` : pair.m.sym },
       { color: '#10b981', label: isIonic ? `${pair.nm.sym}${pair.nmChargeDisp}` : pair.nm.sym },
       { color: '#facc15', label: lang === 'zh' ? '轉移電子 e⁻' : 'transferred e⁻' },
+      { color: '#38bdf8', label: lang === 'zh' ? '非金屬原有 e⁻' : 'non-metal e⁻' },
     ];
     return {
       update: ({ simTime, pulseTime }) => {
-        for (const it of ions) it.ePivot.rotation.z = simTime * (0.6 + it.idx * 0.1);
+        for (const it of ions) {
+          if (it.innerPivot) it.innerPivot.rotation.z = simTime * (0.28 + it.idx * 0.04);
+        }
+        // Subtle glow pulse on transferred electrons while keeping exact 1-to-1 positions
+        const glow = 1.05 + 0.25 * (0.5 + 0.5 * Math.sin(pulseTime * 3.0));
+        eMat.emissiveIntensity = glow;
         for (const a of arcs) {
-          const u = isIonic ? 0.98 : (p > 0.01 ? p : ((pulseTime * 0.55 + a.phase) % 1));
-          a.packet.position.copy(a.curve.getPoint(u));
-          a.packet.visible = true;
+          a.packet.position.copy(a.curve.getPoint(p));
         }
       },
-      meta: { sub, pair, transferred: isIonic, transferProgress: p, legend },
+      meta: { sub, pair, transferred: isIonic, transferProgress: p, allShells, legend },
     };
   }
 

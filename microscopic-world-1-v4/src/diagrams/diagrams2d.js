@@ -1,22 +1,40 @@
-// Crisp theme-aware 2D SVG Diagrams for HKDSE Examinations:
-//  1. Ionic dot-and-cross square-bracket diagram (Unicode superscripts, zero CSS overlap)
-//  2. Covalent / Dative Venn electron diagram (shows ALL lone pairs, golden arrow for dative)
-//  3. Responsive Deduction Flowchart SVG with EXPLICIT crimson dashed detours for Hg & Graphite!
+// Crisp theme-aware 2D SVG Diagrams for HKDSE Examinations (Aristo Ch. 5, 7 & 8 alignment):
+//  1. Bohr atom / ion 2D electron diagram (1st-shell 2 e⁻ paired at top per Fig 5.10 / 5.11)
+//  2. Ionic dot-and-cross square-bracket diagram (Fig 7.11 outermost-only [M]⁺ vs Fig 7.7 all-shells)
+//  3. Covalent / Dative Venn electron diagram (TRUE overlapping circles, ALL tangential lone pairs)
+//  4. Responsive Deduction Flowchart SVG with EXPLICIT crimson dashed detours for Hg & Graphite!
 import { evaluateDeductionPath } from '../chem/chemSolver.js';
 
 function esc(str) {
   return String(str).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
 
+function fmt(n) {
+  return Number(n).toFixed(1);
+}
+
 function drawElectronPair(cx, cy, kind, color) {
+  const x = fmt(cx);
+  const y = fmt(cy);
   if (kind === 'cross') {
     const d = 3.5;
     return `<g stroke="${color}" stroke-width="2" stroke-linecap="round">
-      <line x1="${cx - d}" y1="${cy - d}" x2="${cx + d}" y2="${cy + d}"/>
-      <line x1="${cx - d}" y1="${cy + d}" x2="${cx + d}" y2="${cy - d}"/>
+      <line x1="${fmt(cx - d)}" y1="${fmt(cy - d)}" x2="${fmt(cx + d)}" y2="${fmt(cy + d)}"/>
+      <line x1="${fmt(cx - d)}" y1="${fmt(cy + d)}" x2="${fmt(cx + d)}" y2="${fmt(cy - d)}"/>
     </g>`;
   }
-  return `<circle cx="${cx}" cy="${cy}" r="3.4" fill="${color}"/>`;
+  return `<circle cx="${x}" cy="${y}" r="3.4" fill="${color}"/>`;
+}
+
+function drawTangentPair(cx, cy, r, ang, k1, col1, k2, col2, halfSep = 4.0) {
+  const px = cx + Math.cos(ang) * r;
+  const py = cy + Math.sin(ang) * r;
+  const tx = -Math.sin(ang);
+  const ty = Math.cos(ang);
+  return (
+    drawElectronPair(px - tx * halfSep, py - ty * halfSep, k1, col1) +
+    drawElectronPair(px + tx * halfSep, py + ty * halfSep, k2, col2)
+  );
 }
 
 // Matches atomsScene.js Z>20 ion shells identically (incl. Pb²⁺ retaining 6 shells)
@@ -35,8 +53,8 @@ const Z20_PLUS_ION_SHELLS = {
 };
 
 function resolveAtomDiagramShells(el, showIon) {
-  let shells = [...el.shells];
-  let tag = el.sym;
+  const shells = [...el.shells];
+  const tag = el.sym;
   if (!showIon) return { shells, tag };
   if (Z20_PLUS_ION_SHELLS[el.sym]) {
     return { shells: [...Z20_PLUS_ION_SHELLS[el.sym].shells], tag: Z20_PLUS_ION_SHELLS[el.sym].tag };
@@ -57,9 +75,13 @@ function resolveAtomDiagramShells(el, showIon) {
   return { shells, tag: el.sym };
 }
 
-function shellElectronAngles(n) {
+function shellElectronAngles(n, isFirstShell = false) {
   if (n <= 0) return [];
   if (n === 1) return [-Math.PI / 2];
+  if (isFirstShell && n === 2) {
+    // Aristo Ch. 5 Fig 5.10 / Fig 5.11 & Ch. 7 Fig 7.7: 1st-shell full pair at 12 o'clock
+    return [-Math.PI / 2 - 0.14, -Math.PI / 2 + 0.14];
+  }
   if (n === 2) return [-Math.PI / 2, Math.PI / 2];
   const baseOrder = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
   if (n <= 8) {
@@ -68,7 +90,6 @@ function shellElectronAngles(n) {
       if (i < 4) {
         out.push(baseOrder[i]);
       } else {
-        // Pair up sequentially starting from top/right/bottom/left
         const p = i - 4;
         const idx = out.indexOf(baseOrder[p]);
         if (idx >= 0) out[idx] = baseOrder[p] - 0.14;
@@ -99,10 +120,10 @@ export function renderAtomTextbookSVG(el, showIon = false, lang = 'zh') {
     shells.forEach((cnt, idx) => {
       const r = 26 + idx * step;
       parts.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border-strong)" stroke-width="1.4"/>`);
-      shellElectronAngles(cnt).forEach((ang) => {
+      shellElectronAngles(cnt, idx === 0).forEach((ang) => {
         const ex = cx + Math.cos(ang) * r;
         const ey = cy + Math.sin(ang) * r;
-        parts.push(`<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.1" fill="var(--accent-cyan)"/>`);
+        parts.push(`<circle cx="${fmt(ex)}" cy="${fmt(ey)}" r="3.1" fill="var(--accent-cyan)"/>`);
       });
     });
   } else {
@@ -113,18 +134,18 @@ export function renderAtomTextbookSVG(el, showIon = false, lang = 'zh') {
     shells.forEach((cnt, idx) => {
       const r = minR + idx * step;
       const isOuter = idx === shells.length - 1;
-      parts.push(`<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="${isOuter ? 'var(--accent-cyan)' : 'var(--border-strong)'}" stroke-width="${isOuter ? 1.8 : 1.2}"/>`);
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="${fmt(r)}" fill="none" stroke="${isOuter ? 'var(--accent-cyan)' : 'var(--border-strong)'}" stroke-width="${isOuter ? 1.8 : 1.2}"/>`);
       if (isOuter && cnt <= 8) {
-        shellElectronAngles(cnt).forEach((ang) => {
+        shellElectronAngles(cnt, idx === 0).forEach((ang) => {
           const ex = cx + Math.cos(ang) * r;
           const ey = cy + Math.sin(ang) * r;
-          parts.push(`<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.0" fill="var(--accent-cyan)"/>`);
+          parts.push(`<circle cx="${fmt(ex)}" cy="${fmt(ey)}" r="3.0" fill="var(--accent-cyan)"/>`);
         });
       }
       const lblY = idx % 2 === 0 ? cy - r + 3 : cy + r + 3;
       const lblX = cx + (idx % 2 === 0 ? 0 : (isOuter && cnt <= 8 ? 14 : 0));
-      parts.push(`<rect x="${(lblX - 9).toFixed(1)}" y="${(lblY - 7).toFixed(1)}" width="18" height="12" rx="4" fill="var(--bg-card)" stroke="var(--border)" stroke-width="0.7"/>`);
-      parts.push(`<text x="${lblX.toFixed(1)}" y="${(lblY + 2).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="var(--fg)">${cnt}</text>`);
+      parts.push(`<rect x="${fmt(lblX - 9)}" y="${fmt(lblY - 7)}" width="18" height="12" rx="4" fill="var(--bg-card)" stroke="var(--border)" stroke-width="0.7"/>`);
+      parts.push(`<text x="${fmt(lblX)}" y="${fmt(lblY + 2)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="var(--fg)">${cnt}</text>`);
     });
   }
 
@@ -145,159 +166,285 @@ export function renderAtomTextbookSVG(el, showIon = false, lang = 'zh') {
   </svg>`;
 }
 
+// Aristo Ch. 7 Fig 7.9–7.11 / Ex 7.3 (outermost-only: clean [Na]⁺) & Fig 7.7 (all occupied shells)
 export function renderIonicDotCrossSVG(pair, lang = 'zh', allShells = false) {
   if (!pair) return `<div class="svg-empty">${lang === 'zh' ? '此組合不形成簡單離子鍵' : 'No simple ionic pair'}</div>`;
-  const mShells = allShells ? pair.mIonShells : (pair.mIonShells.length ? [pair.mIonShells[pair.mIonShells.length - 1]] : []);
-  const nmShells = allShells ? pair.nmIonShells : [pair.nmIonShells[pair.nmIonShells.length - 1]];
-  const dotCount = Math.max(0, pair.cNM);
-  const vh = allShells ? 160 : 132;
-  const cy = allShells ? 72 : 66;
-  const bTop = allShells ? 14 : 22;
-  const bBot = allShells ? 130 : 110;
-  const halfW = allShells ? 54 : 44;
 
-  const drawIon = (cx, sym, shellsArr, coeff, charge, isMetal) => {
-    const innerParts = [];
+  const vw = allShells ? 364 : 324;
+  const vh = allShells ? 168 : 136;
+  const cy = allShells ? 76 : 64;
+  const bTop = allShells ? 14 : 20;
+  const bBot = allShells ? 138 : 108;
+  const catHalfW = allShells ? 54 : 34;
+  const anHalfW = allShells ? 56 : 48;
+  const cX1 = allShells ? 96 : 94;
+  const cX2 = allShells ? 258 : 226;
+
+  // Exact cardinal pairing for anion outermost octet (N, E, S, W)
+  const getAnionOuterPairs = (cNM) => {
+    const N = -Math.PI / 2;
+    const E = 0;
+    const S = Math.PI / 2;
+    const W = Math.PI;
+    if (cNM === 1) {
+      // Cl⁻, F⁻: 7 crosses + 1 dot (paired on W side facing cation)
+      return [
+        { ang: N, k1: 'cross', k2: 'cross' },
+        { ang: E, k1: 'cross', k2: 'cross' },
+        { ang: S, k1: 'cross', k2: 'cross' },
+        { ang: W, k1: 'dot', k2: 'cross' },
+      ];
+    }
+    if (cNM === 2) {
+      // O²⁻, S²⁻: 6 crosses + 2 dots (W & E)
+      return [
+        { ang: N, k1: 'cross', k2: 'cross' },
+        { ang: S, k1: 'cross', k2: 'cross' },
+        { ang: W, k1: 'dot', k2: 'cross' },
+        { ang: E, k1: 'dot', k2: 'cross' },
+      ];
+    }
+    // N³⁻, P³⁻: 5 crosses + 3 dots (N, W, S)
+    return [
+      { ang: E, k1: 'cross', k2: 'cross' },
+      { ang: N, k1: 'dot', k2: 'cross' },
+      { ang: W, k1: 'dot', k2: 'cross' },
+      { ang: S, k1: 'dot', k2: 'cross' },
+    ];
+  };
+
+  const drawShellDotsOrCrosses = (cx, r, cnt, isFirstShell, kind, color) => {
+    const out = [];
+    if (isFirstShell && cnt === 2) {
+      out.push(drawTangentPair(cx, cy, r, -Math.PI / 2, kind, color, kind, color, 4.0));
+      return out.join('');
+    }
+    if (!isFirstShell && cnt === 8) {
+      for (const ang of [-Math.PI / 2, 0, Math.PI / 2, Math.PI]) {
+        out.push(drawTangentPair(cx, cy, r, ang, kind, color, kind, color, 3.8));
+      }
+      return out.join('');
+    }
+    shellElectronAngles(cnt, isFirstShell).forEach((ang) => {
+      out.push(drawElectronPair(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, kind, color));
+    });
+    return out.join('');
+  };
+
+  const drawCation = () => {
+    const bx1 = cX1 - catHalfW;
+    const bx2 = cX1 + catHalfW;
+    const inner = [];
+    if (allShells) {
+      const shellsArr = pair.mIonShells;
+      const nS = shellsArr.length;
+      shellsArr.forEach((cnt, sIdx) => {
+        const r = nS === 1 ? 36 : (nS === 2 ? 23 + sIdx * 20 : 18 + sIdx * 14);
+        const isOuter = sIdx === nS - 1;
+        inner.push(`<circle cx="${cX1}" cy="${cy}" r="${r}" fill="none" stroke="${isOuter ? 'var(--border-strong)' : 'var(--border)'}" stroke-width="${isOuter ? 1.6 : 1.15}"/>`);
+        inner.push(drawShellDotsOrCrosses(cX1, r, cnt, sIdx === 0, 'dot', 'var(--accent-warn)'));
+      });
+    }
+    return `
+      ${pair.nM > 1 ? `<text x="${bx1 - 9}" y="${cy + 6}" text-anchor="end" font-size="18" font-weight="800" fill="var(--fg)">${pair.nM}</text>` : ''}
+      <path d="M${bx1 + 9},${bTop} H${bx1} V${bBot} H${bx1 + 9}" fill="none" stroke="var(--fg)" stroke-width="2.2"/>
+      <path d="M${bx2 - 9},${bTop} H${bx2} V${bBot} H${bx2 - 9}" fill="none" stroke="var(--fg)" stroke-width="2.2"/>
+      <text x="${cX1}" y="${cy + 6}" text-anchor="middle" font-size="${allShells ? 14 : 20}" font-weight="800" fill="var(--fg)">${esc(pair.m.sym)}</text>
+      ${inner.join('')}
+      <text x="${bx2 + 5}" y="${bTop + 10}" font-size="15" font-weight="800" fill="var(--accent-orange)">${esc(pair.mChargeDisp)}</text>
+    `;
+  };
+
+  const drawAnion = () => {
+    const bx1 = cX2 - anHalfW;
+    const bx2 = cX2 + anHalfW;
+    const inner = [];
+    const shellsArr = allShells ? pair.nmIonShells : [pair.nmIonShells[pair.nmIonShells.length - 1]];
     const nS = shellsArr.length;
     shellsArr.forEach((cnt, sIdx) => {
       const isOuter = sIdx === nS - 1;
       const r = allShells
         ? (nS === 1 ? 36 : (nS === 2 ? 23 + sIdx * 20 : 18 + sIdx * 14))
-        : 34;
-      innerParts.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${isOuter ? 'var(--border-strong)' : 'var(--border)'}" stroke-width="${isOuter ? 1.6 : 1.15}"/>`);
-      const angs = shellElectronAngles(cnt);
-      angs.forEach((ang, i) => {
-        const ex = cx + Math.cos(ang) * r;
-        const ey = cy + Math.sin(ang) * r;
-        const kind = isMetal ? 'dot' : (isOuter && i < dotCount ? 'dot' : 'cross');
-        const col = kind === 'dot' ? 'var(--accent-warn)' : 'var(--accent-cyan)';
-        innerParts.push(drawElectronPair(ex, ey, kind, col));
-      });
+        : 35;
+      inner.push(`<circle cx="${cX2}" cy="${cy}" r="${r}" fill="none" stroke="${isOuter ? 'var(--border-strong)' : 'var(--border)'}" stroke-width="${isOuter ? 1.6 : 1.15}"/>`);
+      if (isOuter) {
+        for (const p of getAnionOuterPairs(pair.cNM)) {
+          const col1 = p.k1 === 'dot' ? 'var(--accent-warn)' : 'var(--accent-cyan)';
+          const col2 = p.k2 === 'dot' ? 'var(--accent-warn)' : 'var(--accent-cyan)';
+          inner.push(drawTangentPair(cX2, cy, r, p.ang, p.k1, col1, p.k2, col2, 4.0));
+        }
+      } else {
+        inner.push(drawShellDotsOrCrosses(cX2, r, cnt, sIdx === 0, 'cross', 'var(--accent-cyan)'));
+      }
     });
-    const bx1 = cx - halfW;
-    const bx2 = cx + halfW;
     return `
-      ${coeff > 1 ? `<text x="${bx1 - 10}" y="${cy + 6}" text-anchor="end" font-size="18" font-weight="800" fill="var(--fg)">${coeff}</text>` : ''}
+      ${pair.nNM > 1 ? `<text x="${bx1 - 9}" y="${cy + 6}" text-anchor="end" font-size="18" font-weight="800" fill="var(--fg)">${pair.nNM}</text>` : ''}
       <path d="M${bx1 + 9},${bTop} H${bx1} V${bBot} H${bx1 + 9}" fill="none" stroke="var(--fg)" stroke-width="2.2"/>
       <path d="M${bx2 - 9},${bTop} H${bx2} V${bBot} H${bx2 - 9}" fill="none" stroke="var(--fg)" stroke-width="2.2"/>
-      <text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="${allShells ? 14 : 18}" font-weight="800" fill="var(--fg)">${esc(sym)}</text>
-      ${innerParts.join('')}
-      <text x="${bx2 + 5}" y="${bTop + 8}" font-size="15" font-weight="800" fill="${isMetal ? 'var(--accent-orange)' : 'var(--accent-green)'}">${esc(charge)}</text>
+      <text x="${cX2}" y="${cy + 6}" text-anchor="middle" font-size="${allShells ? 14 : 18}" font-weight="800" fill="var(--fg)">${esc(pair.nm.sym)}</text>
+      ${inner.join('')}
+      <text x="${bx2 + 5}" y="${bTop + 10}" font-size="15" font-weight="800" fill="var(--accent-green)">${esc(pair.nmChargeDisp)}</text>
     `;
   };
 
-  const cX1 = allShells ? 92 : 88;
-  const cX2 = allShells ? 256 : 226;
-  const vw = allShells ? 356 : 320;
   const note = allShells
     ? (lang === 'zh' ? '全部電子層 (Fig 7.7)' : 'All electron shells (Fig 7.7)')
-    : (lang === 'zh' ? '只示最外層電子（考評標準方括號）' : 'Outermost shell only (HKEAA bracket format)');
+    : (lang === 'zh' ? '只示最外層電子（Fig 7.11 考評標準）' : 'Outermost shell only (Fig 7.11 standard)');
   return `<svg class="chem-svg" viewBox="0 0 ${vw} ${vh}" role="img" aria-label="${esc(pair.formula)} dot-and-cross">
-    ${drawIon(cX1, pair.m.sym, mShells, pair.nM, pair.mChargeDisp, true)}
-    ${drawIon(cX2, pair.nm.sym, nmShells, pair.nNM, pair.nmChargeDisp, false)}
-    <text x="${vw / 2}" y="${vh - 7}" text-anchor="middle" font-size="10.8" fill="var(--fg-muted)">${esc(pair.formula)} · ${note}</text>
+    ${drawCation()}
+    ${drawAnion()}
+    <text x="${vw / 2}" y="${vh - 7}" text-anchor="middle" font-size="10.6" fill="var(--fg-muted)">${esc(pair.formula)} · ${note}</text>
   </svg>`;
 }
 
+// Full Aristo Ch. 8 Textbook Redraw (Table 8.1, Table 8.3, Fig 8.8, Fig 8.9, Example 8.2)
+// True overlapping Venn circles, tangential cardinal lone pairs, zero missing/overlapping marks!
 export function renderCovalentVennSVG(mol, lang = 'zh') {
   if (!mol || !mol.venn2d) return '';
   const v = mol.venn2d;
   const parts = [];
+
   if (v.kind === 'diatomic') {
-    const r = 46;
-    const ax = 126, bx = 194, cy = 66;
-    parts.push(`<circle cx="${ax}" cy="${cy}" r="${r}" fill="none" stroke="var(--accent-cyan)" stroke-width="1.8" opacity="0.8"/>`);
-    parts.push(`<circle cx="${bx}" cy="${cy}" r="${r}" fill="none" stroke="var(--accent-warn)" stroke-width="1.8" opacity="0.8"/>`);
+    const r = 44;
+    const ax = 130;
+    const bx = 200; // dist = 70 < 88 -> genuine 18 px overlapping Venn lens
+    const cy = 68;
+    const midX = (ax + bx) / 2;
+
+    parts.push(`<circle cx="${ax}" cy="${cy}" r="${r}" fill="none" stroke="var(--accent-cyan)" stroke-width="1.8" opacity="0.85"/>`);
+    parts.push(`<circle cx="${bx}" cy="${cy}" r="${r}" fill="none" stroke="var(--accent-warn)" stroke-width="1.8" opacity="0.85"/>`);
     parts.push(`<text x="${ax - 12}" y="${cy + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="var(--fg)">${esc(v.a)}</text>`);
     parts.push(`<text x="${bx + 12}" y="${cy + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="var(--fg)">${esc(v.b)}</text>`);
-    // Shared pairs in overlap
-    const syStart = cy - (v.shared - 1) * 9;
+
+    // Shared pairs cleanly stacked vertically inside overlap lens
     for (let i = 0; i < v.shared; i++) {
-      const sy = syStart + i * 18;
+      const sy = cy + (i - (v.shared - 1) / 2) * 14;
       const leftKind = (v.dativeFromB && i === v.shared - 1) ? 'cross' : 'dot';
-      parts.push(drawElectronPair(155, sy, leftKind, leftKind === 'dot' ? 'var(--accent-cyan)' : 'var(--accent-warn)'));
-      parts.push(drawElectronPair(165, sy, 'cross', 'var(--accent-warn)'));
+      const leftCol = leftKind === 'dot' ? 'var(--accent-cyan)' : 'var(--accent-warn)';
+      parts.push(drawElectronPair(midX - 5.2, sy, leftKind, leftCol));
+      parts.push(drawElectronPair(midX + 5.2, sy, 'cross', 'var(--accent-warn)'));
     }
-    // Lone pairs on A (left)
-    const lpAngsA = [Math.PI, Math.PI * 0.68, -Math.PI * 0.68];
+
+    // Left atom tangential lone pairs (W / N+S / N+W+S)
+    const lpAngsA = v.aLP === 1 ? [Math.PI] : (v.aLP === 2 ? [-Math.PI / 2, Math.PI / 2] : [-Math.PI / 2, Math.PI, Math.PI / 2]);
     for (let i = 0; i < v.aLP; i++) {
-      const ang = lpAngsA[i % 3];
-      const lx = ax + Math.cos(ang) * r;
-      const ly = cy + Math.sin(ang) * r;
-      parts.push(drawElectronPair(lx - 4, ly - 3, 'dot', 'var(--accent-cyan)'));
-      parts.push(drawElectronPair(lx + 4, ly + 3, 'dot', 'var(--accent-cyan)'));
+      parts.push(drawTangentPair(ax, cy, r, lpAngsA[i], 'dot', 'var(--accent-cyan)', 'dot', 'var(--accent-cyan)', 4.2));
     }
-    // Lone pairs on B (right)
-    const lpAngsB = [0, Math.PI * 0.32, -Math.PI * 0.32];
+
+    // Right atom tangential lone pairs (E / N+S / N+E+S)
+    const lpAngsB = v.bLP === 1 ? [0] : (v.bLP === 2 ? [-Math.PI / 2, Math.PI / 2] : [-Math.PI / 2, 0, Math.PI / 2]);
     for (let i = 0; i < v.bLP; i++) {
-      const ang = lpAngsB[i % 3];
-      const lx = bx + Math.cos(ang) * r;
-      const ly = cy + Math.sin(ang) * r;
-      parts.push(drawElectronPair(lx - 4, ly - 3, 'cross', 'var(--accent-warn)'));
-      parts.push(drawElectronPair(lx + 4, ly + 3, 'cross', 'var(--accent-warn)'));
+      parts.push(drawTangentPair(bx, cy, r, lpAngsB[i], 'cross', 'var(--accent-warn)', 'cross', 'var(--accent-warn)', 4.2));
     }
+
     if (v.dativeFromB) {
-      parts.push(`<text x="160" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-warn)">${lang === 'zh' ? `第 3 對由 ${esc(v.b)}→${esc(v.a)} 配位提供 (××)` : `3rd pair donated ${esc(v.b)}→${esc(v.a)} (××)`}</text>`);
+      parts.push(`<text x="165" y="16" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--accent-warn)">${lang === 'zh' ? `第 3 對由 ${esc(v.b)}→${esc(v.a)} 配位提供 (××)` : `3rd pair donated ${esc(v.b)}→${esc(v.a)} (××)`}</text>`);
     }
-  } else {
-    const cx = 163, cy = 80, r = 30;
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--accent-cyan)" stroke-width="1.8"/>`);
-    parts.push(`<text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="16" font-weight="800" fill="var(--fg)">${esc(v.center)}</text>`);
-    const n = v.ligs.length;
-    const baseAngles = n === 2 ? [Math.PI, 0] : n === 3 ? [Math.PI * 0.85, Math.PI * 0.15, Math.PI / 2] : [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
-    const rx = n === 4 ? 58 : 60;
-    const ry = n === 4 ? 42 : 44;
-    const ligR = n === 4 ? 17 : 21;
-    v.ligs.forEach((lg, idx) => {
-      const ang = baseAngles[idx % baseAngles.length];
-      const lx = cx + Math.cos(ang) * rx;
-      const ly = cy + Math.sin(ang) * ry;
-      const mx = (cx + lx) / 2;
-      const my = (cy + ly) / 2;
-      parts.push(`<circle cx="${lx}" cy="${ly}" r="${ligR}" fill="none" stroke="${lg.dative || lg.dativeFromLigand ? 'var(--accent-warn)' : 'var(--accent-green)'}" stroke-width="1.5"/>`);
-      parts.push(`<text x="${lx}" y="${ly + 5}" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--fg)">${esc(lg.sym)}</text>`);
-      for (let p = 0; p < lg.order; p++) {
-        const off = (p - (lg.order - 1) / 2) * 9;
-        const leftKind = lg.dativeFromLigand ? 'cross' : 'dot';
-        const leftCol = lg.dativeFromLigand ? 'var(--accent-warn)' : 'var(--accent-cyan)';
-        const rightKind = lg.dative ? 'dot' : 'cross';
-        const rightCol = lg.dative ? 'var(--accent-cyan)' : 'var(--accent-warn)';
-        parts.push(drawElectronPair(mx + off - 2, my - 3, leftKind, leftCol));
-        parts.push(drawElectronPair(mx + off + 2, my + 3, rightKind, rightCol));
-      }
-      if (lg.lp > 0) {
-        const perp = ang + Math.PI / 2;
-        for (let k = 0; k < lg.lp; k++) {
-          const lpAng = k === 0 ? ang : (k === 1 ? perp : -perp);
-          const px = lx + Math.cos(lpAng) * ligR;
-          const py = ly + Math.sin(lpAng) * ligR;
-          parts.push(drawElectronPair(px - 2.6, py - 2.6, 'cross', 'var(--accent-warn)'));
-          parts.push(drawElectronPair(px + 2.6, py + 2.6, 'cross', 'var(--accent-warn)'));
-        }
-      }
-    });
-    if (v.centerLP > 0) {
-      for (let k = 0; k < v.centerLP; k++) {
-        const lpAng = n === 2 ? (-Math.PI / 2 + (k === 0 ? -0.35 : 0.35)) : -Math.PI / 2;
-        const px = cx + Math.cos(lpAng) * r;
-        const py = cy + Math.sin(lpAng) * r;
-        parts.push(drawElectronPair(px - 3, py, 'dot', 'var(--accent-cyan)'));
-        parts.push(drawElectronPair(px + 3, py, 'dot', 'var(--accent-cyan)'));
-      }
-    }
-    if (v.charge) {
-      parts.push(`<path d="M52,12 H42 V148 H52" fill="none" stroke="var(--fg)" stroke-width="2"/>`);
-      parts.push(`<path d="M274,12 H284 V148 H274" fill="none" stroke="var(--fg)" stroke-width="2"/>`);
-      parts.push(`<text x="290" y="26" font-size="16" font-weight="800" fill="var(--accent-warn)">${esc(v.charge)}</text>`);
-    }
-    return `<svg class="chem-svg" viewBox="0 0 326 176" role="img" aria-label="${esc(mol.formula)} electron diagram">
+
+    return `<svg class="chem-svg" viewBox="0 0 330 144" role="img" aria-label="${esc(mol.formula)} electron diagram">
       ${parts.join('')}
-      <text x="163" y="169" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">${esc(mol.formula)} · LP: ${mol.lpTotal} · ${lang === 'zh' ? '孤對電子必須畫齊' : 'Show ALL lone pairs'}</text>
+      <text x="165" y="137" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">${esc(mol.formula)} · LP: ${mol.lpTotal} · ${lang === 'zh' ? '孤對電子必須畫齊' : 'Show ALL lone pairs'}</text>
     </svg>`;
   }
-  return `<svg class="chem-svg" viewBox="0 0 326 132" role="img" aria-label="${esc(mol.formula)} electron diagram">
+
+  // Polyatomics: H₂O, CO₂, NH₃, H₃O⁺, CH₄, CCl₄, NH₄⁺, BF₄⁻
+  const cx = 170;
+  const cy = 96;
+  const n = v.ligs.length;
+  const rC = n === 4 ? 32 : (n === 3 ? 34 : 36);
+  const rL = n === 4 ? 25 : (n === 3 ? 26 : 28);
+  const dist = n === 4 ? 46 : (n === 3 ? 48 : 50); // guarantees genuine overlap (dist < rC + rL)
+  // Textbook cross/T/linear layouts (Right placed last so dative ligand in H₃O⁺ / NH₄⁺ / BF₄⁻ sits on Right!)
+  const baseAngles = n === 2
+    ? [Math.PI, 0]
+    : (n === 3 ? [Math.PI, Math.PI / 2, 0] : [-Math.PI / 2, Math.PI, Math.PI / 2, 0]);
+
+  // Draw all circles first so overlapping lens edges stay crisp
+  parts.push(`<circle cx="${cx}" cy="${cy}" r="${rC}" fill="none" stroke="var(--accent-cyan)" stroke-width="1.8"/>`);
+  parts.push(`<text x="${cx}" y="${cy + 5.5}" text-anchor="middle" font-size="15.5" font-weight="800" fill="var(--fg)">${esc(v.center)}</text>`);
+
+  v.ligs.forEach((lg, idx) => {
+    const ang = baseAngles[idx % baseAngles.length];
+    const ux = Math.cos(ang);
+    const uy = Math.sin(ang);
+    const px = -uy;
+    const py = ux;
+    const lx = cx + ux * dist;
+    const ly = cy + uy * dist;
+    const lensDist = (dist + rC - rL) / 2;
+    const mx = cx + ux * lensDist;
+    const my = cy + uy * lensDist;
+
+    const strokeCol = (lg.dative || lg.dativeFromLigand) ? 'var(--accent-warn)' : 'var(--accent-green)';
+    parts.push(`<circle cx="${fmt(lx)}" cy="${fmt(ly)}" r="${rL}" fill="none" stroke="${strokeCol}" stroke-width="1.55"/>`);
+    parts.push(`<text x="${fmt(lx)}" y="${fmt(ly + 4.8)}" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--fg)">${esc(lg.sym)}</text>`);
+
+    // Bonding electron pairs inside the overlapping lens
+    const leftKind = lg.dativeFromLigand ? 'cross' : 'dot';
+    const leftCol = leftKind === 'dot' ? 'var(--accent-cyan)' : 'var(--accent-warn)';
+    const rightKind = lg.dative ? 'dot' : 'cross';
+    const rightCol = rightKind === 'dot' ? 'var(--accent-cyan)' : 'var(--accent-warn)';
+
+    if (lg.order === 1) {
+      parts.push(drawElectronPair(mx - px * 4.2, my - py * 4.2, leftKind, leftCol));
+      parts.push(drawElectronPair(mx + px * 4.2, my + py * 4.2, rightKind, rightCol));
+    } else if (lg.order === 2) {
+      // Double bond (e.g. CO₂): 4 distinct electrons cleanly stacked along the lens chord
+      const offsets = [-11.5, -4.2, 4.2, 11.5];
+      offsets.forEach((off, oi) => {
+        const isDot = oi % 2 === 0;
+        parts.push(drawElectronPair(
+          mx + px * off,
+          my + py * off,
+          isDot ? leftKind : rightKind,
+          isDot ? leftCol : rightCol,
+        ));
+      });
+    } else {
+      for (let p = 0; p < lg.order; p++) {
+        const off = (p - (lg.order - 1) / 2) * 10;
+        parts.push(drawElectronPair(mx + px * off - ux * 3.8, my + py * off - uy * 3.8, leftKind, leftCol));
+        parts.push(drawElectronPair(mx + px * off + ux * 3.8, my + py * off + uy * 3.8, rightKind, rightCol));
+      }
+    }
+
+    // Ligand lone pairs placed tangentially at cardinal outer positions — NEVER -perp bug!
+    if (lg.lp > 0) {
+      const lpAngles = lg.lp === 1
+        ? [ang]
+        : (lg.lp === 2
+          ? [ang + Math.PI / 2, ang - Math.PI / 2]
+          : [ang, ang + Math.PI / 2, ang - Math.PI / 2]);
+      for (let k = 0; k < Math.min(lg.lp, lpAngles.length); k++) {
+        parts.push(drawTangentPair(lx, ly, rL, lpAngles[k], 'cross', 'var(--accent-warn)', 'cross', 'var(--accent-warn)', 4.0));
+      }
+    }
+  });
+
+  // Central atom lone pairs (e.g. H₂O top+bottom; NH₃/H₃O⁺ top)
+  if (v.centerLP > 0) {
+    const cLpAngles = (n === 2 && v.centerLP === 2)
+      ? [-Math.PI / 2, Math.PI / 2]
+      : (v.centerLP === 1 ? [-Math.PI / 2] : [-Math.PI / 2, Math.PI / 2]);
+    for (let k = 0; k < Math.min(v.centerLP, cLpAngles.length); k++) {
+      parts.push(drawTangentPair(cx, cy, rC, cLpAngles[k], 'dot', 'var(--accent-cyan)', 'dot', 'var(--accent-cyan)', 4.2));
+    }
+  }
+
+  // Dynamic square brackets for charged polyatomic species (NH₄⁺, H₃O⁺, BF₄⁻)
+  if (v.charge) {
+    const bx1 = cx - dist - rL - 14;
+    const bx2 = cx + dist + rL + 14;
+    const by1 = n === 4 ? cy - dist - rL - 12 : cy - rC - 16;
+    const by2 = n >= 3 ? cy + dist + rL + 12 : cy + rC + 16;
+    parts.push(`<path d="M${bx1 + 10},${by1} H${bx1} V${by2} H${bx1 + 10}" fill="none" stroke="var(--fg)" stroke-width="2"/>`);
+    parts.push(`<path d="M${bx2 - 10},${by1} H${bx2} V${by2} H${bx2 - 10}" fill="none" stroke="var(--fg)" stroke-width="2"/>`);
+    parts.push(`<text x="${bx2 + 5}" y="${by1 + 14}" font-size="16" font-weight="800" fill="var(--accent-warn)">${esc(v.charge)}</text>`);
+  }
+
+  return `<svg class="chem-svg" viewBox="0 0 340 206" role="img" aria-label="${esc(mol.formula)} electron diagram">
     ${parts.join('')}
-    <text x="163" y="128" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">${esc(mol.formula)} · LP: ${mol.lpTotal} · ${lang === 'zh' ? '孤對電子必須畫齊' : 'Show ALL lone pairs'}</text>
+    <text x="170" y="198" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">${esc(mol.formula)} · LP: ${mol.lpTotal} · ${lang === 'zh' ? '孤對電子必須畫齊' : 'Show ALL lone pairs'}</text>
   </svg>`;
 }
 
@@ -357,7 +504,7 @@ export function renderDeductionFlowSVG(caseObj, lang = 'zh') {
     <rect x="195" y="68" width="150" height="30" rx="8" fill="${fillFor('highMp_yes')}" stroke="${strokeFor('highMp_yes')}" stroke-width="1.6"/>
     <text x="270" y="87" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--fg)">${lang === 'zh' ? '高熔點 ≥ 500°C？' : 'High m.p. ≥ 500°C?'}</text>
 
-    <!-- Explicit crimson dashed exception detours (clean non-overlapping label positions) -->
+    <!-- Explicit crimson dashed exception detours -->
     <path d="M26,98 C10,124 14,154 28,170" fill="none" stroke="${isHg ? '#ef4444' : '#94a3b8'}" stroke-width="${isHg ? 2.6 : 1.2}" stroke-dasharray="4 3" marker-end="${isHg ? 'url(#arr-red)' : ''}"/>
     <text x="24" y="136" font-size="9" font-weight="700" fill="${isHg ? '#f87171' : 'var(--fg-muted)'}">Hg*</text>
 
