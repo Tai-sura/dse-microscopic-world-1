@@ -61,7 +61,9 @@ export function createInitialState() {
       activePOE: null,
       tourActive: false,
       tourChapter: 0,
+      tourCue: 0,
       tourPlaying: false,
+      visitedTourChapters: [],
       quizOpen: false,
       quizIdx: 0,
       quizBank: 'mcq', // 'click' | 'mcq'

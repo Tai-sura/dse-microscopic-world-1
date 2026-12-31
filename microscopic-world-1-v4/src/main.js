@@ -65,7 +65,7 @@ import {
   GROUP_HEADERS,
   resolvePeriodicClick,
 } from './chem/periodicLinks.js';
-import { TOUR_CHAPTERS, TourController } from './tour/guidedTour.js';
+import { TOUR_ACTS, TOUR_CHAPTERS, TourController } from './tour/guidedTour.js';
 
 const MODE_LABELS = {
   atoms: { zh: '原子與核', en: 'Atoms' },
@@ -105,11 +105,14 @@ const ptQuizBanner = document.getElementById('pt-quiz-banner');
 const ptNoticeBanner = document.getElementById('pt-notice-banner');
 const btnPtCollapse = document.getElementById('btn-pt-collapse');
 const bridgeBar = document.getElementById('bridge-bar');
+const tourRibbonEl = document.getElementById('tour-story-ribbon');
 const tourDock = document.getElementById('tour-dock');
 const tourTitle = document.getElementById('tour-chapter-title');
+const tourCueBadgeEl = document.getElementById('tour-cue-badge');
 const tourSub = document.getElementById('tour-subtitle');
 const tourFill = document.getElementById('tour-progress-fill');
 const tourPlayBtn = document.getElementById('tour-play');
+const tourQuizCtaEl = document.getElementById('tour-quiz-cta');
 
 function zh() { return state.preferences.lang === 'zh'; }
 function t(zhStr, enStr) { return zh() ? zhStr : enStr; }
@@ -178,25 +181,45 @@ engine.setOnFrame((frame) => {
   }
 });
 
-// Guided Tour Controller (Audio-Master fetch -> blob:, MiniMax speech-2.8-hd -20.5 LUFS MP3)
+function applyTourChoreography(step) {
+  if (!step) return;
+  resetTransientScientificFlags();
+  if (step.applyState) Object.assign(state.scientific, step.applyState);
+  if (window.innerWidth > 900 && window.innerHeight > 480) {
+    if (step.ptState) {
+      if (typeof step.ptState.open === 'boolean') state.presentation.ptOpen = step.ptState.open;
+      if (step.ptState.scope === 20 || step.ptState.scope === 36 || step.ptState.scope === 118) {
+        state.presentation.ptScope = step.ptState.scope;
+      }
+      if (step.ptState.colorMode === 'category' || step.ptState.colorMode === 'shells' || step.ptState.colorMode === 'bonding') {
+        state.presentation.ptColorMode = step.ptState.colorMode;
+      }
+    }
+  } else {
+    state.presentation.ptOpen = false;
+  }
+}
+
+// Guided Tour Controller (Audio-Master fetch -> blob:, bilingual zh/en MiniMax speech-2.8-hd -20.5 LUFS MP3)
 const tour = new TourController({
+  getLang: () => state.preferences.lang,
   onChapterChange: (idx, ch) => {
     state.learning.tourChapter = idx;
-    state.presentation.ptNotice = null;
-    resetTransientScientificFlags();
-    Object.assign(state.scientific, ch.applyState);
-    if (window.innerWidth > 900 && window.innerHeight > 480) {
-      if (idx === 0) {
-        state.presentation.ptOpen = true;
-      } else if (idx === 1) {
-        state.presentation.ptOpen = true;
-        state.presentation.ptScope = 118;
-      } else if (idx >= 5) {
-        state.presentation.ptOpen = false;
-      }
-    } else {
-      state.presentation.ptOpen = false;
+    state.learning.tourCue = 0;
+    if (!state.learning.visitedTourChapters.includes(idx)) {
+      state.learning.visitedTourChapters.push(idx);
     }
+    state.presentation.ptNotice = null;
+    applyTourChoreography(ch.cues?.[0] || ch);
+    rebuildScene();
+    renderAllUI();
+    requestAnimationFrame(() => engine.resize());
+  },
+  onCueChange: (cueIdx, cue, chIdx) => {
+    state.learning.tourChapter = chIdx;
+    state.learning.tourCue = cueIdx;
+    state.presentation.ptNotice = null;
+    applyTourChoreography(cue);
     rebuildScene();
     renderAllUI();
     requestAnimationFrame(() => engine.resize());
@@ -206,7 +229,7 @@ const tour = new TourController({
     renderTopbarAndHUD();
   },
   onTick: (elapsed, dur) => {
-    tourFill.style.width = `${Math.min(100, (elapsed / dur) * 100).toFixed(1)}%`;
+    tourFill.style.width = `${Math.min(100, (elapsed / Math.max(0.1, dur)) * 100).toFixed(1)}%`;
   },
   onEnd: () => {
     closeTour();
@@ -390,27 +413,99 @@ function renderTopbarAndHUD() {
     landFabEl.setAttribute('aria-expanded', String(state.presentation.sheetOpen));
   }
 
+  // Top Story-Map Ribbon (visible ONLY when Guided Tour is open)
+  if (tourRibbonEl) {
+    tourRibbonEl.hidden = !state.learning.tourActive;
+    if (state.learning.tourActive) {
+      const activeIdx = state.learning.tourChapter;
+      const activeCh = TOUR_CHAPTERS[activeIdx];
+      const visited = new Set(state.learning.visitedTourChapters || []);
+      const actsHtml = TOUR_ACTS.map((act, actPos) => {
+        const isActActive = activeCh && activeCh.act === act.id;
+        const stepsHtml = act.chapterIndices.map((ci, stepPos) => {
+          const c = TOUR_CHAPTERS[ci];
+          const isCur = ci === activeIdx;
+          const isDone = !isCur && visited.has(ci);
+          const cls = `ribbon-step${isCur ? ' active' : ''}${isDone ? ' done' : ''}`;
+          const label = t(c.shortLabelZh, c.shortLabelEn);
+          const fullTitle = t(c.display, c.displayEn || c.display);
+          return `${stepPos > 0 ? '<span class="ribbon-arrow" aria-hidden="true">→</span>' : ''}<button type="button" class="${cls}" data-tour-jump="${ci}" title="${esc(fullTitle)}" aria-current="${isCur ? 'step' : 'false'}"><span class="ribbon-step-num">${ci + 1}</span><span>${esc(label)}</span></button>`;
+        }).join('');
+        return `${actPos > 0 ? '<span class="ribbon-arrow" aria-hidden="true">▸</span>' : ''}<div class="ribbon-act${isActActive ? ' is-active' : ''}"><span class="ribbon-act-label">${esc(t(act.shortZh, act.shortEn))}</span><span class="ribbon-steps">${stepsHtml}</span></div>`;
+      }).join('');
+      const prevLink = t(activeCh?.prevLinkZh || '', activeCh?.prevLinkEn || '');
+      const nextLink = t(activeCh?.nextLinkZh || '', activeCh?.nextLinkEn || '');
+      const linkHtml = `<div class="ribbon-link-strip"><span class="ribbon-link-item"><strong>${esc(t('上文：', 'Prev: '))}</strong>${esc(prevLink)}</span><span class="ribbon-link-sep" aria-hidden="true">→</span><span class="ribbon-link-item"><strong>${esc(t('接續：', 'Next: '))}</strong>${esc(nextLink)}</span></div>`;
+      tourRibbonEl.innerHTML = `<div class="ribbon-row">${actsHtml}</div>${linkHtml}`;
+      tourRibbonEl.querySelectorAll('[data-tour-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetIdx = Number(btn.dataset.tourJump);
+          if (Number.isInteger(targetIdx) && targetIdx >= 0 && targetIdx < TOUR_CHAPTERS.length) {
+            tour.goTo(targetIdx, tour.status !== 'PAUSED');
+          }
+        });
+      });
+      const activeStepBtn = tourRibbonEl.querySelector('.ribbon-step.active');
+      if (activeStepBtn && tourRibbonEl.scrollWidth > tourRibbonEl.clientWidth + 2) {
+        const rRect = tourRibbonEl.getBoundingClientRect();
+        const bRect = activeStepBtn.getBoundingClientRect();
+        if (bRect.right + 14 > rRect.right) {
+          tourRibbonEl.scrollLeft += (bRect.right + 14) - rRect.right;
+        } else if (bRect.left - 14 < rRect.left) {
+          tourRibbonEl.scrollLeft -= (rRect.left + 14) - bRect.left;
+        }
+      }
+    } else {
+      tourRibbonEl.innerHTML = '';
+    }
+  }
+
   // Tour dock
   tourDock.hidden = !state.learning.tourActive;
   if (state.learning.tourActive) {
     const ch = TOUR_CHAPTERS[state.learning.tourChapter];
+    const cues = ch.cues || [];
+    const cueIdx = Math.max(0, Math.min(Math.max(0, cues.length - 1), state.learning.tourCue || 0));
+    const curCue = cues[cueIdx];
     tourTitle.textContent = t(ch.display, ch.displayEn || ch.display);
     tourSub.textContent = zh() ? ch.subtitles.zh : ch.subtitles.en;
-    if (tour.status === 'COMPLETED') {
-      tourPlayBtn.textContent = t('↺ 重播', '↺ Replay');
-    } else {
-      tourPlayBtn.textContent = state.learning.tourPlaying ? t('暫停', 'Pause') : t('繼續', 'Play');
+    if (tourCueBadgeEl) {
+      if (curCue) {
+        tourCueBadgeEl.hidden = false;
+        const dots = cues.length > 1
+          ? `<span class="tour-cue-pills" aria-hidden="true">${cues.map((cq, qi) => `<span class="tour-cue-dot${qi === cueIdx ? ' active' : ''}" aria-hidden="true"></span>`).join('')}</span>`
+          : '';
+        tourCueBadgeEl.innerHTML = `<span>${esc(t(`節點 ${cueIdx + 1}/${cues.length} · ${curCue.labelZh}`, `Cue ${cueIdx + 1}/${cues.length} · ${curCue.labelEn}`))}</span>${dots}`;
+      } else {
+        tourCueBadgeEl.hidden = true;
+      }
     }
-    tourPlayBtn.setAttribute('aria-label', tour.status === 'COMPLETED' ? t('重播導賞', 'Replay tour') : (state.learning.tourPlaying ? t('暫停導賞', 'Pause tour') : t('繼續導賞', 'Resume tour')));
+    if (tourPlayBtn) {
+      if (tour.status === 'COMPLETED') {
+        tourPlayBtn.textContent = t('↺ 重播', '↺ Replay');
+      } else {
+        tourPlayBtn.textContent = state.learning.tourPlaying ? t('暫停', 'Pause') : t('繼續', 'Play');
+      }
+      tourPlayBtn.setAttribute('aria-label', tour.status === 'COMPLETED' ? t('重播導賞', 'Replay tour') : (state.learning.tourPlaying ? t('暫停導賞', 'Pause tour') : t('繼續導賞', 'Resume tour')));
+    }
+    if (tourQuizCtaEl) {
+      const showQuizCta = state.learning.tourChapter === TOUR_CHAPTERS.length - 1 || tour.status === 'COMPLETED';
+      tourQuizCtaEl.hidden = !showQuizCta;
+      if (showQuizCta) {
+        const totalQs = MCQ_QUIZ.length + CLICK_QUIZ.length;
+        tourQuizCtaEl.textContent = t(`挑戰 ${totalQs} 題測驗 →`, `Try ${totalQs}-Q Quiz →`);
+      }
+    }
     const badgeEl = document.getElementById('tour-silent-badge');
+    const langTrackUrl = zh() ? ch.audioUrlZh : ch.audioUrlEn;
     if (tour.status === 'LOADING') {
-      badgeEl.textContent = t('載入粵語語音…', 'LOADING AUDIO…');
+      badgeEl.textContent = t('載入粵語語音…', 'LOADING ENGLISH AUDIO…');
     } else if (tour.status === 'COMPLETED') {
       badgeEl.textContent = t('已播畢', 'COMPLETED');
     } else if (tour.audioFailed) {
       badgeEl.textContent = t('離線字幕模式', 'SUBTITLE ONLY');
-    } else if (ch.audioUrl) {
-      badgeEl.textContent = t('粵語語音 · -20.5 LUFS', 'CANTONESE · -20.5 LUFS');
+    } else if (langTrackUrl) {
+      badgeEl.textContent = t('粵語語音 · -20.5 LUFS', 'ENGLISH · -20.5 LUFS');
     } else {
       badgeEl.textContent = t('無聲草稿', 'SILENT DRAFT');
     }
@@ -1497,14 +1592,19 @@ function applyPOEPreset(id) {
   renderAllUI();
 }
 
-function openTour() {
+function openTour(startIdx = 0) {
+  const idx = Number.isInteger(startIdx) ? Math.max(0, Math.min(TOUR_CHAPTERS.length - 1, startIdx)) : 0;
   if (state.learning.quizOpen) closeQuiz(true);
   if (!state.learning.tourActive) {
     stateStack.push(state);
     state.learning.tourActive = true;
     state.learning.tourPlaying = true;
-    tour.start(0);
+    state.learning.tourCue = 0;
+    state.learning.visitedTourChapters = [];
+    tour.start(idx);
     renderAllUI();
+  } else {
+    tour.goTo(idx, tour.status !== 'PAUSED');
   }
 }
 
@@ -1512,11 +1612,14 @@ function closeTour(silent = false) {
   if (state.learning.tourActive) {
     state.learning.tourActive = false;
     state.learning.tourPlaying = false;
+    state.learning.tourCue = 0;
+    state.learning.visitedTourChapters = [];
     tour.stop();
     stateStack.popInto(state);
     if (!silent) {
       rebuildScene();
       renderAllUI();
+      requestAnimationFrame(() => engine.resize());
     }
   }
 }
@@ -1617,6 +1720,7 @@ document.getElementById('btn-theme').addEventListener('click', () => {
 document.getElementById('btn-lang').addEventListener('click', () => {
   // NEVER reset scientific params when toggling language!
   state.preferences.lang = state.preferences.lang === 'zh' ? 'en' : 'zh';
+  if (state.learning.tourActive) tour.setLang(state.preferences.lang);
   rebuildScene();
   renderAllUI();
 });
@@ -1647,6 +1751,7 @@ document.getElementById('tour-play').addEventListener('click', () => {
   state.learning.tourPlaying = tour.playing;
   renderTopbarAndHUD();
 });
+tourQuizCtaEl?.addEventListener('click', () => openQuiz());
 document.getElementById('tour-close').addEventListener('click', () => closeTour());
 
 // Escape closes active overlay & pops SessionStateStack
@@ -1698,8 +1803,15 @@ window.__sim = {
   },
   setStruct: (k, extra = {}) => { state.scientific.mode = 'structures'; state.scientific.structKey = k; state.presentation.ptNotice = null; Object.assign(state.scientific, extra); rebuildScene(); renderAllUI(); },
   setTheme: (th) => { state.preferences.theme = th === 'light' ? 'light' : 'dark'; rebuildScene(); renderAllUI(); },
-  setLang: (lg) => { state.preferences.lang = lg === 'en' ? 'en' : 'zh'; rebuildScene(); renderAllUI(); },
+  setLang: (lg) => {
+    state.preferences.lang = lg === 'en' ? 'en' : 'zh';
+    if (state.learning.tourActive) tour.setLang(state.preferences.lang);
+    rebuildScene();
+    renderAllUI();
+  },
   setCaptureFrozen: (flag) => { tour.waitFrozen = !!flag; engine.setFrozen(!!flag); engine.setPaused(!!flag); if (flag) engine.renderOnce(); },
+  jumpTour: (idx = 0) => openTour(idx),
+  triggerTourCue: (cueIdx = 0) => tour.triggerCue(cueIdx),
   openTour,
   closeTour,
   openQuiz,

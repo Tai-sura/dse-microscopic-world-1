@@ -344,6 +344,13 @@ export function scanHkeaaTextTraps(text, filename = '<input>') {
         // Skip explicit "trap / NOT X" warning lines unless it's an unambiguous spelling typo
         const isTypo = rule.id.startsWith('SPELLING-') || rule.id === 'K25-ADSORBANCE' || rule.id === 'BANNED-METALLIC-BOND';
         if (!isTypo && EXEMPT_CONTEXT_RE.test(line)) continue;
+        // Isotopes (same proton & e⁻ count) DO share identical chemical properties; only same-GROUP elements are "similar"
+        if (rule.id === 'GROUP-IDENTICAL-PROP') {
+          const ctxWin = lines.slice(Math.max(0, idx - 4), idx + 1).join(' ');
+          const mentionsIsotope = /isotop|同位素|氯三十五|³⁵|³⁷/i.test(ctxWin);
+          const mentionsGroup = /same\s+group|同族|同屬一族|group\s+[0I1-7V]|alkali\s+metal|halogen|noble\s+gas|鹼金屬|鹵素|貴氣體/i.test(ctxWin);
+          if (mentionsIsotope && !mentionsGroup) continue;
+        }
         findings.push({
           file: filename,
           line: idx + 1,

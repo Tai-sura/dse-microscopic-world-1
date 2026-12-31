@@ -43,6 +43,9 @@
       </div>
     </header>
 
+    <!-- Compact Top Story-Map Ribbon (visible ONLY when Guided Tour is open) -->
+    <nav id="tour-story-ribbon" class="tour-story-ribbon" hidden aria-label="Story Tour Map"></nav>
+
     <!-- Option A: Persistent Collapsible Periodic Table Backbone (inline on desktop, overlay on mobile) -->
     <section id="pt-backbone" class="pt-backbone" aria-label="HKDSE Periodic Table Backbone">
       <div class="pt-bar">
@@ -105,18 +108,20 @@
         <!-- Phone landscape floating bottom-left drawer toggle (keeps canvas >= 85% & clears WA safe zone) -->
         <button type="button" class="land-sheet-fab" id="btn-land-fab" aria-expanded="false"></button>
 
-        <!-- Cantonese Guided Tour Dock (clears 76px bottom-right WhatsApp safe zone on mobile!) -->
+        <!-- Bilingual Guided Tour Dock (clears 76px bottom-right WhatsApp safe zone on mobile!) -->
         <section id="tour-dock" class="tour-dock" hidden aria-label="Guided Tour">
           <div class="tour-head">
             <span id="tour-chapter-title" class="tour-title"></span>
             <span class="tour-silent-badge" id="tour-silent-badge">粵語語音 · -20.5 LUFS</span>
           </div>
+          <div id="tour-cue-badge" class="tour-cue-badge" role="status" hidden></div>
           <p id="tour-subtitle" class="tour-sub"></p>
           <div class="tour-progress"><div id="tour-progress-fill" class="tour-progress-fill"></div></div>
           <div class="tour-controls">
             <button type="button" class="dock-btn" id="tour-prev" aria-label="Previous chapter">◀</button>
             <button type="button" class="dock-btn dock-primary" id="tour-play" aria-label="Play or pause tour">暫停</button>
             <button type="button" class="dock-btn" id="tour-next" aria-label="Next chapter">▶</button>
+            <button type="button" class="dock-btn dock-quiz-cta" id="tour-quiz-cta" hidden></button>
             <button type="button" class="dock-btn dock-close" id="tour-close" aria-label="Close tour">✕</button>
           </div>
         </section>

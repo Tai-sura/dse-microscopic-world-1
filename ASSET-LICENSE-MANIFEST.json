@@ -127,17 +127,17 @@
       "notes": "Deterministic Node/Python chemistry checks + 5-Gate C1-C5 review rubric."
     },
     {
-      "assetId": "v4-cantonese-tour-audio-minimax",
-      "path": "microscopic-world-1-v4/audio/ch{1..8}.mp3",
+      "assetId": "v4-bilingual-tour-audio-minimax",
+      "path": "microscopic-world-1-v4/audio/{zh,en}/ch{01..10}.mp3",
       "kind": "audio",
-      "source": "MiniMax T2A API speech-2.8-hd, voice_id=Cantonese_ProfessionalHost（F), language_boost=Chinese,Yue; mastered via PyAV (libmp3lame) to 48 kHz mono 128 kbps MP3 at -20.5 LUFS (true peak -3.88 to -2.38 dBTP).",
+      "source": "MiniMax T2A API speech-2.8-hd, Cantonese voice_id=Cantonese_ProfessionalHost（F) (language_boost=Chinese,Yue) + English voice_id=English_WiseScholar (language_boost=English); mastered via PyAV (libmp3lame) to 48 kHz mono 128 kbps MP3 at -20.5 LUFS (0.0 dB spread, true peak -3.22 to -2.38 dBTP).",
       "sourceUrl": "https://api.minimax.io/v1/t2a_v2",
       "license": "MiniMax Commercial API Output (Uni+ Original Script)",
       "modified": true,
       "attributionRequired": false,
       "shareAlikeReviewRequired": false,
-      "commercialUseReview": "Original HKDSE Chemistry narration scripts written by Uni+; Stop Point 3 human ear sign-off pending before production promotion.",
-      "notes": "8 chapters, total 86.18s (1.39 MB). Whisper ASR CER not run in cloud VM (torch/transformers unavailable); manual ear check required for polyphones listed in Stop Point 3 review."
+      "commercialUseReview": "Original HKDSE Chemistry bilingual narration scripts written by Uni+; Stop Point 3 human ear sign-off pending before production promotion.",
+      "notes": "20 tracks (10 Cantonese = 273.37s / 4.38 MB; 10 English = 318.41s / 5.11 MB; total 9.49 MB). Whisper ASR CER not run in cloud VM (torch/transformers unavailable); manual Stop Point 3 ear sign-off pending."
     }
   ]
 }

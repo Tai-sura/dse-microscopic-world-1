@@ -262,4 +262,60 @@ test('All 118 elements Bridge Bar links resolve to valid SSOT keys', () => {
   }
 });
 
+import { TOUR_ACTS, TOUR_CHAPTERS } from '../src/tour/guidedTour.js';
+
+test('10-chapter bilingual story tour: 4 acts, valid SSOT cue keys, audio paths & British spelling', () => {
+  assert.equal(TOUR_ACTS.length, 4);
+  assert.equal(TOUR_CHAPTERS.length, 10);
+  const covered = TOUR_ACTS.flatMap((a) => a.chapterIndices);
+  assert.deepEqual(covered, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+
+  const validModes = new Set(['atoms', 'trends', 'ionic', 'covalent', 'metallic', 'structures', 'deduce']);
+  const validStructs = new Set(Object.keys(STRUCTURES));
+  const validMols = new Set(Object.keys(COV_MOLS));
+  const validRmm = new Set(RMM_CASES.map((r) => r.key));
+  const validMig = new Set(Object.keys(ION_MIGRATION_EXPS));
+  const validDeduce = new Set(DEDUCE_CASES.map((d) => d.key));
+  const validCats = new Set(NAMING_CATIONS.map((c) => c.key));
+  const validAns = new Set(NAMING_ANIONS.map((a) => a.key));
+  const validTrends = new Set(Object.keys(GROUP_TRENDS));
+  const coveredModes = new Set();
+
+  for (const ch of TOUR_CHAPTERS) {
+    assert.ok(ch.act >= 1 && ch.act <= 4, `${ch.id} invalid act`);
+    assert.ok(typeof ch.durationSecZh === 'number' && ch.durationSecZh > 0, `${ch.id} invalid durationSecZh`);
+    assert.ok(typeof ch.durationSecEn === 'number' && ch.durationSecEn > 0, `${ch.id} invalid durationSecEn`);
+    assert.match(ch.audioUrlZh, /^\.\/audio\/zh\/ch\d{2}\.mp3\?v=/);
+    assert.match(ch.audioUrlEn, /^\.\/audio\/en\/ch\d{2}\.mp3\?v=/);
+    assert.ok(ch.ttsInputZh.length > 30 && ch.ttsInputEn.length > 60, `${ch.id} missing scripts`);
+    assert.doesNotMatch(`${ch.ttsInputEn} ${ch.subtitles.en} ${ch.academic}`, /\b(sulfur|sulfate|sulfite|aluminum|colorless|delocalized|ionizes|cesium)\b/i, `${ch.id} non-British spelling`);
+    assert.ok(Array.isArray(ch.cues) && ch.cues.length >= 2, `${ch.id} needs >=2 cues`);
+    assert.equal(ch.cues[0].atPct, 0, `${ch.id} first cue must start at 0`);
+    let prevPct = -1;
+    for (const cq of ch.cues) {
+      assert.ok(cq.atPct > prevPct && cq.atPct < 1, `${ch.id} cue atPct must strictly ascend inside [0,1)`);
+      prevPct = cq.atPct;
+      if (cq.ptState) {
+        if (cq.ptState.scope !== undefined) assert.ok([20, 36, 118].includes(cq.ptState.scope), `${ch.id} invalid ptState.scope`);
+        if (cq.ptState.colorMode !== undefined) assert.ok(['category', 'shells', 'bonding'].includes(cq.ptState.colorMode), `${ch.id} invalid ptState.colorMode`);
+      }
+      const p = cq.applyState || {};
+      assert.ok(validModes.has(p.mode), `${ch.id} invalid cue mode ${p.mode}`);
+      coveredModes.add(p.mode);
+      if (p.elSym) assert.ok(BY_SYM[p.elSym], `${ch.id} invalid elSym ${p.elSym}`);
+      if (p.metalSym) assert.ok(BY_SYM[p.metalSym], `${ch.id} invalid metalSym ${p.metalSym}`);
+      if (p.nonMetalSym) assert.ok(BY_SYM[p.nonMetalSym], `${ch.id} invalid nonMetalSym ${p.nonMetalSym}`);
+      if (p.structKey) assert.ok(validStructs.has(p.structKey), `${ch.id} invalid structKey ${p.structKey}`);
+      if (p.molKey) assert.ok(validMols.has(p.molKey), `${ch.id} invalid molKey ${p.molKey}`);
+      if (p.rmmKey) assert.ok(validRmm.has(p.rmmKey), `${ch.id} invalid rmmKey ${p.rmmKey}`);
+      if (p.migExp) assert.ok(validMig.has(p.migExp), `${ch.id} invalid migExp ${p.migExp}`);
+      if (p.deduceKey) assert.ok(validDeduce.has(p.deduceKey), `${ch.id} invalid deduceKey ${p.deduceKey}`);
+      if (p.cationKey) assert.ok(validCats.has(p.cationKey), `${ch.id} invalid cationKey ${p.cationKey}`);
+      if (p.anionKey) assert.ok(validAns.has(p.anionKey), `${ch.id} invalid anionKey ${p.anionKey}`);
+      if (p.trendGroup) assert.ok(validTrends.has(p.trendGroup), `${ch.id} invalid trendGroup ${p.trendGroup}`);
+    }
+  }
+  assert.equal(coveredModes.size, 7, 'Tour must cover all 7 Chemistry modes');
+});
+
 console.log(JSON.stringify({ ok: true, testsPassed: passed }));
